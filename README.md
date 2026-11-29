@@ -1,12 +1,12 @@
 # ML·DL 스터디 노트: 브라우저에서 직접 돌려 보는 개념 실험
 
-머신러닝·딥러닝 기반 개념을 주차별 **위클리 페이퍼**(전체 18편 예정, 현재 11편 공개)로 정리하는 곳입니다.
+머신러닝·딥러닝 기반 개념을 주차별 **위클리 페이퍼**(전체 18편 예정, 현재 15편 공개)로 정리하는 곳입니다.
 글로만 설명하지 않고, 값을 직접 조작하며 개념을 익힐 수 있는 **인터랙티브 실험**과 **핵심 퀴즈**를 함께 연결했습니다.
 **스프린트 미션**은 [별도 목록](#스프린트-미션)에, **기초 문법 정리**는 [별도 목록](#기초-문법-정리)에 정리합니다.
 
 | 구성 | 분량 | 특징 |
 | --- | --- | --- |
-| [위클리 페이퍼](#위클리-페이퍼) | 11편 공개 / 18편 예정 | 질문마다 브라우저에서 값을 바꿔 보는 인터랙티브 실험 (외부 라이브러리 없이 SVG로 구현) |
+| [위클리 페이퍼](#위클리-페이퍼) | 15편 공개 / 18편 예정 | 질문마다 브라우저에서 값을 바꿔 보는 인터랙티브 실험 (외부 라이브러리 없이 SVG로 구현) |
 | [스프린트 미션](#스프린트-미션) | 9개 공개 / 18개 예정 | 데이터 분석 → 분류 → 객체 탐지 → 세그멘테이션 → 생성 모델 실습 노트북 |
 | [기초 문법 정리](#기초-문법-정리) | 68권 (주제별 22 · 파일별 46) | Python · NumPy · Pandas부터 CNN · RNN · 생성 모델까지 수업 내용 재정리 |
 
@@ -37,6 +37,10 @@
 | 09 | Semantic Segmentation · FCN · GAN · Diffusion · 객체 탐지 | Semantic Segmentation과 이미지 분류 / FCN과 분류 CNN의 차이 / GAN의 생성자와 판별자 / Diffusion 모델의 활용과 장점 / CCTV 진열대 상품의 개수와 위치 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%209.%20Semantic%20Segmentation%20%C2%B7%20FCN%20%C2%B7%20GAN%20%C2%B7%20Diffusion%20%C2%B7%20%EA%B0%9D%EC%B2%B4%20%ED%83%90%EC%A7%80.html) |
 | 10 | Semantic·Instance Segmentation · Panoptic · 객체 추적 | 자율주행 영상에서 픽셀의 클래스 구분과 차량 개체 구별 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2010.%20Semantic%C2%B7Instance%20Segmentation%20%C2%B7%20Panoptic%20%C2%B7%20%EA%B0%9D%EC%B2%B4%20%EC%B6%94%EC%A0%81.html) |
 | 11 | GAN 모드 붕괴 · 원인 · 대응 · 평가 지표 | 학습할수록 비슷한 얼굴만 만드는 GAN의 모드 붕괴: 원인과 대응 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2011.%20GAN%20%EB%AA%A8%EB%93%9C%20%EB%B6%95%EA%B4%B4%20%C2%B7%20%EC%9B%90%EC%9D%B8%20%C2%B7%20%EB%8C%80%EC%9D%91%20%C2%B7%20%ED%8F%89%EA%B0%80%20%EC%A7%80%ED%91%9C.html) |
+| 12 | 가상환경 · 의존성 충돌 · 재현성 | 프로젝트마다 가상환경을 따로 만드는 이유와, 없이 작업할 때 생기는 문제 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2012.%20%EA%B0%80%EC%83%81%ED%99%98%EA%B2%BD%20%C2%B7%20%EC%9D%98%EC%A1%B4%EC%84%B1%20%EC%B6%A9%EB%8F%8C%20%C2%B7%20%EC%9E%AC%ED%98%84%EC%84%B1.html) |
+| 13 | TF-IDF · 부정어 처리 · 단어 순서와 문맥 | '정말 좋아요'와 '정말 안 좋아요'의 TF-IDF 벡터가 비슷한 이유 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2013.%20TF-IDF%20%C2%B7%20%EB%B6%80%EC%A0%95%EC%96%B4%20%EC%B2%98%EB%A6%AC%20%C2%B7%20%EB%8B%A8%EC%96%B4%20%EC%88%9C%EC%84%9C%EC%99%80%20%EB%AC%B8%EB%A7%A5.html) |
+| 14 | Seq2Seq 긴 문장 · 어텐션 · BERT와 GPT 선택 | Seq2Seq 번역기가 긴 문장에서 무너지는 원인과 해결 / 리뷰 분류와 챗봇의 BERT · GPT 선택 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2014.%20Seq2Seq%20%EA%B8%B4%20%EB%AC%B8%EC%9E%A5%20%C2%B7%20%EC%96%B4%ED%85%90%EC%85%98%20%C2%B7%20BERT%EC%99%80%20GPT%20%EC%84%A0%ED%83%9D.html) |
+| 15 | LLM 인용 환각 · 프롬프트 · LoRA · QLoRA | LLM이 존재하지 않는 논문을 인용하는 이유와 프롬프트 대책 / GPU가 부족할 때 7B 모델 미세조정 방법 | [웹페이지에서 보기](https://lee-da-gyo.github.io/ml-dl-study/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC/%EC%9C%84%ED%81%B4%EB%A6%AC%20%ED%8E%98%EC%9D%B4%ED%8D%BC%2015.%20LLM%20%EC%9D%B8%EC%9A%A9%20%ED%99%98%EA%B0%81%20%C2%B7%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%20%C2%B7%20LoRA%20%C2%B7%20QLoRA.html) |
 
 ## 스프린트 미션
 

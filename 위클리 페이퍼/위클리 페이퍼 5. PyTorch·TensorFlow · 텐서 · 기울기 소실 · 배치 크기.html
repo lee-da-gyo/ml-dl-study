@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 05 · PyTorch·TensorFlow · 텐서 · 기울기 소실 · 배치 크기 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 05 · PyTorch·TensorFlow · 텐서 · 기울기 소실 · 배치 크기 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 05</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#4와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#4와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -394,8 +394,8 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 05 · 딥러닝 프레임워크, 텐서, 학습 안정성과 GPU 메모리</div>
     <h1>PyTorch·TensorFlow · 텐서 · 기울기 소실 · 배치 크기</h1>
-    <p>실습 해설 2문항과 면접 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>실습 해설 2문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -409,8 +409,8 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
   <nav class="toc" aria-label="질문 바로가기">
     <a href="#q1">Q1 PyTorch vs TensorFlow</a>
     <a href="#q2">Q2 텐서 vs NumPy 배열</a>
-    <a class="iv" href="#m1">면접 1 20층 시그모이드</a>
-    <a class="iv" href="#m2">면접 2 배치 크기와 GPU 메모리</a>
+    <a class="iv" href="#m1">심화 1 20층 시그모이드</a>
+    <a class="iv" href="#m2">심화 2 배치 크기와 GPU 메모리</a>
     <a href="#sum">총정리</a>
   </nav>
 
@@ -808,9 +808,9 @@ torch.cuda.synchronize()                    <span class="c"># GPU 시간 측정 
     </div>
   </section>
 
-  <!-- ===================== 면접 1 ===================== -->
+  <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
-    <div class="qhead"><div class="qnum iv">면접 1</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>20층짜리 깊은 신경망을 만들고 활성화 함수로 시그모이드를 사용했어요. 학습을 돌려보니 출력층 근처 레이어는 잘 학습되는데, 입력층 근처 레이어의 가중치는 몇 에포크가 지나도 거의 그대로예요. 어떤 원인을 의심할 건가요? 어떻게 확인하고 해결할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>20층짜리 깊은 신경망을 만들고 활성화 함수로 시그모이드를 사용했어요. 학습을 돌려보니 출력층 근처 레이어는 잘 학습되는데, 입력층 근처 레이어의 가중치는 몇 에포크가 지나도 거의 그대로예요. 어떤 원인을 의심할 건가요? 어떻게 확인하고 해결할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>1순위는 <mark>시그모이드로 인한 기울기 소실</mark>이다. 역전파는 층을 하나 지날 때마다 <b>σ′(z) ≤ 0.25</b>와 가중치를 곱하므로, 20층이면 입력층의 기울기가 <b>지수적으로</b> 작아진다. 출력이 0이나 1 근처로 포화되면 더 빨리 0이 된다.</p>
@@ -980,9 +980,9 @@ for n, p in model.named_parameters():                   <span class="c"># 실제
     </div>
   </section>
 
-  <!-- ===================== 면접 2 ===================== -->
+  <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
-    <div class="qhead"><div class="qnum iv">면접 2</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>100만 개의 학습 데이터를 GPU 메모리에 한 번에 다 올릴 수 없는 상황이에요. 배치 크기를 어떻게 정할 건가요? 배치 크기를 아주 작게 잡는 것과 아주 크게 잡는 것 각각의 문제도 함께 설명해 주세요.</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>100만 개의 학습 데이터를 GPU 메모리에 한 번에 다 올릴 수 없는 상황이에요. 배치 크기를 어떻게 정할 건가요? 배치 크기를 아주 작게 잡는 것과 아주 크게 잡는 것 각각의 문제도 함께 설명해 주세요.</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>데이터 전체를 GPU에 올릴 필요는 없다. 데이터는 디스크 · CPU 메모리에 두고 <b>미니배치만</b> GPU로 보낸다. 배치 크기는 데이터 수가 아니라 다음 두 가지로 정한다.</p>
@@ -1218,8 +1218,8 @@ for step, (x, y) in enumerate(loader, start=1):
         <tr><td>Q1 작성 답안</td><td><span class="badge b-add">정확</span></td><td>실행 방식·자동 미분·컴파일·분산·배포 기준의 비교표, TorchServe·LiteRT·ExecuTorch 현황, 이분법 비판</td><td>TF 1.x의 그래프 우선 방식이 차이의 출발점이라는 배경, JAX·Keras 3, Hugging Face 생태계 추가</td></tr>
         <tr><td>Q2 텐서 vs 배열 (실습 해설)</td><td><span class="badge b-core">보완</span></td><td>GPU 가속과 autograd가 핵심 차이</td><td>기본 dtype 차이(float32 vs float64), 메모리 공유, 텐서의 <code>.to()</code>는 대입 필요, 그래프는 연산이 기록된다는 표현</td></tr>
         <tr><td>Q2 작성 답안</td><td><span class="badge b-add">정확</span></td><td>메모리 공유 실험 코드와 기울기 2xᵢ/3 계산, <code>detach().cpu().numpy()</code></td><td>dtype 기본값 함정, 제자리 연산과 autograd 버전 검사, GPU 비동기 실행 추가</td></tr>
-        <tr><td>면접 1 20층 시그모이드 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>기울기 소실 진단, 0.25²⁰ 계산, grad None과 작은 grad 구분, ReLU·초기화·잔차·정규화, 클리핑은 폭발 대책</td><td>기울기/가중치 비율을 갱신 비율이라 부른 점. 실제 갱신은 step 전후 차이로 재야 하고 Adam은 작은 기울기를 일부 보상함</td></tr>
-        <tr><td>면접 2 배치 크기 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>미니배치 공급, 두 배씩 늘리며 측정, 업데이트 수 계산, 기울기 누적과 유효 배치, BN 차이</td><td><code>pin_memory</code>·<code>non_blocking</code>·prefetch는 메모리 절약이 아님. 파라미터 기울기는 배치와 무관. DataLoader는 GPU로 옮기지 않음. 학습률 스케일링 규칙과 임계 배치 추가</td></tr>
+        <tr><td>심화 1 20층 시그모이드 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>기울기 소실 진단, 0.25²⁰ 계산, grad None과 작은 grad 구분, ReLU·초기화·잔차·정규화, 클리핑은 폭발 대책</td><td>기울기/가중치 비율을 갱신 비율이라 부른 점. 실제 갱신은 step 전후 차이로 재야 하고 Adam은 작은 기울기를 일부 보상함</td></tr>
+        <tr><td>심화 2 배치 크기 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>미니배치 공급, 두 배씩 늘리며 측정, 업데이트 수 계산, 기울기 누적과 유효 배치, BN 차이</td><td><code>pin_memory</code>·<code>non_blocking</code>·prefetch는 메모리 절약이 아님. 파라미터 기울기는 배치와 무관. DataLoader는 GPU로 옮기지 않음. 학습률 스케일링 규칙과 임계 배치 추가</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -1232,7 +1232,7 @@ for step, (x, y) in enumerate(loader, start=1):
     <a href="#top">↑ 맨 위로</a>
   </nav>
 
-  <footer>위클리 페이퍼 05 · PyTorch와 TensorFlow / 텐서와 NumPy 배열 / 면접 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+  <footer>위클리 페이퍼 05 · PyTorch와 TensorFlow / 텐서와 NumPy 배열 / 심화 질문 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
 </div>
 
 <script>

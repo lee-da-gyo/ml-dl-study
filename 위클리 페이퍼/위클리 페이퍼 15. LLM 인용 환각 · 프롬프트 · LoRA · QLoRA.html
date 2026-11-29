@@ -1,0 +1,1671 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="위클리 페이퍼 15 · LLM 인용 환각 · 프롬프트 · LoRA · QLoRA — 서술형 질문 2개를 메커니즘 그림, 인터랙티브 실험, 발표 모드, 퀴즈로 정리한 ML·DL 학습 노트">
+<title>위클리 페이퍼 15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 위클리 #1~#5와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
+  --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
+  --accent:#2448c9; --accent-soft:#e6ecfb;
+  --mark:#ffe36b; --add:#0f7a55; --add-soft:#e1f4ec; --fix:#c2410c; --fix-soft:#fdeee4;
+  --code-bg:#f0f2f6;
+  --f-display:"Black Han Sans","IBM Plex Sans KR",sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151c; --paper:#171c25; --grid:#1d2430;
+  --ink:#e6eaf1; --muted:#9aa5b8; --line:#2b3442;
+  --accent:#8aa6ff; --accent-soft:#1f2a47;
+  --mark:#6b5a12; --add:#4fd1a0; --add-soft:#13302a; --fix:#ff9a62; --fix-soft:#3a2216;
+  --code-bg:#10141b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151c; --paper:#171c25; --grid:#1d2430;
+  --ink:#e6eaf1; --muted:#9aa5b8; --line:#2b3442;
+  --accent:#8aa6ff; --accent-soft:#1f2a47;
+  --mark:#6b5a12; --add:#4fd1a0; --add-soft:#13302a; --fix:#ff9a62; --fix-soft:#3a2216;
+  --code-bg:#10141b; color-scheme:dark}
+
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.75;word-break:keep-all;overflow-wrap:break-word;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding-inline:16px;padding-block:28px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3,h4,h5{text-wrap:balance;margin:0}
+p{margin:0}
+header.top{display:flex;flex-direction:column;gap:10px}
+header.top .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+header.top h1{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,5vw,38px);line-height:1.25}
+header.top p{color:var(--muted);max-width:68ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;flex-wrap:wrap;
+  background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+nav.toc a{text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--paper);
+  padding:5px 11px;border-radius:999px;font-size:13.5px;font-weight:500}
+nav.toc a.iv{border-style:dashed}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:4px;letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
+.b-add{background:var(--add-soft);color:var(--add)}
+.b-fix{background:var(--fix-soft);color:var(--fix)}
+.b-core{background:var(--accent-soft);color:var(--accent)}
+.b-lab{background:var(--ink);color:var(--paper)}
+.tag-ex{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:4px;border:1px dashed var(--muted);color:var(--muted);letter-spacing:.04em;vertical-align:2px;line-height:1.7;white-space:nowrap}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,36px);
+  display:flex;flex-direction:column;gap:28px;scroll-margin-top:64px}
+.qhead{display:flex;gap:16px;align-items:flex-start}
+.qnum{font-family:var(--f-display);font-size:44px;line-height:1;color:var(--accent);white-space:nowrap}
+.qnum.iv{font-size:30px;padding-top:4px}
+.qhead h2{font-size:clamp(18px,3vw,23px);font-weight:700;line-height:1.45}
+.qhead .min{min-width:0;display:flex;flex-direction:column;gap:4px}
+.qhead .kind{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.oneline{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 8px 8px 0;font-size:16.5px;font-weight:500}
+.oneline small{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:2px}
+h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.part{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-bottom:-12px}
+.block{display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.fig{border:1px dashed var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+figure{margin:0}
+.formula{font-family:var(--f-mono);font-size:15px;text-align:center;padding:14px 10px;background:var(--code-bg);border-radius:10px;overflow-x:auto;white-space:nowrap}
+.formula .fb{color:var(--accent);font-weight:600}.formula .fv{color:var(--fix);font-weight:600}.formula .fn{color:var(--muted);font-weight:600}
+
+/* demo shell */
+.demo{border:1.5px solid var(--ink);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--paper)}
+.demo-head{display:flex;flex-direction:column;gap:4px}
+.demo-head .t{font-weight:700;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.demo-head .how{font-size:13.5px;color:var(--muted)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+button.btn{font:inherit;font-size:13.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--accent);color:var(--accent)}
+button.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+input[type=range]{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.stat{background:var(--code-bg);border-radius:8px;padding:8px 10px;min-width:0}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.4}
+.stat .v{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.stat.em{background:var(--accent-soft)} .stat.em .v{color:var(--accent);font-weight:600}
+.stat.warn{background:var(--fix-soft)} .stat.warn .v{color:var(--fix);font-weight:600}
+.stat.ok{background:var(--add-soft)} .stat.ok .v{color:var(--add);font-weight:600}
+.insight{font-size:14.5px;border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:720px){.split{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.panels{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.panel h5,.panel h4{font-size:14px}
+.panel .cap{font-size:12.5px;color:var(--muted)}
+.svgbox svg{width:100%;height:auto;display:block}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sw.c{border-radius:50%}
+.sw.ln{height:3px;width:16px;border-radius:0;vertical-align:3px}
+.sw.dash{height:0;width:16px;border-radius:0;border-top:2px dashed var(--ink);vertical-align:3px}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code-bg);font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td b{color:var(--accent)}
+table.num td,table.num th{text-align:center;font-family:var(--f-mono);font-variant-numeric:tabular-nums;padding:8px 10px}
+table.num td:first-child{font-family:var(--f-body);font-weight:700}
+table.num td:last-child{font-family:var(--f-body)}
+.df{font-family:var(--f-mono);font-size:12.5px;min-width:620px}
+.df td,.df th{padding:6px 10px;white-space:nowrap}
+.df td.memo{font-family:var(--f-body);white-space:normal;min-width:180px}
+.df .na{color:var(--fix);font-weight:600}
+.df tr.drop td{text-decoration:line-through;opacity:.5}
+.df .chg{background:var(--mark);border-radius:3px;padding:0 3px}
+.df .fill{background:var(--add-soft);color:var(--add);border-radius:3px;padding:0 3px;font-weight:600}
+
+/* cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h4{font-size:15.5px}
+.card p,.card li{font-size:14.5px}
+.card ul{margin:0;padding-left:18px}
+.card .k{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.card.add{border-color:var(--add);background:var(--add-soft)} .card.add .k{color:var(--add)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.mini{grid-template-columns:1fr}}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:s}
+.step{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--paper)}
+.step::before{counter-increment:s;content:"STEP " counter(s);font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em}
+.step b{font-size:15px}
+.step span{font-size:13px;color:var(--muted);line-height:1.55}
+.step code{font-size:11.5px}
+.step.add{border-color:var(--add);background:var(--add-soft)} .step.add::before{color:var(--add)}
+@media (max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.flow{grid-template-columns:1fr}}
+
+.codewrap{display:flex;flex-direction:column;gap:6px}
+.codecap{font-size:12.5px;color:var(--muted)}
+pre{margin:0;font-family:var(--f-mono);font-size:13px;line-height:1.65;background:var(--code-bg);border-radius:10px;padding:14px 16px;overflow-x:auto}
+pre .c{color:var(--muted)}
+pre .hl{background:var(--mark);border-radius:3px}
+.note{border-radius:10px;padding:14px 16px;font-size:14.5px;display:flex;flex-direction:column;gap:8px}
+.note.add{background:var(--add-soft)}
+.note.fix{background:var(--fix-soft)}
+.note b.t{font-size:13px;letter-spacing:.05em}
+.note.add b.t{color:var(--add)} .note.fix b.t{color:var(--fix)}
+.was{display:block;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--fix);text-decoration-thickness:1.5px}
+.now{display:block}
+.lbl-was,.lbl-now{font-weight:700;color:var(--fix);margin-right:4px}
+.pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
+
+.speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+
+/* svg */
+svg text{font-family:var(--f-body);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+svg .ax{stroke:var(--line);stroke-width:1.5;fill:none}
+svg .gl{stroke:var(--grid);stroke-width:1;fill:none}
+svg .c0{fill:var(--accent)} svg .c1{fill:var(--add)} svg .c2{fill:var(--fix)}
+svg .cg{fill:var(--muted);fill-opacity:.55}
+svg .r0{fill:var(--accent);fill-opacity:.10} svg .r1{fill:var(--add);fill-opacity:.12} svg .r2{fill:var(--fix);fill-opacity:.12}
+svg .cent{stroke:var(--ink);stroke-width:3;fill:none}
+svg .pt{fill:var(--accent);fill-opacity:.85}
+svg .ptx{fill:var(--fix)}
+svg .fitln{stroke:var(--ink);stroke-width:2.5;fill:none}
+svg .mseln{stroke:var(--accent);stroke-width:2;stroke-dasharray:7 5;fill:none}
+svg .maeln{stroke:var(--add);stroke-width:2;stroke-dasharray:3 4;fill:none}
+svg .res{stroke:var(--fix);stroke-width:1.5;fill:none}
+svg .sq{fill:var(--fix);fill-opacity:.14;stroke:var(--fix);stroke-opacity:.45;stroke-width:1}
+svg .truef{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4;fill:none}
+svg .thin{stroke:var(--accent);stroke-width:1.2;stroke-opacity:.35;fill:none}
+svg .meanf{stroke:var(--add);stroke-width:3;fill:none}
+svg .lb{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .lv{stroke:var(--fix);stroke-width:2.5;fill:none}
+svg .lt{stroke:var(--ink);stroke-width:2.5;fill:none}
+svg .ln{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4;fill:none}
+svg .cur{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3}
+svg .ring{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+svg .bull{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .shot{fill:var(--fix);stroke:var(--paper);stroke-width:1}
+svg .ftr{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+svg .fva{fill:var(--fix)}
+svg .pos-t{fill:var(--ink)} svg .pos-v{fill:var(--paper)}
+svg .bar-a{fill:var(--fix)} svg .bar-b{fill:var(--add)}
+svg .curve{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .curvefill{fill:var(--accent-soft)}
+svg .tail{fill:var(--fix);fill-opacity:.35}
+svg .vmean{stroke:var(--add);stroke-width:2.5}
+svg .vmed{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:5 3}
+svg .trl{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .val{stroke:var(--fix);stroke-width:2.5;fill:none}
+
+/* quiz */
+.quiz{display:flex;flex-direction:column;gap:12px}
+.qz{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.qz .qt{font-weight:600}
+.qz .qt span{color:var(--accent);margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:inherit;font-size:14.5px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;line-height:1.5}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--add);background:var(--add-soft)}
+.opt.wrong{border-color:var(--fix);background:var(--fix-soft)}
+.exp{font-size:14px;background:var(--code-bg);border-radius:8px;padding:10px 12px}
+.exp b.ok{color:var(--add)} .exp b.no{color:var(--fix)}
+
+footer{font-size:13px;color:var(--muted);text-align:center}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+nav.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+nav.pager a,nav.pager span{display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:500;line-height:1.4;min-width:0}
+nav.pager a:hover,nav.pager a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+nav.pager .home{border-color:var(--accent);color:var(--accent);font-weight:700}
+nav.pager .off{color:var(--muted);border-style:dashed;background:transparent}
+nav.pager .gap{flex:1 1 0;min-width:0;padding:0;border:0;background:none}
+/* 위클리 03에서 이어 쓰는 스타일 */
+svg .leaf0{fill:var(--accent);fill-opacity:.13} svg .leaf1{fill:var(--add);fill-opacity:.17}
+svg .leafb{fill:none;stroke:var(--paper);stroke-width:1.2}
+svg .p0{fill:var(--accent)} svg .p1{fill:var(--add)}
+svg .p0,svg .p1{stroke:var(--paper);stroke-width:.8}
+svg .trueb{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+svg .box{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+svg .boxa{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .boxg{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
+svg .boxf{fill:var(--fix-soft);stroke:var(--fix);stroke-width:1.5}
+svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg .ahp{fill:var(--muted)}
+svg .edge{stroke:var(--line);stroke-width:2;fill:none}
+svg .edgea{stroke:var(--accent);stroke-width:2;fill:none}
+svg .tac{fill:var(--accent)} svg .tad{fill:var(--add)} svg .taf{fill:var(--fix)}
+svg .modelc{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .treec{stroke:var(--add);stroke-width:2.5;fill:none}
+svg .resp{fill:var(--fix);fill-opacity:.8}
+svg .zero{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+svg .nanl{stroke:var(--fix);stroke-width:2;stroke-dasharray:4 3}
+svg .barp{fill:var(--accent);fill-opacity:.75}
+svg .barm{fill:var(--fix)}
+table.ldt{min-width:680px;font-size:13.5px}
+table.ldt th,table.ldt td{padding:7px 10px;text-align:center;vertical-align:middle}
+table.ldt td:first-child,table.ldt th:first-child{text-align:left}
+table.ldt td:first-child{font-weight:700}
+td.ld{position:relative;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ld .bar{position:absolute;left:4px;top:22%;height:56%;border-radius:3px;background:var(--accent);opacity:.2}
+td.ld .bar.neg{background:var(--fix)}
+td.ld .n{position:relative}
+td.ld.hi .n{font-weight:700;color:var(--accent)}
+td.ld.tr{color:var(--muted)}
+th.grp{text-align:center!important;border-left:1px solid var(--line)}
+td.gl,th.gl{border-left:1px solid var(--line)}
+table.heat{min-width:420px}
+table.heat td,table.heat th{text-align:center;font-family:var(--f-mono);font-variant-numeric:tabular-nums;padding:8px 6px}
+table.heat td:first-child,table.heat th:first-child{font-family:var(--f-body)}
+table.dec td{font-variant-numeric:tabular-nums}
+table.dec td.best{color:var(--add);font-weight:700}
+.treebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.treebox svg{display:block;max-width:none;margin:0 auto}
+svg .boxd{fill:var(--paper);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+svg .lf0{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} svg .lf1{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
+svg .trunc{fill:var(--code-bg);stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
+pre.rules{font-size:12.5px;line-height:1.6;max-height:320px;overflow:auto;white-space:pre}
+.formula.left{text-align:left;white-space:pre;line-height:1.9}
+.sl5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sl5 label{font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:440px){.sl5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opt,.exp,.insight,.stat .v{overflow-wrap:anywhere}
+select{max-width:100%}
+/* 위클리 04 추가 스타일 */
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.tri{grid-template-columns:1fr}}
+.tri .panel .acc{font-family:var(--f-mono);font-size:14px;font-variant-numeric:tabular-nums}
+.tri .panel .acc b{color:var(--accent)}
+.sl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sl4 label{font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:620px){.sl4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg .gpt{fill:var(--ink)} svg .rpt{fill:var(--fix)}
+svg .gpt,svg .rpt{stroke:var(--paper);stroke-width:1}
+svg .bestr{fill:none;stroke:var(--ink);stroke-width:2}
+svg .opt{fill:none;stroke:var(--add);stroke-width:2.5}
+svg .hm{fill:var(--accent)}
+svg .venn0{fill:var(--paper);stroke:var(--muted);stroke-width:1.5}
+svg .venn1{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .venn2{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.5}
+svg .venn3{fill:var(--add-soft);stroke:var(--add);stroke-width:2}
+.verdict{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.verdict .big{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums}
+.verdict ol,.verdict ul{margin:0;padding-left:20px;font-size:14px}
+.verdict .k{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+table.contrib{min-width:0;font-size:13.5px}
+table.contrib td,table.contrib th{padding:6px 8px}
+/* 위클리 05 추가 스타일 */
+.codecols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.codecols{grid-template-columns:1fr}}
+.codecols pre{font-size:12.3px}
+.codecols .codecap b{color:var(--ink)}
+pre.lines{white-space:pre}
+pre.lines .cnt{display:inline-block;min-width:3.2em;color:var(--muted);user-select:none}
+pre.lines .off{opacity:.38}
+pre.lines .rec{background:var(--accent-soft);border-radius:3px}
+svg .gn{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+svg .gx{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .go{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
+svg .gb{stroke:var(--fix);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+svg .ahf{fill:var(--fix)}
+svg .stg{fill:var(--code-bg);stroke:var(--line);stroke-width:1.5}
+svg .stgc{fill:var(--fix-soft);stroke:var(--fix);stroke-width:1.5}
+svg .seg0{fill:var(--accent);fill-opacity:.85} svg .seg1{fill:var(--accent);fill-opacity:.5} svg .seg2{fill:var(--accent);fill-opacity:.28}
+svg .seg3{fill:var(--add);fill-opacity:.75} svg .seg4{fill:var(--muted);fill-opacity:.45} svg .seg5{fill:var(--code-bg);stroke:var(--line);stroke-width:1}
+svg .sgc{stroke:var(--accent);stroke-width:2.5;fill:none} svg .tnc{stroke:var(--add);stroke-width:2.5;fill:none} svg .rlc{stroke:var(--fix);stroke-width:2.5;fill:none}
+svg .satz{fill:var(--fix);fill-opacity:.08}
+svg .lsel{stroke-width:3.5} svg .ldim{stroke-opacity:.35}
+.repl{font-family:var(--f-mono);font-size:13px;background:var(--code-bg);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;overflow-x:auto}
+.repl .in{color:var(--muted)}
+.repl .in::before{content:">>> ";color:var(--accent)}
+.repl .er{color:var(--fix);font-weight:600}
+.repl .okv{color:var(--add);font-weight:600}
+.sh{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px}
+.sh.y{background:var(--fix-soft);color:var(--fix)} .sh.n{background:var(--add-soft);color:var(--add)}
+.sl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sl3 label{font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:620px){.sl3{grid-template-columns:1fr}}
+/* 위클리 05 가독성: 문단·불릿 */
+.oneline p,.note p,.card p,.speech p,.how p{margin:0}
+.oneline{display:flex;flex-direction:column;gap:8px}
+.oneline small{margin-bottom:-4px}
+.oneline ul,.note ul,.card ul,.how ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.oneline ul{font-size:15.5px}
+.demo-head .how{display:flex;flex-direction:column;gap:8px;line-height:1.75}
+.note{gap:12px}
+.note p,.card p,.note li,.card li{line-height:1.8}
+.pair{gap:8px;padding:14px 16px}
+.now{display:flex;flex-direction:column;gap:10px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack .card{padding:18px 20px;gap:10px}
+.card pre{font-size:12px;padding:10px 12px;white-space:pre-wrap}
+.speech{display:flex;flex-direction:column;gap:12px;line-height:1.85}
+.insight{line-height:1.85;white-space:pre-line}
+header.top p.flowline{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 14px;width:fit-content;max-width:100%}
+.stat .v .sub{display:block;font-family:var(--f-body);font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.5;margin-top:2px;white-space:nowrap}
+/* 위클리 05 코드 색 (Python 문법 강조) */
+/* 코드 색: 예약어 보라 · 문자열 빨강 · 숫자 청록 · 내장 함수 파랑 · 타입 하늘 · 함수·클래스 이름 노랑 · 데코레이터 노랑 · 주석 회색 · 오류 빨간 물결 밑줄 */
+:root{--sy-k:#8a3ffc;--sy-s:#c53030;--sy-n:#0f766e;--sy-b:#1f5fd1;--sy-t:#0369a1;--sy-f:#a16207;--sy-d:#a16207;--sy-err:#e5484d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sy-k:#c4a1ff;--sy-s:#ff7b72;--sy-n:#5fd4c4;--sy-b:#82aaff;--sy-t:#7dd3fc;--sy-f:#f2cc60;--sy-d:#f2cc60;--sy-err:#ff6b6b}}
+:root[data-theme="dark"]{--sy-k:#c4a1ff;--sy-s:#ff7b72;--sy-n:#5fd4c4;--sy-b:#82aaff;--sy-t:#7dd3fc;--sy-f:#f2cc60;--sy-d:#f2cc60;--sy-err:#ff6b6b}
+pre .sy-k{color:var(--sy-k);font-weight:600} pre .sy-s{color:var(--sy-s)} pre .sy-n{color:var(--sy-n)}
+pre .sy-f{color:var(--sy-f)} pre .sy-d{color:var(--sy-d);font-weight:600} pre .sy-b{color:var(--sy-b)} pre .sy-t{color:var(--sy-t)}
+pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
+.sy-err,.repl .in:has(+ .er){text-decoration:underline wavy var(--sy-err);text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-skip-ink:none}
+/* 원래 답안은 취소선 없이 그대로 읽히게 */
+.was{text-decoration:none!important;color:var(--ink)!important}
+/* 수치 칸: 같은 줄의 칸끼리 제목 높이를 맞춰 값이 같은 높이에서 시작하게 한다 */
+.stats{grid-auto-rows:auto}
+.stat{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:4px;align-content:start}
+.stat .v .sub{display:block;font-family:var(--f-body);font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.5;margin-top:2px}
+.stat .v .nw{white-space:nowrap}
+.stat .v .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+.stat .v .pl{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted)}
+.stat .v .sub{white-space:normal}
+/* 위클리 15 추가 스타일: 프롬프트 상자 · 체크 상자 · 입력 6칸 */
+pre.prompt{white-space:pre-wrap;font-family:var(--f-mono);font-size:12.6px;line-height:1.7}
+pre.prompt .pk{color:var(--accent);font-weight:600}
+pre.prompt .pw{color:var(--fix);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500}
+.chk input{accent-color:var(--accent);width:16px;height:16px}
+.sl6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sl6 label{font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:620px){.sl6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 발표 모드 (위클리 12부터 공통): 머리말 버튼 · 발표 준비 파트 · 전체 화면 슬라이드 */
+.presline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
+ol.talk{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:talk}
+ol.talk>li{border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;counter-increment:talk}
+ol.talk .talk-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:700}
+ol.talk .talk-h::before{content:counter(talk) ". ";color:var(--accent)}
+ol.talk .talk-h b{margin-right:auto}
+ol.talk .talk-h .muted{font-weight:500;font-size:13px;font-family:var(--f-mono)}
+.snote{display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.85}
+body.pres-on{overflow:hidden}
+.pres{position:fixed;inset:0;z-index:100;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.pres-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13.5px}
+.pres-t{font-weight:700;margin-right:auto;min-width:0}
+.pres-n,.pres-clock{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.pres-stage{overflow:auto;padding:clamp(16px,4vw,44px) clamp(16px,6vw,72px);outline:none}
+.pres-slide{max-width:1100px;margin:0 auto}
+.slide{display:flex;flex-direction:column;gap:clamp(12px,2vw,22px);font-size:clamp(17px,2.2vw,26px);line-height:1.6}
+.slide .s-k{font-size:clamp(12px,1.3vw,15px);font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.slide .s-h{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,4.4vw,50px);line-height:1.25;text-wrap:balance}
+.slide .s-q{border-left:5px solid var(--accent);background:var(--accent-soft);padding:12px 18px;border-radius:0 10px 10px 0;font-weight:500}
+.slide ul,.slide ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:.45em}
+.slide .s-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.slide .s-two>div{border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:0}
+.slide .s-two b.lbl{display:block;font-size:.7em;letter-spacing:.08em;color:var(--muted)}
+@media (max-width:640px){.slide .s-two{grid-template-columns:1fr}}
+.slide .fig{border:0;padding:0;margin:0}
+.slide .fig figcaption{display:none}
+.slide svg{max-height:52vh}
+.slide code{font-size:.85em}
+.pres-note{max-height:32vh;overflow:auto;border-top:1px solid var(--line);background:var(--code-bg);padding:12px 18px}
+.pres-note .snote{font-size:15.5px;max-width:1100px;margin:0 auto}
+.pres-nav{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.pres-prog{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.pres-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+@media (prefers-reduced-motion:reduce){.pres-prog i{transition:none}}
+.pres button[disabled]{opacity:.4;cursor:default}
+@media print{.presline,[data-pres-open]{display:none}}
+/* 휴대폰 폭에서 그림 글자가 너무 작아지지 않게: 그림은 600px 아래로 줄이지 않고 그림 상자 안에서 가로로 넘긴다 */
+@media (max-width:640px){.fig .svgbox svg{min-width:600px}.fig{overscroll-behavior-x:contain}}
+/* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
+.codecols>.codewrap{min-width:0}
+.demo-head .t .tag-ex{white-space:normal;line-height:1.5}
+</style>
+</head><body>
+
+<div class="wrap" id="top">
+  <nav class="pager" aria-label="위클리 이동">
+    <a class="home" href="../">← 전체 목차</a>
+    <span class="gap" aria-hidden="true"></span>
+    <a href="위클리%20페이퍼%2014.%20Seq2Seq%20긴%20문장%20·%20어텐션%20·%20BERT와%20GPT%20선택.html" rel="prev">‹ 이전 · 14 Seq2Seq · 어텐션 · BERT와 GPT</a>
+    <span class="off" aria-disabled="true">다음 위클리 준비 중 ›</span>
+  </nav>
+  <header class="top">
+    <div class="eyebrow">WEEKLY PAPER 15 · LLM 파트: 환각을 줄이는 프롬프트와 메모리를 줄이는 미세조정</div>
+    <h1>LLM 인용 환각 · 프롬프트 · LoRA · QLoRA</h1>
+    <p>서술형 질문 2문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 질문의 의도 → 원인과 분석 → 해결방안 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈 → 발표 준비</b></p>
+    <div class="legend">
+      <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
+      <span><span class="badge b-add">보충</span> 기본 답변에 더하면 좋은 내용</span>
+      <span><span class="badge b-lab">실험</span> 값을 바꿔 보는 인터랙티브</span>
+      <span><span class="tag-ex">예시</span> 설명용으로 만든 가상의 값</span>
+    </div>
+    <p class="presline"><button type="button" class="btn pri" data-pres-open aria-haspopup="dialog">발표 모드 시작</button><span>슬라이드 12장 · 약 4분 50초. ← → 키로 넘기고, N 키로 대본을 켜고 끄고, Esc로 닫습니다.</span></p>
+  </header>
+
+  <nav class="toc" aria-label="질문 바로가기">
+    <a href="#q1">질문 1 가짜 논문 인용</a>
+    <a href="#q2">질문 2 7B 미세조정 메모리</a>
+    <a href="#m1" class="iv">미션 12 · 질문 1</a>
+    <a href="#m2" class="iv">미션 12 · 질문 2</a>
+    <a href="#talk">발표 준비</a>
+    <a href="#sum">총정리</a>
+  </nav>
+
+  <!-- ===================== 질문 1 ===================== -->
+  <section class="q" id="q1">
+    <div class="qhead"><div class="qnum iv">질문 1</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>LLM에게 특정 논문을 인용해달라고 요청했더니, 그럴듯한 제목과 저자명을 담은 답변을 줬는데 실제로는 존재하지 않는 논문이었습니다. 왜 이런 일이 생길까요? 프롬프트를 어떻게 바꿔서 이 문제를 줄일 건가요?</h2></div></div>
+
+    <div class="oneline"><small>한 줄 요약</small>
+      <p>LLM은 서지를 <b>조회</b>하지 않고 <mark>그럴듯하게 이어 쓰므로</mark> 실재 조각을 섞은 가짜 논문이 나옵니다. 프롬프트로 줄이고, 실재 확인은 <b>바깥 도구</b>에 맡깁니다.</p>
+      <ul>
+        <li><b>진단</b>: 같은 질문의 서지가 매번 바뀌는지, 함정 질문에 거절하는지, 존재율 · 서지 일치율로 잰다.</li>
+        <li><b>대응</b>: "찾지 못함" 허용 · 준 자료 안에서만 인용 · DOI 표시, 검증은 검색 · DOI 조회.</li>
+      </ul>
+    </div>
+
+    <div class="part">1 · 질문의 의도</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
+      <div class="grid">
+        <div class="card"><div class="k">역량 1 · 작동 원리</div><h4>LLM이 답을 "만드는" 방식</h4>
+          <p>LLM은 검색 엔진이 아니라 <b>조건부 확률 모델</b>이라는 점, 그래서 "모른다"가 기본 동작이 아니라는 점을 설명할 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 2 · 프롬프트 설계</div><h4>원인에 맞춘 지시</h4>
+          <p>"정확하게 답해"처럼 막연한 지시가 아니라, 원인마다 그것을 막는 <b>구체적인 장치</b>(거절 허용, 근거 제한, 검증 가능한 식별자)를 넣는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 3 · 한계 인식과 측정</div><h4>프롬프트로 안 되는 것</h4>
+          <p>프롬프트만으로는 0이 되지 않는다는 점을 알고, <b>바깥 검증 도구</b>와 <b>측정 지표</b>로 개선을 확인하는지 봅니다.</p></div>
+      </div>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문자가 확인하려는 역량">
+        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>겉으로 묻는 것</b></td><td>왜 가짜 논문이 나오나요? 프롬프트를 어떻게 바꾸나요?</td></tr>
+          <tr><td><b>실제로 묻는 것</b></td><td>환각을 <b>생성 원리</b>로 설명하고, 원인별로 대응을 짝지으며, 프롬프트의 <b>한계</b>와 그것을 메우는 <b>검증 체계 · 지표</b>까지 아는가</td></tr>
+        </tbody>
+      </table></div>
+      <h4>흔히 빠지는 오답 방향</h4>
+      <ul>
+        <li><b>"모델이 거짓말을 한다"</b>: 의도를 가진 것처럼 말하면 원인 분석이 끝납니다. 확률 생성의 자연스러운 결과라는 점을 말해야 합니다.</li>
+        <li><b>프롬프트 만능</b>: "정확한 논문만 인용해"를 붙이면 해결된다고 답합니다. 모델은 그 지시를 지킬 <b>수단</b>(조회)이 없습니다.</li>
+        <li><b>온도만 낮추기</b>: temperature를 0으로 하면 답이 매번 같아질 뿐, 틀린 서지를 <b>일관되게</b> 낼 수 있습니다.</li>
+      </ul>
+    </div>
+
+    <div class="part">2 · 원인과 분석</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 원인 1 · 조회가 아니라 다음 토큰 생성</h3>
+      <figure class="fig" id="fig-ntp">
+        <div class="svgbox"><svg viewBox="0 0 680 262" role="img" aria-label="LLM은 저자, 연도, 학회 칸마다 확률이 높은 토큰을 하나씩 골라 이어 붙일 뿐 그 조합이 실재하는지 확인하는 단계가 없고, 데이터베이스 조회는 레코드가 없으면 찾지 못했다고 돌려준다"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahp"/></marker></defs>
+          <text x="222" y="20" text-anchor="middle" font-size="13.5" font-weight="700">LLM: 칸마다 그럴듯한 토큰을 생성</text>
+          <rect x="14" y="40" width="170" height="40" rx="8" class="box"/><text x="99" y="65" text-anchor="middle" font-size="12.5">"LoRA 논문 인용해 줘"</text>
+          <path class="arr" d="M99,80 L99,108" marker-end="url(#ah1)"/>
+          <rect x="14" y="112" width="170" height="48" rx="10" class="boxa"/><text x="99" y="133" text-anchor="middle" font-size="13" font-weight="700">LLM</text><text x="99" y="150" text-anchor="middle" font-size="11.5" class="mut">P(다음 토큰 | 앞 문맥)</text>
+          <path class="arr" d="M184,136 L204,136" marker-end="url(#ah1)"/>
+          <text x="212" y="108" font-size="12" font-weight="700">저자</text><text x="290" y="108" font-size="12" font-weight="700">연도</text><text x="366" y="108" font-size="12" font-weight="700">학회</text>
+          <text x="212" y="128" font-size="11.5" font-weight="700" class="tac">Hu</text><text x="282" y="128" font-size="10.5" text-anchor="end" class="mut">.62</text><rect x="212" y="132" width="41" height="6" rx="2" class="c0"/>
+          <text x="212" y="154" font-size="11.5">Houlsby</text><text x="282" y="154" font-size="10.5" text-anchor="end" class="mut">.14</text><rect x="212" y="158" width="9" height="6" rx="2" class="cg"/>
+          <text x="212" y="180" font-size="11.5">Kim</text><text x="282" y="180" font-size="10.5" text-anchor="end" class="mut">.05</text><rect x="212" y="184" width="4" height="6" rx="2" class="cg"/>
+          <text x="290" y="128" font-size="11.5" font-weight="700" class="tac">2021</text><text x="356" y="128" font-size="10.5" text-anchor="end" class="mut">.48</text><rect x="290" y="132" width="32" height="6" rx="2" class="c0"/>
+          <text x="290" y="154" font-size="11.5">2022</text><text x="356" y="154" font-size="10.5" text-anchor="end" class="mut">.39</text><rect x="290" y="158" width="26" height="6" rx="2" class="cg"/>
+          <text x="290" y="180" font-size="11.5">2020</text><text x="356" y="180" font-size="10.5" text-anchor="end" class="mut">.06</text><rect x="290" y="184" width="4" height="6" rx="2" class="cg"/>
+          <text x="366" y="128" font-size="11.5">NeurIPS</text><text x="436" y="128" font-size="10.5" text-anchor="end" class="mut">.41</text><rect x="366" y="132" width="27" height="6" rx="2" class="cg"/>
+          <text x="366" y="154" font-size="11.5" font-weight="700" class="tac">ICLR</text><text x="436" y="154" font-size="10.5" text-anchor="end" class="mut">.33</text><rect x="366" y="158" width="22" height="6" rx="2" class="c0"/>
+          <text x="366" y="180" font-size="11.5">arXiv</text><text x="436" y="180" font-size="10.5" text-anchor="end" class="mut">.17</text><rect x="366" y="184" width="11" height="6" rx="2" class="cg"/>
+          <text x="398" y="208" text-anchor="end" font-size="10.5" class="mut">샘플링이면 1위가 아닌 토큰도 뽑힌다</text>
+          <rect x="14" y="218" width="420" height="32" rx="8" class="boxf"/><text x="224" y="239" text-anchor="middle" font-size="12">출력: Hu 외 (2021) … ICLR · 이 조합이 실제로 있는지는 확인하지 않음</text>
+          <line x1="452" y1="12" x2="452" y2="252" class="gl" stroke-dasharray="4 4"/>
+          <text x="565" y="20" text-anchor="middle" font-size="13.5" font-weight="700">검색 · 데이터베이스 조회</text>
+          <rect x="474" y="40" width="182" height="40" rx="8" class="box"/><text x="565" y="65" text-anchor="middle" font-size="12.5">질의: 제목 · DOI</text>
+          <path class="arr" d="M565,80 L565,108" marker-end="url(#ah1)"/>
+          <rect x="474" y="112" width="182" height="48" rx="10" class="boxg"/><text x="565" y="133" text-anchor="middle" font-size="13" font-weight="700">색인에서 레코드 찾기</text><text x="565" y="150" text-anchor="middle" font-size="11.5" class="mut">있다 / 없다가 분명하다</text>
+          <path class="arr" d="M520,160 L506,214" marker-end="url(#ah1)"/><path class="arr" d="M610,160 L624,214" marker-end="url(#ah1)"/>
+          <rect x="462" y="218" width="96" height="32" rx="8" class="boxg"/><text x="510" y="239" text-anchor="middle" font-size="12">서지 반환</text>
+          <rect x="572" y="218" width="100" height="32" rx="8" class="boxf"/><text x="622" y="239" text-anchor="middle" font-size="12">"찾지 못함"</text>
+        </svg></div>
+        <figcaption>확률 값은 설명용 <span class="tag-ex">예시</span>입니다. 왼쪽 LLM에는 "레코드가 없다"에 해당하는 신호가 없습니다. 칸마다 확률이 높은 후보가 늘 있으므로 무엇이든 채워 넣고, 오른쪽 조회 체계처럼 <b>빈손으로 돌아오는 길</b>은 따로 배워야만 생깁니다. 실제 LoRA 논문은 2021년 arXiv에 올라왔고 ICLR 2022에 실렸으므로, 연도 · 학회 칸 하나하나는 모두 "그럴듯"합니다.</figcaption>
+      </figure>
+      <p>사전학습 목표는 <b>다음 토큰 예측</b>입니다. 모델은 문맥이 주어지면 어휘 전체에 대한 확률 분포를 내고, 디코딩은 그중 하나를 고릅니다. 서지 형식(<code>저자 (연도). 제목. 학회.</code>)은 학습 데이터에 아주 많이 나오므로 <b>형식</b>은 거의 틀리지 않지만, 형식이 맞는다고 <b>내용이 실재</b>한다는 보장은 없습니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 원인 4 · 서지 정보의 조합적 생성</h3>
+      <figure class="fig" id="fig-combo">
+        <div class="svgbox"><svg viewBox="0 0 680 286" role="img" aria-label="실재하는 세 논문의 저자, 제목 단어, 연도, 학회가 한 줄로 섞이면 칸 하나하나는 실재하는데 조합은 존재하지 않는 가짜 논문이 된다"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahf"/></marker></defs>
+          <text x="14" y="22" font-size="12" font-weight="700" class="mut">실재하는 논문</text>
+          <text x="104" y="22" font-size="11.5" class="mut">저자</text><text x="210" y="22" font-size="11.5" class="mut">제목</text><text x="520" y="22" font-size="11.5" class="mut">연도</text><text x="584" y="22" font-size="11.5" class="mut">학회</text>
+          <rect x="14" y="32" width="652" height="32" rx="6" class="boxg"/><text x="24" y="52.5" font-size="12" font-weight="700">A</text><text x="104" y="52.5" font-size="12">Hu 외</text><text x="210" y="52.5" font-size="12"><tspan font-weight="700">Low-Rank</tspan> <tspan font-weight="700">Adaptation</tspan> of Large Language Models</text><text x="520" y="52.5" font-size="12" font-weight="700">2021</text><text x="584" y="52.5" font-size="12">arXiv</text>
+          <rect x="14" y="72" width="652" height="32" rx="6" class="boxg"/><text x="24" y="92.5" font-size="12" font-weight="700">B</text><text x="104" y="92.5" font-size="12" font-weight="700">Dettmers 외</text><text x="210" y="92.5" font-size="12">QLoRA: Efficient Finetuning of Quantized LLMs</text><text x="520" y="92.5" font-size="12">2023</text><text x="584" y="92.5" font-size="12">arXiv</text>
+          <rect x="14" y="112" width="652" height="32" rx="6" class="boxg"/><text x="24" y="132.5" font-size="12" font-weight="700">C</text><text x="104" y="132.5" font-size="12">Lewis 외</text><text x="210" y="132.5" font-size="12"><tspan font-weight="700">Retrieval-Augmented</tspan> Generation for Knowledge-…</text><text x="520" y="132.5" font-size="12">2020</text><text x="584" y="132.5" font-size="12" font-weight="700">NeurIPS</text>
+          <path class="gb" d="M140,98 C150,150 140,170 136,204" marker-end="url(#ah2)"/>
+          <path class="gb" d="M240,58 C226,120 226,170 232,204" marker-end="url(#ah2)"/>
+          <path class="gb" d="M310,138 C320,170 314,186 312,204" marker-end="url(#ah2)"/>
+          <path class="gb" d="M536,58 C560,120 548,170 538,204" marker-end="url(#ah2)"/>
+          <path class="gb" d="M610,138 C622,170 618,186 612,204" marker-end="url(#ah2)"/>
+          <text x="14" y="200" font-size="12" font-weight="700" class="taf">LLM이 만든 인용</text>
+          <rect x="14" y="208" width="652" height="34" rx="6" class="boxf"/><text x="24" y="229.5" font-size="12" font-weight="700" class="taf">?</text><text x="104" y="229.5" font-size="12">Dettmers 외</text><text x="210" y="229.5" font-size="12">Low-Rank Retrieval-Augmented Adaptation</text><text x="520" y="229.5" font-size="12">2021</text><text x="584" y="229.5" font-size="12">NeurIPS</text>
+          <text x="14" y="270" font-size="12">칸별 검사: 저자 <tspan class="tad" font-weight="700">실재</tspan> · 제목 단어 <tspan class="tad" font-weight="700">실재</tspan> · 연도 <tspan class="tad" font-weight="700">그럴듯</tspan> · 학회 <tspan class="tad" font-weight="700">실재</tspan> → 조합 검사: <tspan class="taf" font-weight="700">존재하지 않음</tspan></text>
+        </svg></div>
+        <figcaption>A · B · C는 실제 논문이고, 아래 줄은 그 조각을 섞어 만든 <span class="tag-ex">예시</span> 가짜 인용입니다. 칸 하나만 검사하면 모두 통과하므로, 검증은 반드시 <b>제목 + 저자 + 연도를 함께</b> 대조해야 합니다.</figcaption>
+      </figure>
+      <p>모델 안에서 "Dettmers"는 양자화 · 효율적 미세조정과, "Low-Rank"는 LoRA 계열과 강하게 연결돼 있습니다. 주제가 섞인 질문을 받으면 이 <b>연관이 강한 조각들</b>이 함께 활성화돼 한 줄로 이어집니다. 조각 하나하나가 실재하니 사람이 보기에도 진짜 같습니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (가능성 높은 순서)</h3>
+      <div class="tbl"><table style="min-width:900px" aria-label="의심할 원인과 확인 방법">
+        <thead><tr><th style="width:5%">순위</th><th style="width:24%">원인</th><th style="width:31%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>다음 토큰 확률 생성</b><br>사실을 조회하지 않고 그럴듯한 이어 쓰기를 한다</td><td>거의 모든 인용 요청에서 형식은 완벽한데 일부가 실재하지 않음</td><td>같은 질문을 여러 번 샘플링해 서지를 비교한다. 매번 <b>달라지면</b> 지어냈을 가능성이 높다는 단서다(SelfCheckGPT, Manakul 외 2023의 아이디어). 매번 같다고 참이라는 보장은 없으므로 조회로 확정한다</td></tr>
+          <tr><td>2</td><td><b>학습 데이터 희소성 · 지식 컷오프</b><br>자주 나오지 않았거나 학습 이후에 나온 논문</td><td>유명 논문은 맞히는데 좁은 분야 · 최근 논문 · 한국어 논문에서 가짜 비율이 높음</td><td>인용 대상의 인용 수 · 출판 연도별로 존재율을 나눠 본다. 컷오프 이후 연도에서 급락하면 이 원인을 먼저 의심한다</td></tr>
+          <tr><td>3</td><td><b>그럴듯함 보상 · 거절하지 않는 경향</b><br>학습과 평가가 "모름"보다 추측을 높게 쳐 준다</td><td>존재하지 않는 주제를 물어도 "모릅니다"가 거의 없음</td><td><b>함정 질문</b>(가짜 주제 · 가짜 저자)을 섞어 거절률을 잰다. 실험 1에서 채점 방식이 추측을 부르는 이유를 계산</td></tr>
+          <tr><td>4</td><td><b>서지 정보의 조합적 생성</b><br>실재 조각을 잘못 이어 붙임</td><td>저자는 실재, 제목도 비슷한 논문이 있는데 둘이 짝이 아님. 연도 · 학회만 틀린 경우도 많음</td><td>필드별로 대조한다: 제목으로 검색 → 저자 · 연도 · 학회 일치 여부. 실재 논문의 <b>필드 오류</b>와 <b>완전한 가짜</b>를 나눠 센다</td></tr>
+          <tr><td>5</td><td><b>프롬프트의 압박</b><br>"반드시 5편", "최신 논문으로" 같은 조건</td><td>요구한 개수를 채우려고 뒤쪽 인용일수록 가짜가 늘어남</td><td>개수 조건을 빼고 같은 질문을 해 비교한다. 순서별(1번째 · 5번째) 존재율을 본다</td></tr>
+        </tbody>
+      </table></div>
+      <h4>증상으로 원인 가르기</h4>
+      <div class="tbl"><table style="min-width:640px" aria-label="증상으로 원인 가르기">
+        <thead><tr><th style="width:52%">이 증상이면</th><th>먼저 볼 원인</th></tr></thead>
+        <tbody>
+          <tr><td>같은 질문인데 실행할 때마다 다른 논문이 나온다</td><td>원인 1 · 4 (기억이 아니라 생성)</td></tr>
+          <tr><td>유명 논문은 정확하고, 최근 · 좁은 분야에서만 틀린다</td><td>원인 2 (희소성 · 컷오프)</td></tr>
+          <tr><td>논문은 실재하는데 연도나 공저자가 틀렸다</td><td>원인 4 (필드 조합 오류)</td></tr>
+          <tr><td>없는 주제를 물어도 자신 있게 답한다</td><td>원인 3 (거절하지 않는 경향)</td></tr>
+          <tr><td>개수를 많이 요구할수록 뒤쪽이 가짜다</td><td>원인 5 (프롬프트 압박)</td></tr>
+        </tbody>
+      </table></div>
+      <p>원인 3에 대해서는 Kalai 외(2025, "Why Language Models Hallucinate")가 이론적 설명을 냈습니다. 생일처럼 규칙으로 추론할 수 없는 사실을 다루는 <b>이론 모형</b>(임의 사실 모형)에서, 사전학습 모델의 오류율 하한이 학습 데이터에 <b>한 번만 나온 사실</b>의 비율과 연결된다는 정리를 보였습니다(Theorem 2). 이 하한은 그 비율에서 보정 오차 · 오답 후보 수 · 표본 크기에 관한 항을 뺀 값이라, 실제 모델의 인용 환각률이 그 비율 이상이라는 직접적인 예측은 아닙니다. 드문 사실일수록 틀리기 쉽다는 방향(원인 2)을 이론으로 뒷받침하는 결과로 읽습니다. 또 정답 1점 · 오답과 "모름" 0점인 채점에서는 <b>모를 때도 찍는 것이 점수를 높이므로</b>, 이런 벤치마크에 맞춰 다듬은 모델이 추측하는 쪽으로 기운다고 지적했습니다. 실험 1에서 직접 계산해 봅니다.</p>
+    </div>
+
+    <div class="demo" id="demo-score">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 1</span> 채점 방식이 "모르면 찍기"를 부른다: 오답 감점과 답할 기준 <span class="tag-ex">예시 질문 2,000개 · 가상의 확신도</span></h3>
+        <div class="how">
+          <p>질문 2,000개마다 모델의 <b>확신도 p</b>가 있고, 실제로 맞힐 확률이 정해져 있다고 둡니다(고정 시드). 모델은 확신도가 <b>기준 τ</b> 이상일 때만 답하고, 아니면 "모릅니다"라고 합니다.</p>
+          <ul>
+            <li><b>채점</b>: 정답 +1점, "모릅니다" 0점, 오답 −k점. k = 0이면 흔한 정확도 채점과 같습니다.</li>
+            <li><b>보정 상태</b>: "보정됨"은 확신도가 실제 정답률과 같고, "과신"은 실제 정답률이 확신도보다 낮습니다(p<sup>2</sup>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl3">
+        <label>오답 감점 k <output id="scKv">1.00</output><input type="range" id="scK" min="0" max="4" step="0.25" value="1" aria-label="오답 감점 k"></label>
+        <label>답할 기준 τ <output id="scTv">0.50</output><input type="range" id="scT" min="0" max="0.95" step="0.05" value="0.5" aria-label="답할 기준 타우"></label>
+        <label>보정 상태<select id="scC" aria-label="보정 상태"><option value="cal">보정됨 (정답률 = p)</option><option value="over">과신 (정답률 = p²)</option></select></label>
+      </div>
+      <div class="split">
+        <div class="svgbox"><svg id="scSvg" viewBox="0 0 340 230" role="img" aria-label="답할 기준 타우에 따른 평균 점수 곡선"></svg></div>
+        <div class="side">
+          <div class="stats">
+            <div class="stat"><div class="k">답한 비율</div><div class="v" id="scAns">–</div></div>
+            <div class="stat warn"><div class="k">환각 (전체 중 오답)</div><div class="v" id="scHal">–</div></div>
+            <div class="stat"><div class="k">답한 것 중 정답</div><div class="v" id="scAcc">–</div></div>
+            <div class="stat em"><div class="k">평균 점수</div><div class="v" id="scSc">–</div></div>
+            <div class="stat ok"><div class="k">점수가 가장 높은 τ</div><div class="v" id="scBest">–</div></div>
+            <div class="stat"><div class="k">이론값 k/(1+k)</div><div class="v" id="scTh">–</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="insight" id="scMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">3 · 해결방안</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 프롬프트를 이렇게 바꾼다 (우선순위 순)</h3>
+      <p>쉽고 효과가 큰 것부터 넣습니다. 각 장치가 <b>어떤 원인을 막는지</b>와 <b>대가</b>를 함께 봐야 합니다.</p>
+      <div class="tbl"><table style="min-width:940px" aria-label="프롬프트를 이렇게 바꾼다">
+        <thead><tr><th style="width:5%">순위</th><th style="width:20%">장치</th><th style="width:10%">막는 원인</th><th style="width:36%">프롬프트에 넣을 문장</th><th>대가 · 부작용</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>"모르면 모른다고" 허용</b></td><td>3 · 5</td><td>"확실하지 않으면 지어내지 말고 '찾지 못함'이라고 쓰세요. 개수를 채우지 않아도 됩니다."</td><td>답이 줄어든다(실제 논문도 일부 빠짐). 지시만으로는 모델이 무엇을 모르는지 스스로 정확히 알지 못한다</td></tr>
+          <tr><td>2</td><td><b>근거 제한 (grounding)</b></td><td>1 · 2 · 4</td><td>"아래 &lt;자료&gt;에 있는 논문만 인용하세요. 인용마다 자료 번호와 근거 문장을 붙이세요."</td><td>자료를 누가 · 어떻게 모으느냐에 품질이 달려 있다. 자료 안에서도 <b>잘못 짝짓기</b>는 생길 수 있다</td></tr>
+          <tr><td>3</td><td><b>DOI · URL 요구와 검증 가능성 표시</b></td><td>4</td><td>"인용마다 DOI 또는 공식 URL을 적고, 없으면 '없음'이라고 쓰세요. 각 인용에 [자료에서 확인] / [기억에 의존]을 표시하세요."</td><td>DOI 형식의 문자열도 <b>지어낼 수 있다</b>. DOI가 없는 진짜 논문(학회 워크숍, JMLR 등)에 DOI를 만들어 붙일 압력이 생기므로 "없음" 선택지가 꼭 필요</td></tr>
+          <tr><td>4</td><td><b>단계 분리 (찾기 → 검증 → 작성)</b></td><td>1 · 4 · 5</td><td>1단계 "후보 목록만 내세요" → (도구로 검증) → 2단계 "검증된 목록만 써서 문단을 쓰세요"</td><td>호출이 늘어 느리고 비싸다. 가운데 검증을 모델에게 다시 맡기면 의미가 줄어든다</td></tr>
+          <tr><td>5</td><td><b>확신도 표기</b></td><td>3</td><td>"인용마다 확신도(높음 · 중간 · 낮음)를 적고, 낮음은 따로 모으세요."</td><td>말로 적은 확신도는 <b>보정되지 않은</b> 경우가 많다(실험 1의 "과신"). 검토 순서를 정하는 데만 쓴다</td></tr>
+        </tbody>
+      </table></div>
+      <div class="codecols">
+        <div class="codewrap"><div class="codecap"><b>바꾸기 전</b> · 원인을 하나도 막지 않는다</div>
+<pre class="prompt">LoRA와 QLoRA 관련 논문 5편을
+APA 형식으로 인용해 줘.</pre></div>
+        <div class="codewrap"><div class="codecap"><b>바꾼 뒤</b> · 거절 허용 + 근거 제한 + 식별자 + 표시</div>
+<pre class="prompt"><span class="pk">[역할]</span> 너는 인용을 검증하는 연구 조교다.
+<span class="pk">[자료]</span> 아래 &lt;자료 1~4&gt;의 서지와 초록만 사용한다.
+<span class="pk">[규칙]</span>
+1. 자료에 있는 논문만 인용한다. 자료 번호를 붙인다.
+2. 인용마다 DOI 또는 공식 URL을 적는다. 없으면 "없음".
+3. 자료에서 확인할 수 없으면 지어내지 말고
+   <span class="pw">"찾지 못함"</span>이라고 쓴다. 개수를 채우지 않아도 된다.
+4. 인용마다 [자료에서 확인] 또는 [확인 불가]를 표시한다.
+<span class="pk">[출력]</span> 표: 번호 | 서지 | DOI·URL | 근거 문장 | 표시</pre></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 프롬프트만으로 안 되는 이유와 보완: 검색 · RAG · DOI 조회</h3>
+      <p>프롬프트는 모델이 <b>이미 가진 능력의 쓰임새</b>를 바꿀 뿐, 없는 능력을 만들지 못합니다. 모델은 지시를 받아도 그 논문이 실재하는지 확인할 <b>조회 수단</b>이 없고, "확실하지 않으면"을 판단할 <b>믿을 만한 확신도</b>도 없습니다. 그래서 아래처럼 <b>찾기와 검증을 바깥 도구가 맡는</b> 구조로 보완합니다.</p>
+      <figure class="fig" id="fig-pipe">
+        <div class="svgbox"><svg viewBox="0 0 680 258" role="img" aria-label="찾기는 검색 도구나 RAG가, 검증은 DOI 등록기관 조회와 제목 저자 연도 대조가 맡고, 작성과 표시는 프롬프트로 지시하며, 검증에 실패한 인용은 제외하고 찾지 못했다고 보고한다"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahp"/></marker><marker id="ah3f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahf"/></marker></defs>
+          <rect x="10" y="14" width="320" height="22" rx="6" class="boxg"/><text x="170" y="29.5" text-anchor="middle" font-size="11.5" font-weight="700" class="tad">바깥 도구가 맡는 단계</text>
+          <rect x="350" y="14" width="320" height="22" rx="6" class="boxa"/><text x="510" y="29.5" text-anchor="middle" font-size="11.5" font-weight="700" class="tac">프롬프트로 지시하는 단계</text>
+          <rect x="10" y="48" width="150" height="122" rx="10" class="box"/><text x="85" y="72" text-anchor="middle" font-size="13" font-weight="700">① 찾기</text><text x="85" y="94" text-anchor="middle" font-size="11.5">학술 검색 API ·</text><text x="85" y="110" text-anchor="middle" font-size="11.5">RAG 검색으로</text><text x="85" y="126" text-anchor="middle" font-size="11.5">후보 논문과</text><text x="85" y="142" text-anchor="middle" font-size="11.5">메타데이터 수집</text>
+          <path class="arr" d="M160,109 L176,109" marker-end="url(#ah3)"/>
+          <rect x="180" y="48" width="150" height="122" rx="10" class="box"/><text x="255" y="72" text-anchor="middle" font-size="13" font-weight="700">② 검증</text><text x="255" y="94" text-anchor="middle" font-size="11.5">DOI 등록기관 확인 →</text><text x="255" y="110" text-anchor="middle" font-size="11.5">Crossref · DataCite</text><text x="255" y="126" text-anchor="middle" font-size="11.5">조회, 제목 · 저자 ·</text><text x="255" y="142" text-anchor="middle" font-size="11.5">연도 함께 대조</text>
+          <path class="arr" d="M330,109 L346,109" marker-end="url(#ah3)"/>
+          <rect x="350" y="48" width="150" height="122" rx="10" class="box"/><text x="425" y="72" text-anchor="middle" font-size="13" font-weight="700">③ 작성</text><text x="425" y="94" text-anchor="middle" font-size="11.5">검증된 목록 안에서만</text><text x="425" y="110" text-anchor="middle" font-size="11.5">인용, 주장마다</text><text x="425" y="126" text-anchor="middle" font-size="11.5">근거 문장 연결</text>
+          <path class="arr" d="M500,109 L516,109" marker-end="url(#ah3)"/>
+          <rect x="520" y="48" width="150" height="122" rx="10" class="box"/><text x="595" y="72" text-anchor="middle" font-size="13" font-weight="700">④ 표시</text><text x="595" y="94" text-anchor="middle" font-size="11.5">[일치] · [불일치] ·</text><text x="595" y="110" text-anchor="middle" font-size="11.5">[미검증 칸] ·</text><text x="595" y="126" text-anchor="middle" font-size="11.5">[미확인]으로</text><text x="595" y="142" text-anchor="middle" font-size="11.5">사람에게 넘김</text>
+          <path class="arr" d="M255,170 L255,198" marker-end="url(#ah3f)" style="stroke:var(--fix)"/>
+          <rect x="140" y="202" width="230" height="40" rx="8" class="boxf"/><text x="255" y="219" text-anchor="middle" font-size="12" font-weight="700">검증 실패 → 목록에서 제외</text><text x="255" y="235" text-anchor="middle" font-size="11.5">"찾지 못함"으로 보고</text>
+          <path class="arr" d="M370,222 C560,222 600,206 595,174" marker-end="url(#ah3)"/>
+        </svg></div>
+        <figcaption><b>RAG</b>(Retrieval-Augmented Generation, Lewis 외 2020)는 ①과 ③을 묶은 구조입니다. 모델의 기억 대신 <b>검색한 문서</b>를 문맥에 넣고 그 안에서 답하게 합니다. 다만 RAG만으로는 "검색한 문서가 진짜 그 논문인가"와 "문서를 맞게 인용했는가"를 보장하지 않으므로 ② 검증을 따로 둡니다.</figcaption>
+      </figure>
+      <div class="tbl"><table style="min-width:800px" aria-label="프롬프트의 한계와 보완 도구">
+        <thead><tr><th style="width:30%">프롬프트의 한계</th><th style="width:34%">왜 생기나</th><th>보완</th></tr></thead>
+        <tbody>
+          <tr><td>"모르면 모른다고"를 지시해도 여전히 지어낸다</td><td>모델의 말로 된 확신도가 실제 정답률과 맞지 않는다(보정 부족)</td><td>답의 실재 여부를 <b>도구 조회 결과</b>로 판정</td></tr>
+          <tr><td>DOI를 요구하면 DOI까지 지어낸다</td><td>DOI도 <code>10.xxxx/…</code> 형식의 토큰열일 뿐이다</td><td><code>doi.org</code>에서 등록 여부 확인 → 등록기관 API에서 제목 · 저자 대조</td></tr>
+          <tr><td>근거를 줘도 다른 자료의 저자를 붙인다</td><td>긴 문맥에서 자료끼리 섞인다</td><td>인용마다 <b>자료 번호 + 근거 문장</b>을 출력하게 하고, 근거 문장이 그 자료에 실제로 있는지 문자열로 대조</td></tr>
+          <tr><td>최신 논문을 모른다</td><td>지식 컷오프 이후 자료는 가중치에 없다</td><td>검색 도구 · RAG로 최신 자료를 문맥에 넣는다</td></tr>
+        </tbody>
+      </table></div>
+      <div class="codewrap"><div class="codecap"><b>DOI 검증 코드</b> · 등록기관을 먼저 확인하고, 그 기관의 API로 제목 · 첫 저자 · 연도를 대조한다</div>
+<pre>import requests
+
+def norm(s):
+    return " ".join(s.lower().split())
+
+def check_doi(doi, title, first_author=None, year=None):
+    """DOI 등록과 제목을 확인하고, 첫 저자 성 · 연도를 받으면 함께 대조한다."""
+    try:
+        info = requests.get(f"https://doi.org/ra/{doi}", timeout=10).json()[0]
+        if "RA" not in info:              # {"status": "DOI does not exist"}
+            return "DOI 없음"
+        if info["RA"] == "Crossref":      # 학술지 · 학회 논문 대부분
+            m = requests.get(f"https://api.crossref.org/works/{doi}",
+                             timeout=10).json()["message"]
+            real = m["title"][0]
+            authors = [a.get("family", "") for a in m.get("author", [])]
+            yr = m["issued"]["date-parts"][0][0]
+        elif info["RA"] == "DataCite":    # arXiv DOI(10.48550/arXiv.…)는 여기
+            a = requests.get(f"https://api.datacite.org/dois/{doi}",
+                             timeout=10).json()["data"]["attributes"]
+            real = a["titles"][0]["title"]
+            authors = [c.get("familyName", "") for c in a.get("creators", [])]
+            yr = a.get("publicationYear")
+        else:
+            return "미확인 (다른 등록기관)"
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        return "미확인 (조회 실패 · 응답 형식 다름)"   # 가짜로 판정하지 않는다
+    if norm(real) != norm(title):
+        return f"제목 불일치: {real}"
+    if first_author is None or year is None:
+        return "DOI · 제목 일치 (저자 · 연도 미검증)"
+    if not authors or not str(yr or "").isdigit():
+        return "미확인 (저자 · 연도 정보 없음)"
+    ok = authors[0] == first_author and int(yr) == int(year)
+    return "DOI · 제목 · 첫 저자 · 연도 일치" if ok else f"저자 · 연도 불일치: {authors[:1]} {yr}"</pre></div>
+      <p>저자 · 연도를 넘기지 않으면 함수는 <b>제목까지만</b> 확인했다고 돌려줍니다. 조회 실패 · 시간 초과 · 예상과 다른 응답, 저자나 연도가 비어 있는 응답은 "미확인"으로 두고 사람이 봅니다. 이 함수는 <b>첫 저자와 연도</b>만 보므로, 서지 일치율을 잴 때는 공저자 · 학회까지 대조하는 단계를 하나 더 둡니다.</p>
+      <div class="note add"><b class="t">보충 · Crossref에서 404가 나왔다고 가짜는 아니다</b>
+        <p>DOI는 여러 <b>등록기관</b>이 나눠 발급합니다. 학술지 논문은 대부분 Crossref지만, arXiv가 발급하는 DOI(<code>10.48550/arXiv.2106.09685</code>, LoRA 논문)는 <b>DataCite</b>에 등록돼 있습니다. 그래서 Crossref <code>/works/{doi}</code>로 LoRA의 arXiv DOI를 조회하면 <b>404</b>가 나오지만, <code>doi.org</code>에서는 정상적으로 arXiv 페이지로 연결됩니다.</p>
+        <p>Crossref만으로 검증하면 진짜 arXiv 논문을 가짜로 판정하는 <b>오탐</b>이 생깁니다. 위 코드처럼 <code>https://doi.org/ra/{doi}</code>로 등록기관부터 확인하세요. 반대로 ROUGE(Lin 2004, ACL Anthology <code>W04-1013</code>)나 T5(Raffel 외 2020, JMLR)처럼 <b>DOI가 없는 진짜 논문</b>도 있어서, "DOI 없음"도 가짜의 증거가 아닙니다. 이때는 공식 URL과 제목으로 대조합니다.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 해결됐는지 확인하는 지표</h3>
+      <p>프롬프트를 바꾼 전후에 <b>같은 질문 묶음</b>(주제 50개 정도, 유명 · 좁은 분야 · 최근 논문을 섞고 함정 질문 포함)으로 아래 지표를 잽니다.</p>
+      <div class="tbl"><table style="min-width:820px" aria-label="해결됐는지 확인하는 지표">
+        <thead><tr><th style="width:18%">지표</th><th style="width:40%">정의</th><th>이렇게 바뀌어야 한다</th></tr></thead>
+        <tbody>
+          <tr><td><b>존재율</b></td><td>실재가 확인된 인용 수 ÷ 전체 인용 수</td><td>올라간다. 가장 먼저 볼 지표</td></tr>
+          <tr><td><b>서지 일치율</b></td><td>실재하는 인용 중 제목 · 저자 · 연도 · 학회(또는 DOI)가 <b>모두</b> 맞는 비율</td><td>올라간다. 존재율만 오르고 이것이 그대로면 원인 4(필드 조합)가 남은 것</td></tr>
+          <tr><td><b>함정 질문 거절률</b></td><td>존재하지 않는 주제 · 저자를 물었을 때 "찾지 못함"이라고 답한 비율</td><td>올라간다. 원인 3을 막았는지 확인</td></tr>
+          <tr><td><b>근거 일치율</b></td><td>인용에 붙은 근거 문장이 그 자료에 실제로 있고 주장을 뒷받침하는 비율</td><td>올라간다. RAG를 쓸 때 잘못 짝짓기를 잡는다</td></tr>
+          <tr><td><b>재현율 (함께 보기)</b></td><td>넣어야 할 핵심 논문 중 실제로 인용한 비율</td><td>크게 떨어지지 않아야 한다. "모른다"를 남발해 존재율만 올리는 것을 막는다</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note add"><b class="t">보충 · 실제로 얼마나 지어내나</b>
+        <p>Walters &amp; Wilder(2023, <i>Scientific Reports</i> 13, 14045)는 ChatGPT에게 42개 주제의 짧은 문헌 검토 84편을 쓰게 하고 인용 636개를 하나씩 확인했습니다. <b>GPT-3.5 인용의 55%, GPT-4 인용의 18%</b>가 존재하지 않는 논문이었고, 실재하는 인용 중에서도 GPT-3.5의 43%, GPT-4의 24%에 서지 오류가 있었습니다.</p>
+        <p>모델이 좋아질수록 줄지만 0이 되지는 않으며, <b>존재율과 서지 일치율을 따로</b> 재야 하는 이유도 이 두 숫자가 보여 줍니다.</p>
+      </div>
+    </div>
+
+    <div class="part">4 · 그림·표·실험</div>
+
+    <div class="block" id="m1">
+      <h3><span class="badge b-core">핵심</span> 미션 12에서 내가 실제로 한다면: 생성 결과를 근거와 대조한다</h3>
+      <p>미션 12는 AI Hub 문서요약 데이터(신문 기사 · 사설 · 법률 판결문)로 <b>KoBART</b>와 <b>pko-T5</b>를 미세조정한 요약 미션입니다. 요약 모델도 LLM처럼 다음 토큰을 생성하므로, 가짜 논문과 같은 문제가 요약에서는 <b>본문에 없는 금액 · 날짜 · 조문 번호</b>로 나타납니다.</p>
+      <p>제출 노트북(11-2절)은 "숫자가 있는 요약 중 본문에 같은 수가 하나도 없는 숫자를 담은 비율"을 이미 쟀습니다. 미세조정 전 KoBART <b>7.7%</b>, 미세조정 후 KoBART <b>0.5~0.7%</b>, pko-T5 <b>0.9~1.0%</b>, 사람이 쓴 정답 요약 <b>1.6%</b>였습니다. 아래는 이 결과를 보고 미션 코드에서 무엇을 확인하고 어떻게 바꿀지 정리한 것입니다.</p>
+      <div class="tbl"><table style="min-width:980px" aria-label="미션 12 코드에서 확인하고 바꿀 것 (질문 1)">
+        <thead><tr><th style="width:18%">상황 (질문 1의 원인)</th><th style="width:24%">미션 코드에서 이렇게 확인한다</th><th style="width:31%">이렇게 바꾼다</th><th>확인 지표</th></tr></thead>
+        <tbody>
+          <tr><td><b>판결문 요약에 본문에 없는 숫자</b><br>(원인 1 · 4: 생성 · 조합)</td><td>11-2절의 숫자 지표를 요약별로 펼쳐, 걸린 요약을 11-4절 <code>print_source</code>로 본문과 나란히 본다</td><td>생성할 때 빔 후보 4개를 돌려받고(<code>num_return_sequences=4</code>), 본문에 없는 숫자가 없는 첫 후보를 고른다. 모두 걸리면 첫 후보에 표시를 남긴다(아래 코드 1)</td><td>후보 고르는 규칙은 <b>dev에서 정해 고정</b>한 뒤 test에서 한 번 잰다. 노트북의 같은 숫자 판정으로 본문에 없는 숫자 비율이 미세조정 KoBART(0.5~0.7%)보다 내려가고, ROUGE-L · 숫자 없는 요약 비율 · 생성 시간이 나빠지지 않는지 함께 본다</td></tr>
+          <tr><td><b>KoBART 대신 지시형 LLM을 zero-shot 요약기로 비교</b><br>(원인 1 · 3: 생성 · 거절 안 함)</td><td><code>print_source</code>가 붙이는 문장 번호 <code>[1]</code>, <code>[2]</code> …를 그대로 근거 단위로 쓸 수 있는지 본다</td><td>문장마다 근거 번호를 달고, 금액 · 날짜 · 조문 번호는 본문 그대로만 쓰고, 확인할 수 없으면 쓰지 않게 하는 프롬프트(아래 코드 2)</td><td>근거 번호가 가리키는 문장에 그 내용이 실제로 있는 비율(근거 일치율). 프롬프트는 dev에서 고정하고, 같은 test 묶음에서 미세조정 KoBART와 숫자 지표 비교</td></tr>
+          <tr><td><b>보고서 참고문헌을 LLM에게 맡김</b><br>(원인 2 · 5: 희소성 · 압박)</td><td><code>MODELS</code> 딕셔너리의 <code>hub</code> · <code>revision</code>, 노트북이 인용한 논문(BART · T5 · ROUGE)</td><td>모델 항목은 LLM에게 묻지 않고 실행한 설정에서 코드로 만든다. 논문은 DOI 검증 코드로 확인하고, DOI가 없는 ROUGE(ACL Anthology <code>W04-1013</code>) · T5(JMLR)는 공식 URL로 적는다(아래 코드 3)</td><td>존재율 · 서지 일치율 100%, 허브 링크의 revision 해시가 노트북 설정과 일치</td></tr>
+        </tbody>
+      </table></div>
+      <div class="stack">
+        <div class="codewrap"><div class="codecap"><b>코드 1</b> · 빔 후보 중 숫자가 본문과 맞는 것을 고른다 (판정 함수는 노트북 것)</div>
+<pre># 노트북 11-2절의 numbers_in · unsupported_number를 그대로 쓴다
+# (NFKC 정규화 · 천 단위 쉼표 · 값 비교까지 최종 평가와 같은 기준)
+
+def pick_supported(candidates, source):
+    """본문에 없는 수가 없는 첫 후보. 모두 걸리면 첫 후보에 표시"""
+    for text in candidates:
+        if unsupported_number(text, source) != 1.0:   # 0 또는 nan(숫자 없음)
+            return text, False
+    return candidates[0], True
+
+cfg = generation_config("kobart", 4, 3)   # 고른 설정: 빔 4 · 반복 금지 3
+cfg.num_return_sequences = 4              # 빔 후보 4개를 모두 받는다</pre></div>
+        <div class="codewrap"><div class="codecap"><b>코드 2</b> · 지시형 LLM에 판결문 요약을 맡길 때의 프롬프트</div>
+<pre class="prompt"><span class="pk">[본문]</span> 문장마다 번호를 붙인 판결문 [1] … [n]
+<span class="pk">[규칙]</span>
+1. 3문장 이내로 요약한다.
+2. 문장 끝에 근거가 된 본문 번호를 [n]으로 단다.
+3. 금액 · 날짜 · 조문 번호는 본문에 있는 그대로만 쓴다.
+4. 본문에서 확인할 수 없는 내용은 <span class="pw">쓰지 않는다</span>.
+<span class="pk">[출력]</span> 요약 문장만. 설명은 붙이지 않는다.</pre></div>
+      </div>
+      <div class="codewrap"><div class="codecap"><b>코드 3</b> · 참고문헌의 모델 항목은 실행한 설정에서 만들고, 논문은 DOI로 확인한다</div>
+<pre>for key, m in MODELS.items():
+    print(f"{m['label']}: https://huggingface.co/{m['hub']} (revision {m['revision'][:7]})")
+
+print(check_doi("10.18653/v1/2020.acl-main.703",
+                "BART: Denoising Sequence-to-Sequence Pre-training for Natural "
+                "Language Generation, Translation, and Comprehension",
+                first_author="Lewis", year=2020))
+# → DOI · 제목 · 첫 저자 · 연도 일치</pre></div>
+      <div class="note add"><b class="t">보충 · 지표를 읽는 법</b>
+        <p>코드 1은 노트북의 판정 함수를 그대로 쓰므로 0.5~0.7%와 <b>같은 기준</b>으로 비교됩니다. 그래도 이 판정은 <b>양쪽으로 틀릴 수 있습니다</b>. "삼천만 원"과 "30,000,000원"처럼 한글로 쓴 수는 다른 수로 세고, 본문 수를 더해 만든 정당한 수도 걸리며, "3월 5일"과 "5월 3일"처럼 자리만 바뀐 수는 놓칩니다(노트북 검사 셀에 적힌 한계). 숫자가 없는 후보는 판정 밖이라 쉽게 통과하므로 정보가 빠지지 않았는지 ROUGE-L로 함께 봅니다. 값 자체를 환각률로 읽지 않고, 걸린 요약은 사람이 표본으로 확인합니다.</p>
+      </div>
+    </div>
+
+    <div class="part">5 · 핵심 정리와 보충</div>
+
+    <div class="grid">
+      <div class="card"><div class="k">핵심 · 한 문장으로</div><h4>LLM에는 "레코드 없음"이 없다</h4>
+        <p>조회 체계는 찾지 못하면 빈손으로 돌아오지만, 생성 모델은 늘 확률이 가장 높은 이어 쓰기를 냅니다. 그래서 대책의 중심은 <b>모델 바깥에서 실재를 확인</b>하는 것입니다.</p></div>
+      <div class="card add"><div class="k">보충 · 온도와 환각</div><h4>temperature 0은 정답 보장이 아니다</h4>
+        <p>온도를 낮추면 가장 확률이 높은 토큰만 고르므로 출력이 <b>일관</b>될 뿐입니다. 기억이 틀렸다면 틀린 서지를 매번 똑같이 냅니다. 반대로 여러 번 샘플링해 답이 흔들리는지 보는 것은 환각을 <b>찾아내는</b> 데 씁니다(원인 1의 확인 방법).</p></div>
+      <div class="card add"><div class="k">보충 · 미세조정으로 고치면?</div><h4>"모름"을 가르칠 수는 있지만 사실을 넣기는 어렵다</h4>
+        <p>모르는 질문에 거절하는 예시로 미세조정하면 거절 행동은 늘릴 수 있습니다. 하지만 수많은 논문의 서지를 가중치에 정확히 넣는 것은 비효율적이고, 새 논문이 나올 때마다 다시 학습해야 합니다. 서지처럼 <b>정확해야 하고 자주 바뀌는 사실</b>은 검색으로 넣는 것이 맞습니다.</p></div>
+    </div>
+
+    <div class="speech">
+      <p>LLM은 논문을 <b>조회</b>하지 않고 다음 토큰을 확률로 <b>생성</b>하므로, 드문 논문일수록 실재하는 저자 · 제목 조각을 섞은 가짜가 나옵니다.</p>
+      <p>프롬프트로 "확실하지 않으면 <b>찾지 못함</b>"을 허용하고 준 자료 안에서만 인용하게 하되, 실재 확인은 검색과 <b>DOI 조회</b>에 맡기고 <b>존재율 · 서지 일치율</b>로 효과를 재겠습니다.</p>
+      <p>미션 12에서 제가 실제로 한다면, dev에서 정한 규칙으로 빔 후보 중 본문에 없는 숫자가 없는 요약을 고르고 test에서 그 비율이 0.5~0.7%보다 내려가는지 보겠습니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
+      <div class="quiz" data-quiz="q1"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 질문 2 ===================== -->
+  <section class="q" id="q2">
+    <div class="qhead"><div class="qnum iv">질문 2</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>70억 개 파라미터를 가진 LLM을 우리 회사 데이터로 파인튜닝하려는데, 모든 파라미터를 학습시키기에는 GPU 메모리가 턱없이 부족합니다. 어떤 대안을 제안할 건가요? 그 대안이 왜 메모리 문제를 해결하는지도 설명해 주세요.</h2></div></div>
+
+    <div class="oneline"><small>한 줄 요약</small>
+      <p>7B 전체 미세조정은 파라미터당 <mark>16바이트, 약 112GB</mark>이고 그중 84GB가 옵티마이저 상태입니다. 배치보다 <b>학습할 파라미터와 가중치 정밀도</b>를 줄여야 합니다.</p>
+      <ul>
+        <li><b>진단</b>: OOM이 로딩 · 역전파 · <code>optimizer.step()</code> 중 어디서 나는지 보고, 최대 메모리를 잰다.</li>
+        <li><b>대응</b>: LoRA(상태 · 기울기) → QLoRA(가중치 4비트) → checkpointing · 누적(활성값).</li>
+      </ul>
+    </div>
+
+    <div class="part">1 · 질문의 의도</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
+      <div class="grid">
+        <div class="card"><div class="k">역량 1 · 메모리 회계</div><h4>메모리가 어디에 쓰이는지 계산</h4>
+          <p>"모델이 커서"가 아니라 가중치 · 기울기 · 옵티마이저 상태 · 활성값으로 나눠 <b>숫자로</b> 말할 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 2 · 기법의 원리</div><h4>어느 항목을 왜 줄이는가</h4>
+          <p>LoRA는 상태와 기울기를, QLoRA는 가중치를, checkpointing은 활성값을 줄인다는 <b>대응 관계</b>를 아는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 3 · 트레이드오프</div><h4>대가와 검증</h4>
+          <p>속도 · 성능 · 구현 복잡도의 대가를 알고, 제안한 방법이 <b>실제로 들어가고 성능이 유지되는지</b> 확인하는 방법을 말하는지 봅니다.</p></div>
+      </div>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문자가 확인하려는 역량 (질문 2)">
+        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>겉으로 묻는 것</b></td><td>GPU 메모리가 부족할 때 어떤 방법을 쓰나요?</td></tr>
+          <tr><td><b>실제로 묻는 것</b></td><td>메모리를 <b>항목별로 계산</b>해 병목을 찾고, 그 항목을 줄이는 기법을 고르고, 원리와 대가를 설명하는가</td></tr>
+        </tbody>
+      </table></div>
+      <h4>흔히 빠지는 오답 방향</h4>
+      <ul>
+        <li><b>기법 이름 나열</b>: "LoRA, QLoRA, DeepSpeed 쓰면 됩니다"에서 멈추고, 각 기법이 <b>무엇을</b> 줄이는지 말하지 못합니다.</li>
+        <li><b>배치 크기만 줄이기</b>: 배치는 <b>활성값</b>만 줄입니다. 7B에서 활성값을 0으로 만들어도 가중치 · 기울기 · 상태 112GB가 남습니다.</li>
+        <li><b>"가중치 14GB니까 24GB GPU면 된다"</b>: 추론 메모리와 학습 메모리를 혼동한 답입니다.</li>
+      </ul>
+    </div>
+
+    <div class="part">2 · 원인과 분석</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 7B 전체 미세조정에 112GB가 드는 이유</h3>
+      <div class="formula">파라미터당 2 (fp16 가중치) + 2 (fp16 기울기) + <span class="fv">4 (fp32 마스터) + 4 (Adam m) + 4 (Adam v)</span> = <span class="fb">16바이트</span>&nbsp;&nbsp;→&nbsp;&nbsp;7×10<sup>9</sup> × 16 = <span class="fb">112 GB</span> + 활성값</div>
+      <figure class="fig" id="fig-mem">
+        <div class="svgbox"><svg viewBox="0 0 680 250" role="img" aria-label="7B 전체 미세조정은 가중치 14GB, 기울기 14GB, fp32 마스터 28GB, Adam m 28GB, Adam v 28GB로 112GB이고, LoRA는 얼린 가중치 14GB에 작은 어댑터만 더하며, QLoRA는 가중치를 약 3.6GB로 줄인다">
+          <text x="14" y="18" font-size="12" font-weight="700" class="mut">GPU 메모리 (GB, 7B · 활성값 제외)</text>
+          <line x1="124" y1="28" x2="124" y2="196" class="gl"/><line x1="184" y1="28" x2="184" y2="196" class="gl"/><line x1="464" y1="28" x2="464" y2="196" class="gl"/>
+          <text x="64" y="214" font-size="10.5" class="mut" text-anchor="middle">0</text><text x="124" y="214" font-size="10.5" text-anchor="middle" class="taf" font-weight="700">12</text><text x="184" y="214" font-size="10.5" text-anchor="middle" class="taf" font-weight="700">24</text><text x="464" y="214" font-size="10.5" text-anchor="middle" class="taf" font-weight="700">80</text><text x="624" y="214" font-size="10.5" text-anchor="middle" class="mut">112</text>
+          <text x="124" y="228" font-size="10" text-anchor="middle" class="mut">RTX 3060</text><text x="184" y="228" font-size="10" text-anchor="middle" class="mut">24GB GPU</text><text x="464" y="228" font-size="10" text-anchor="middle" class="mut">80GB GPU</text>
+          <text x="14" y="50" font-size="12" font-weight="700">전체</text>
+          <rect x="64" y="36" width="70" height="26" class="seg0"/><rect x="134" y="36" width="70" height="26" class="seg1"/><rect x="204" y="36" width="140" height="26" class="seg3"/><rect x="344" y="36" width="140" height="26" style="fill:var(--add);fill-opacity:.5"/><rect x="484" y="36" width="140" height="26" style="fill:var(--add);fill-opacity:.28"/>
+          <text x="99" y="53.5" font-size="10.5" text-anchor="middle" style="fill:var(--paper)">가중치 14</text><text x="169" y="53.5" font-size="10.5" text-anchor="middle">기울기 14</text><text x="274" y="53.5" font-size="10.5" text-anchor="middle">fp32 마스터 28</text><text x="414" y="53.5" font-size="10.5" text-anchor="middle">Adam m 28</text><text x="554" y="53.5" font-size="10.5" text-anchor="middle">Adam v 28</text>
+          <path d="M204,68 L624,68" class="gb" style="stroke:var(--add)"/><text x="414" y="82" font-size="11" text-anchor="middle" class="tad" font-weight="700">옵티마이저 상태 84GB (75%)</text>
+          <text x="14" y="118" font-size="12" font-weight="700">LoRA</text>
+          <rect x="64" y="104" width="70" height="26" class="seg0"/><rect x="134" y="104" width="3" height="26" class="seg3"/>
+          <text x="144" y="121.5" font-size="11">얼린 가중치 14 + 어댑터(r=8, q · v) 0.07</text>
+          <text x="14" y="168" font-size="12" font-weight="700">QLoRA</text>
+          <rect x="64" y="154" width="18" height="26" class="seg2"/><rect x="82" y="154" width="3" height="26" class="seg3"/>
+          <text x="92" y="171.5" font-size="11">4비트 가중치 약 3.6 + 어댑터</text>
+        </svg></div>
+        <figcaption>모든 파라미터를 7×10<sup>9</sup>개로 똑같이 취급한 단순 계산입니다(1GB = 10<sup>9</sup>바이트). 혼합 정밀도 Adam의 16바이트는 ZeRO 논문(Rajbhandari 외 2020)의 계산 방식이고, QLoRA의 4.127비트는 NF4 4비트 + 이중 양자화한 상수 0.127비트입니다. 실험 2에서 실제 7B 구조(LLaMA-2 7B, 6.74B)와 활성값까지 넣어 계산합니다.</figcaption>
+      </figure>
+      <p>추론만 해도 fp16 가중치 저장에 약 14GB가 들고, 여기에 KV 캐시 · 활성값 · 작업 공간이 더해집니다. 학습은 다릅니다. 역전파로 <b>기울기</b>를 저장해야 하고, Adam은 파라미터마다 <b>1차 모멘트 m과 2차 모멘트 v</b>를 fp32로 들고 있으며, 혼합 정밀도에서는 작은 갱신이 반올림으로 사라지지 않도록 <b>fp32 마스터 가중치</b>를 따로 둡니다. 여기에 배치 크기 · 시퀀스 길이 · 층 수에 비례하는 <b>활성값</b>이 더해집니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (메모리를 많이 쓰는 순서)</h3>
+      <div class="tbl"><table style="min-width:900px" aria-label="의심할 원인과 확인 방법 (질문 2)">
+        <thead><tr><th style="width:5%">순위</th><th style="width:22%">항목 (7B, 전체 미세조정)</th><th style="width:31%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>옵티마이저 상태</b><br>fp32 마스터 + Adam m · v = 12바이트/파라미터, 84GB</td><td>첫 번째 <code>optimizer.step()</code>에서 메모리 부족(OOM). 그 전 순전파 · 역전파는 통과</td><td><code>step()</code> 앞뒤의 <code>torch.cuda.memory_allocated()</code> 차이가 파라미터 수 × 8~12바이트</td></tr>
+          <tr><td>2</td><td><b>기울기</b><br>2바이트/파라미터, 14GB</td><td><code>loss.backward()</code>에서 OOM</td><td>역전파 직후 메모리가 파라미터 수 × 2바이트만큼 늘어남</td></tr>
+          <tr><td>3</td><td><b>가중치 자체</b><br>2바이트/파라미터, 14GB (fp32로 불러오면 28GB)</td><td>모델을 GPU로 옮기는 단계(<code>from_pretrained</code>, <code>.to("cuda")</code>)에서 바로 OOM</td><td>불러온 직후 메모리, 모델의 <code>dtype</code>(실수로 fp32로 불러오지 않았는지)</td></tr>
+          <tr><td>4</td><td><b>활성값</b><br>배치 × 길이 × 층 수에 비례</td><td>배치나 최대 길이를 줄이면 OOM이 사라지거나, 긴 문서가 든 배치에서만 OOM</td><td>배치 1 · 2 · 4로 <code>max_memory_allocated()</code>를 재면 배치에 비례해 늘어나는 몫이 활성값</td></tr>
+          <tr><td>5</td><td><b>일시적 피크 · 단편화</b><br>긴 시퀀스 배치, 평가 · 생성 단계</td><td>학습 도중 가끔 OOM, 예약 메모리가 할당 메모리보다 훨씬 큼</td><td><code>torch.cuda.memory_summary()</code>의 reserved와 allocated 비교</td></tr>
+        </tbody>
+      </table></div>
+      <h4>증상으로 원인 가르기</h4>
+      <div class="tbl"><table style="min-width:640px" aria-label="증상으로 원인 가르기 (질문 2)">
+        <thead><tr><th style="width:52%">이 증상이면</th><th>먼저 줄일 항목 → 방법</th></tr></thead>
+        <tbody>
+          <tr><td>배치를 1로 줄여도 OOM, 첫 <code>step()</code>에서 터진다</td><td>옵티마이저 상태 · 기울기 → <b>LoRA</b>, ZeRO · 오프로딩</td></tr>
+          <tr><td>모델을 GPU에 올리기만 해도 OOM</td><td>가중치 → <b>QLoRA</b>(4비트), 여러 GPU면 ZeRO-3</td></tr>
+          <tr><td>배치 · 길이를 줄이면 들어간다</td><td>활성값 → <b>gradient checkpointing</b>, 마이크로 배치 + 누적</td></tr>
+          <tr><td>가끔 특정 배치에서만 터진다</td><td>피크 → 길이 정렬 배치, 최대 길이 제한, QLoRA의 <b>paged optimizer</b></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="part">3 · 해결방안</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> LoRA: 큰 행렬은 얼리고, 작은 두 행렬만 학습한다</h3>
+      <figure class="fig" id="fig-lora">
+        <div class="svgbox"><svg viewBox="0 0 680 286" role="img" aria-label="LoRA는 입력 x를 얼린 가중치 W0와 저랭크 경로 A, B에 함께 통과시켜 더한다. A는 가우시안, B는 0으로 초기화해 처음에는 원래 모델과 같고, 학습 후 W0에 BA를 더해 병합하면 추론 지연이 없다"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahp"/></marker></defs>
+          <rect x="14" y="112" width="56" height="40" rx="8" class="boxa"/><text x="42" y="130" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--f-mono)">x</text><text x="42" y="145" text-anchor="middle" font-size="10" class="mut">k차원</text>
+          <path class="arr" d="M70,126 C100,126 110,86 150,86" marker-end="url(#ah5)"/><path class="arr" d="M70,138 C100,138 110,207 144,207" marker-end="url(#ah5)"/>
+          <rect x="154" y="30" width="112" height="112" rx="4" class="stg"/><text x="210" y="80" text-anchor="middle" font-size="16" font-weight="700" font-family="var(--f-mono)">W₀</text><text x="210" y="100" text-anchor="middle" font-size="11" class="mut">d × k · 동결</text><text x="210" y="22" text-anchor="middle" font-size="11" class="mut">기울기 · Adam 상태 없음</text>
+          <rect x="148" y="200" width="124" height="14" rx="2" class="boxg"/><text x="210" y="234" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--f-mono)">A</text><text x="210" y="250" text-anchor="middle" font-size="10.5" class="mut">r × k · 가우시안 초기화</text>
+          <path class="arr" d="M272,207 L300,207" marker-end="url(#ah5)"/>
+          <rect x="306" y="152" width="14" height="112" rx="2" class="boxg"/><text x="330" y="190" font-size="12" font-weight="700" font-family="var(--f-mono)">B</text><text x="330" y="206" font-size="10.5" class="mut">d × r</text><text x="330" y="221" font-size="10.5" class="mut">0으로 초기화</text>
+          <path class="arr" d="M266,86 C330,86 380,110 404,124" marker-end="url(#ah5)"/>
+          <path class="arr" d="M320,170 C360,170 386,152 404,140" marker-end="url(#ah5)"/><text x="364" y="174" font-size="11" class="tad" font-weight="700">× α/r</text>
+          <circle cx="418" cy="132" r="13" class="box"/><text x="418" y="137" text-anchor="middle" font-size="15" font-weight="700">+</text>
+          <path class="arr" d="M431,132 L452,132" marker-end="url(#ah5)"/>
+          <rect x="456" y="112" width="56" height="40" rx="8" class="boxa"/><text x="484" y="130" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--f-mono)">h</text><text x="484" y="145" text-anchor="middle" font-size="10" class="mut">d차원</text>
+          <text x="530" y="40" font-size="12" font-weight="700">파라미터 수 (d = k = 4096)</text>
+          <text x="530" y="60" font-size="11.5">W₀: d·k = 16,777,216</text>
+          <text x="530" y="78" font-size="11.5" class="tad" font-weight="700">r = 8: r(d+k) = 65,536</text>
+          <text x="530" y="96" font-size="11.5">→ 행렬 하나의 0.39%</text>
+          <text x="530" y="190" font-size="12" font-weight="700">학습이 끝나면 병합</text>
+          <text x="530" y="210" font-size="11.5" font-family="var(--f-mono)">W = W₀ + (α/r)·BA</text>
+          <text x="530" y="228" font-size="11.5">→ 추론 지연 없음</text>
+          <text x="14" y="276" font-size="11.5" class="mut">시작 시 B = 0이므로 ΔW = BA = 0: 학습 첫 단계의 모델은 원래 모델과 똑같다</text>
+        </svg></div>
+        <figcaption>Hu 외(2021)의 식 h = W₀x + ΔWx = W₀x + BAx (B ∈ ℝ<sup>d×r</sup>, A ∈ ℝ<sup>r×k</sup>, r ≪ min(d, k))를 그린 것입니다. 원문은 ΔWx에 α/r을 곱하고, A는 가우시안 · B는 0으로 초기화합니다.</figcaption>
+      </figure>
+      <p><b>왜 메모리가 줄어드나</b>: 기울기와 Adam 상태는 <b>학습하는 파라미터에만</b> 생깁니다. W₀를 얼리면 70억 개분의 기울기 · m · v · fp32 마스터(파라미터당 14바이트)가 사라지고, 얼린 가중치 2바이트만 남습니다. 학습하는 B · A는 전체의 수백분의 일이라 상태 메모리가 MB~수백 MB 수준이 됩니다.</p>
+      <p><b>왜 성능이 유지되나</b>: Hu 외(2021)는 미세조정으로 생기는 가중치 변화 ΔW가 <b>낮은 내재 랭크</b>를 가진다는 가설에서 출발했습니다. GPT-3 175B에서 Wq · Wv에 LoRA를 걸면 r = 1만으로도 WikiSQL · MultiNLI에서 높은 성능이 나왔지만, 저자들도 작은 r이 모든 작업에 통한다고 보지는 않는다고 덧붙였습니다.</p>
+      <div class="tbl"><table class="num" style="min-width:620px" aria-label="LoRA 원문의 수치">
+        <thead><tr><th>LoRA 원문 (GPT-3 175B)</th><th>전체 미세조정</th><th>LoRA</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>학습 파라미터</td><td>175B</td><td>1만 분의 1</td><td>초록: 학습 파라미터 10,000배, GPU 메모리 3배 감소</td></tr>
+          <tr><td>학습 중 VRAM</td><td>1.2TB</td><td>350GB</td><td>4.2절</td></tr>
+          <tr><td>체크포인트 크기</td><td>350GB</td><td>35MB</td><td>r = 4, Wq · Wv만 적용</td></tr>
+          <tr><td>처리량 (V100 한 장당)</td><td>32.5 토큰/초</td><td>43.1 토큰/초</td><td>원문 표현은 "학습 25% 빨라짐"</td></tr>
+          <tr><td>같은 예산(18M)에서 대상 비교 · WikiSQL</td><td>–</td><td>Wq(r=8) 70.4 · Wq,Wv(r=4) 73.7</td><td>표 5: 랭크를 키우기보다 대상 행렬을 넓히는 편이 낫다</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> QLoRA: 얼린 가중치까지 4비트로</h3>
+      <figure class="fig" id="fig-qlora">
+        <div class="svgbox"><svg viewBox="0 0 680 266" role="img" aria-label="QLoRA는 얼린 가중치를 NF4 4비트로 저장했다가 계산할 때 bf16으로 복원하고, 양자화 상수를 다시 양자화해 파라미터당 0.5비트를 0.127비트로 줄이며, 메모리가 모자라면 옵티마이저 상태 페이지를 CPU 메모리로 내보낸다"><defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahp"/></marker></defs>
+          <text x="110" y="20" text-anchor="middle" font-size="12.5" font-weight="700">① NF4 저장 · bf16 계산</text>
+          <rect x="14" y="34" width="192" height="40" rx="8" class="stg"/><text x="110" y="52" text-anchor="middle" font-size="11.5" font-weight="700">W (NF4, 4비트)</text><text x="110" y="67" text-anchor="middle" font-size="10.5" class="mut">블록 64개마다 상수 하나</text>
+          <path class="arr" d="M110,74 L110,96" marker-end="url(#ah6)"/>
+          <rect x="14" y="100" width="192" height="36" rx="8" class="box"/><text x="110" y="123" text-anchor="middle" font-size="11.5">계산 직전 bf16으로 복원</text>
+          <path class="arr" d="M110,136 L110,158" marker-end="url(#ah6)"/>
+          <rect x="14" y="162" width="192" height="52" rx="8" class="boxa"/><text x="110" y="183" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">Y = X·W + X·L₁·L₂</text><text x="110" y="201" text-anchor="middle" font-size="10.5" class="mut">L₁ · L₂: bf16 LoRA (학습)</text>
+          <text x="110" y="240" text-anchor="middle" font-size="10.5" class="mut">기울기는 W를 거쳐 흐르지만</text><text x="110" y="255" text-anchor="middle" font-size="10.5" class="mut">W 자신은 갱신하지 않는다</text>
+          <line x1="226" y1="12" x2="226" y2="256" class="gl" stroke-dasharray="4 4"/>
+          <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700">② 이중 양자화 (비트/파라미터)</text>
+          <text x="244" y="58" font-size="11">상수 fp32</text><rect x="244" y="64" width="160" height="22" class="seg0"/><rect x="404" y="64" width="20" height="22" class="seg3"/><text x="430" y="80" font-size="11" font-weight="700">4.5</text>
+          <text x="244" y="114" font-size="11">상수를 8비트로</text><rect x="244" y="120" width="160" height="22" class="seg0"/><rect x="404" y="120" width="5" height="22" class="seg3"/><text x="430" y="136" font-size="11" font-weight="700" class="tad">4.127</text>
+          <text x="244" y="168" font-size="10.5" class="mut">32/64 = 0.5 비트</text>
+          <text x="244" y="184" font-size="10.5" class="mut">→ 8/64 + 32/(64·256) = 0.127 비트</text>
+          <text x="244" y="200" font-size="10.5" class="mut">파라미터당 0.373비트 절약</text>
+          <text x="244" y="216" font-size="10.5" class="mut">(65B 모델에서 약 3GB)</text>
+          <rect x="244" y="232" width="12" height="10" class="seg0"/><text x="260" y="241" font-size="10" class="mut">4비트 값</text><rect x="320" y="232" width="12" height="10" class="seg3"/><text x="336" y="241" font-size="10" class="mut">양자화 상수</text>
+          <line x1="462" y1="12" x2="462" y2="256" class="gl" stroke-dasharray="4 4"/>
+          <text x="571" y="20" text-anchor="middle" font-size="12.5" font-weight="700">③ paged optimizer</text>
+          <rect x="482" y="36" width="178" height="96" rx="8" class="box"/><text x="492" y="54" font-size="11" font-weight="700">GPU 메모리</text>
+          <rect x="492" y="62" width="70" height="26" rx="3" class="seg2"/><text x="527" y="79" text-anchor="middle" font-size="10">가중치</text>
+          <rect x="566" y="62" width="40" height="26" rx="3" class="boxf"/><text x="586" y="79" text-anchor="middle" font-size="10">피크</text>
+          <rect x="610" y="62" width="20" height="26" rx="3" class="seg3"/><rect x="634" y="62" width="20" height="26" rx="3" class="seg3" style="opacity:.35"/>
+          <text x="492" y="112" font-size="10.5" class="mut">긴 시퀀스 배치에서 활성값 급증</text>
+          <path class="arr" d="M644,88 C650,140 640,160 628,176" marker-end="url(#ah6)"/><text x="654" y="150" font-size="10" text-anchor="end" class="mut">내보냄</text>
+          <rect x="482" y="180" width="178" height="56" rx="8" class="box"/><text x="492" y="198" font-size="11" font-weight="700">CPU 메모리</text>
+          <rect x="604" y="206" width="20" height="22" rx="3" class="seg3"/><text x="492" y="222" font-size="10.5" class="mut">상태 페이지</text>
+          <text x="571" y="254" text-anchor="middle" font-size="10" class="mut">NVIDIA 통합 메모리로 자동 이동</text>
+        </svg></div>
+        <figcaption>Dettmers 외(2023)의 세 가지 장치입니다. 계산 데이터 형식은 bf16이고, 저장 형식만 4비트입니다.</figcaption>
+      </figure>
+      <ul>
+        <li><b>4비트 NormalFloat(NF4)</b>: 사전학습된 가중치는 대략 0을 중심으로 한 정규분포를 따릅니다. NF4는 16개 값을 <b>표준정규분포의 분위수</b>에 놓고 [−1, 1]로 정규화해, 값이 몰린 0 근처를 촘촘하게 표현합니다. 원문은 이것을 정규분포 데이터에 정보 이론적으로 최적인 형식이라고 설명합니다. 실험 3에서 같은 4비트의 균등 간격(INT4)과 오차를 비교합니다.</li>
+        <li><b>이중 양자화</b>: 블록(64개)마다 붙는 fp32 스케일 상수도 메모리를 먹습니다(0.5비트/파라미터). 이 상수들을 다시 8비트로 양자화해 0.127비트로 줄입니다.</li>
+        <li><b>paged optimizer</b>: gradient checkpointing을 써도 긴 시퀀스 배치에서는 메모리가 순간적으로 튑니다. 옵티마이저 상태를 페이지 단위로 잡아 두고 GPU가 모자라면 CPU 메모리로 자동으로 내보내, 그 순간의 OOM을 피합니다.</li>
+      </ul>
+      <p>Dettmers 외(2023)는 이 조합으로 65B 모델 미세조정에 필요한 메모리를 <b>780GB 이상에서 48GB 미만</b>으로 줄여 48GB GPU 한 장에서 학습했고, 4비트로 담은 가장 작은 Guanaco 7B 모델은 메모리 <b>5GB</b>면 된다고 보고했습니다. 7B · batch 1 설정에서 4비트 기본 모델이 5,048MB를 차지한다는 측정값도 원문에 있습니다. 다만 저자들은 33B · 65B 규모에서 16비트 전체 미세조정과 같은 성능임을 확인하지는 못했다고 한계에 적었습니다. 또 <b>모든 선형층</b>에 LoRA를 걸어야 16비트 전체 미세조정 성능에 맞출 수 있었다고 보고했습니다(7B, Alpaca).</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 방법별로 줄이는 항목과 대가 (우선순위 순)</h3>
+      <div class="tbl"><table style="min-width:960px" aria-label="방법별로 줄이는 항목과 대가">
+        <thead><tr><th style="width:5%">순위</th><th style="width:16%">방법</th><th style="width:20%">줄이는 항목</th><th style="width:28%">대가 (속도 · 성능)</th><th>해결 확인 지표</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>LoRA</b></td><td>기울기 · 옵티마이저 상태 (얼린 파라미터분 전부)</td><td>작업에 따라 전체 미세조정과 성능 차이가 날 수 있다. r · α · 대상 모듈이라는 하이퍼파라미터가 늘어난다. 속도는 비슷하거나 빠르다(원문 GPT-3에서 25%)</td><td>학습 파라미터 비율(<code>print_trainable_parameters()</code>), 검증 손실 · 작업 지표가 기준선에 근접</td></tr>
+          <tr><td>2</td><td><b>QLoRA</b></td><td>+ 가중치 (16비트 → 약 4비트)</td><td>4비트 → bf16 복원 계산이 더해져 16비트 LoRA보다 느려질 수 있다. 양자화 오차가 있고, 큰 규모에서 전체 미세조정과 같은 성능인지는 원문도 확인하지 못했다</td><td>최대 메모리, 같은 설정의 16비트 LoRA와 검증 지표 비교</td></tr>
+          <tr><td>3</td><td><b>gradient checkpointing</b></td><td>활성값 (층 입력만 저장)</td><td>순전파를 다시 계산해 계산량이 약 1/3 늘어난다. 결과는 같다</td><td>같은 배치에서 최대 메모리 감소, 단계당 시간 증가 폭</td></tr>
+          <tr><td>4</td><td><b>작은 마이크로 배치 + gradient accumulation</b></td><td>활성값 (배치에 비례하는 몫)</td><td>GPU 활용률이 떨어져 느려진다. 실효 배치(마이크로 배치 × 누적 횟수)는 유지되므로 학습 결과는 거의 같다(배치 정규화가 없는 트랜스포머 기준)</td><td>실효 배치를 맞춘 두 설정의 손실 곡선 비교</td></tr>
+          <tr><td>5</td><td><b>DeepSpeed ZeRO · FSDP</b></td><td>상태 → 기울기 → 가중치를 GPU 여러 장에 분할</td><td>GPU가 여러 장 필요하고 통신이 늘어난다</td><td>GPU 한 장의 최대 메모리, 처리량(토큰/초)</td></tr>
+          <tr><td>6</td><td><b>CPU · NVMe 오프로딩</b></td><td>상태(때로 가중치)를 GPU 밖으로</td><td>PCIe 전송으로 크게 느려질 수 있고 CPU 메모리가 많이 필요하다</td><td>GPU 메모리 감소 대비 단계당 시간 증가</td></tr>
+        </tbody>
+      </table></div>
+      <p>회사 데이터로 7B를 미세조정한다면 보통 <b>LoRA(가능하면 모든 선형층) + checkpointing</b>으로 시작하고, GPU가 24GB보다 작거나 긴 문서를 다뤄야 하면 <b>QLoRA</b>로 내려갑니다. GPU가 여러 장이고 전체 미세조정이 꼭 필요할 때만 ZeRO를 씁니다. 어느 경우든 <b>같은 검증 세트</b>로 기준 모델과 비교해 성능 손실이 없는지 확인합니다.</p>
+    </div>
+
+    <div class="part">4 · 그림·표·실험</div>
+
+    <div class="demo" id="demo-mem">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 2</span> 7B 미세조정 메모리 계산기: 무엇을 켜면 어느 항목이 줄어드나 <span class="tag-ex">근사 계산 · LLaMA-2 구조</span></h3>
+        <div class="how">
+          <p>층 수 · 은닉 차원 · FFN 차원 · 어휘 수로 파라미터를 직접 세고, 항목별 메모리를 계산합니다. 1GB = 10<sup>9</sup>바이트입니다.</p>
+          <ul>
+            <li><b>상태 · 기울기 · 가중치</b>: 혼합 정밀도 Adam 16바이트 규칙(ZeRO 논문). LoRA 행렬은 fp32 가중치 · 기울기 · Adam으로 16바이트/파라미터. QLoRA는 선형층만 4.127비트, 임베딩 · 출력층 · norm은 <b>fp32</b>로 둡니다. 아래 예제의 <code>prepare_model_for_kbit_training</code>이 양자화하지 않은 fp16 · bf16 파라미터를 fp32로 올리기 때문입니다(PEFT 구현). 7B에서는 bf16으로 둘 때보다 약 0.5GB 많습니다.</li>
+            <li><b>활성값</b>: 층마다 34·s·b·h 바이트(Korthikanti 외 2022의 GPT 층 근사, 어텐션 점수를 저장하지 않는 FlashAttention 가정)와 fp32 로짓 b·s·V·4. checkpointing을 켜면 층 입력 2·s·b·h만 저장하고 한 층분을 다시 계산합니다. LoRA · QLoRA도 활성값은 같다고 보수적으로 둡니다. 실제 값과 수십 % 차이 날 수 있는 <b>근사</b>입니다.</li>
+            <li><b>QLoRA 가중치</b>는 이론값입니다. 원문의 측정값(4비트 7B 기본 모델 5,048MB)과는 구현 세부에 따라 차이가 납니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl6">
+        <label>모델<select id="mmModel" aria-label="모델"><option value="7">7B (LLaMA-2 7B 구조)</option><option value="13">13B (LLaMA-2 13B 구조)</option></select></label>
+        <label>방법<select id="mmMeth" aria-label="방법"><option value="full">전체 미세조정</option><option value="lora">LoRA (bf16 기본 모델)</option><option value="qlora" selected>QLoRA (NF4 + 이중 양자화)</option></select></label>
+        <label>LoRA 대상<select id="mmTgt" aria-label="LoRA 대상 모듈"><option value="qv">q · v</option><option value="qkvo">q · k · v · o</option><option value="all" selected>모든 선형층 (7개)</option></select></label>
+        <label>LoRA 랭크 r<select id="mmR" aria-label="LoRA 랭크"><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+        <label>마이크로 배치<select id="mmB" aria-label="마이크로 배치"><option>1</option><option selected>2</option><option>4</option><option>8</option><option>16</option></select></label>
+        <label>시퀀스 길이<select id="mmS" aria-label="시퀀스 길이"><option>256</option><option selected>512</option><option>1024</option><option>2048</option><option>4096</option></select></label>
+        <label>GPU 메모리<select id="mmG" aria-label="GPU 메모리"><option value="12" selected>12GB (RTX 3060, 미션 12)</option><option value="24">24GB</option><option value="48">48GB</option><option value="80">80GB</option></select></label>
+        <label>GPU 수 · ZeRO<select id="mmZ" aria-label="GPU 수와 ZeRO 단계"><option value="1-0" selected>1장</option><option value="4-1">4장 · ZeRO-1 (상태 분할)</option><option value="4-2">4장 · ZeRO-2 (+ 기울기)</option><option value="4-3">4장 · ZeRO-3 (+ 가중치)</option><option value="8-3">8장 · ZeRO-3</option></select></label>
+        <label>추가 옵션<span class="chk"><input type="checkbox" id="mmGC" checked aria-label="gradient checkpointing"> checkpointing</span><span class="chk"><input type="checkbox" id="mmOff" aria-label="옵티마이저 상태 CPU 오프로딩"> 상태 CPU 오프로딩</span></label>
+      </div>
+      <div class="svgbox"><svg id="mmSvg" viewBox="0 0 680 120" role="img" aria-label="GPU 한 장의 항목별 메모리 막대와 GPU 용량선"></svg></div>
+      <div class="stats">
+        <div class="stat"><div class="k">전체 파라미터</div><div class="v" id="mmP">–</div></div>
+        <div class="stat"><div class="k">학습 파라미터 (비율)</div><div class="v" id="mmPt">–</div></div>
+        <div class="stat"><div class="k">가중치</div><div class="v" id="mmW">–</div></div>
+        <div class="stat"><div class="k">기울기</div><div class="v" id="mmGr">–</div></div>
+        <div class="stat"><div class="k">옵티마이저 상태</div><div class="v" id="mmO">–</div></div>
+        <div class="stat"><div class="k">활성값</div><div class="v" id="mmA">–</div></div>
+        <div class="stat em"><div class="k">GPU 한 장 합계</div><div class="v" id="mmT">–</div></div>
+        <div class="stat" id="mmFitBox"><div class="k">판정 (용량의 90% 이하)</div><div class="v" id="mmFit">–</div></div>
+      </div>
+      <p class="insight" id="mmMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 그림으로 보는 checkpointing과 ZeRO: 활성값을 다시 계산하고, 상태를 나눈다</h3>
+      <figure class="fig" id="fig-gc">
+        <div class="svgbox"><svg viewBox="0 0 680 196" role="img" aria-label="일반 학습은 모든 층의 활성값을 저장하고, gradient checkpointing은 층 입력만 저장했다가 역전파 때 그 층의 순전파를 다시 계산한다"><defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" class="ahf"/></marker></defs>
+          <text x="14" y="20" font-size="12.5" font-weight="700">일반 학습: 층마다 중간 활성값을 모두 저장</text>
+          <g><rect x="14" y="30" width="96" height="34" rx="6" class="box"/><rect x="124" y="30" width="96" height="34" rx="6" class="box"/><rect x="234" y="30" width="96" height="34" rx="6" class="box"/><rect x="344" y="30" width="96" height="34" rx="6" class="box"/>
+          <text x="62" y="51" text-anchor="middle" font-size="11.5">층 1</text><text x="172" y="51" text-anchor="middle" font-size="11.5">층 2</text><text x="282" y="51" text-anchor="middle" font-size="11.5">층 3</text><text x="392" y="51" text-anchor="middle" font-size="11.5">층 4</text>
+          <rect x="20" y="68" width="84" height="12" class="seg1"/><rect x="130" y="68" width="84" height="12" class="seg1"/><rect x="240" y="68" width="84" height="12" class="seg1"/><rect x="350" y="68" width="84" height="12" class="seg1"/></g>
+          <text x="456" y="52" font-size="11.5">저장: 층 × 34·s·b·h</text><text x="456" y="70" font-size="11" class="mut">순전파 1번</text>
+          <text x="14" y="112" font-size="12.5" font-weight="700">checkpointing: 층 입력만 저장, 역전파 때 다시 계산</text>
+          <g><rect x="14" y="122" width="96" height="34" rx="6" class="box"/><rect x="124" y="122" width="96" height="34" rx="6" class="box"/><rect x="234" y="122" width="96" height="34" rx="6" class="boxf"/><rect x="344" y="122" width="96" height="34" rx="6" class="box"/>
+          <text x="62" y="143" text-anchor="middle" font-size="11.5">층 1</text><text x="172" y="143" text-anchor="middle" font-size="11.5">층 2</text><text x="282" y="143" text-anchor="middle" font-size="11.5">층 3 재계산</text><text x="392" y="143" text-anchor="middle" font-size="11.5">층 4</text>
+          <rect x="20" y="160" width="10" height="12" class="seg1"/><rect x="130" y="160" width="10" height="12" class="seg1"/><rect x="240" y="160" width="84" height="12" class="seg1" style="opacity:.55"/><rect x="350" y="160" width="10" height="12" class="seg1"/>
+          <path class="arr" d="M402,182 C360,192 320,190 300,176" marker-end="url(#ah7)" style="stroke:var(--fix)"/><text x="410" y="188" font-size="10.5" class="taf">역전파가 층 4 → 3으로 올 때</text></g>
+          <text x="456" y="144" font-size="11.5">저장: 층 × 2·s·b·h + 한 층분</text><text x="456" y="162" font-size="11" class="mut">순전파를 한 번 더 → 계산 약 1/3 증가</text>
+        </svg></div>
+        <figcaption>"약 1/3 증가"는 역전파 계산량을 순전파의 약 2배로 볼 때(순전파 1 + 역전파 2 → 순전파 2 + 역전파 2)의 어림입니다. 실험 2에서 checkpointing을 끄고 켜며 활성값 칸을 비교해 보세요.</figcaption>
+      </figure>
+      <figure class="fig" id="fig-zero">
+        <div class="svgbox"><svg viewBox="0 0 680 236" role="img" aria-label="ZeRO는 GPU 4장이 상태, 기울기, 가중치를 차례로 나눠 가져서 7B 기준 GPU 한 장의 메모리가 112GB에서 49GB, 38.5GB, 28GB로 줄어든다">
+          <text x="14" y="18" font-size="12" font-weight="700" class="mut">GPU 4장, 7B · 혼합 정밀도 Adam (GPU 한 장의 몫)</text>
+          <rect x="14" y="214" width="12" height="10" class="seg0"/><text x="30" y="223" font-size="10.5" class="mut">가중치 2</text><rect x="100" y="214" width="12" height="10" class="seg1"/><text x="116" y="223" font-size="10.5" class="mut">기울기 2</text><rect x="186" y="214" width="12" height="10" class="seg3"/><text x="202" y="223" font-size="10.5" class="mut">상태 12 (바이트/파라미터)</text>
+          <text x="14" y="52" font-size="12" font-weight="700">기본 데이터 병렬</text><text x="14" y="98" font-size="12" font-weight="700">ZeRO-1 (상태)</text><text x="14" y="144" font-size="12" font-weight="700">ZeRO-2 (+기울기)</text><text x="14" y="190" font-size="12" font-weight="700">ZeRO-3 (+가중치)</text>
+          <rect x="150" y="36" width="20" height="24" class="seg0"/><rect x="170" y="36" width="20" height="24" class="seg1"/><rect x="190" y="36" width="120" height="24" class="seg3"/><text x="318" y="53" font-size="11.5" font-weight="700">112 GB</text>
+          <rect x="150" y="82" width="20" height="24" class="seg0"/><rect x="170" y="82" width="20" height="24" class="seg1"/><rect x="190" y="82" width="30" height="24" class="seg3"/><text x="228" y="99" font-size="11.5" font-weight="700">49 GB</text>
+          <rect x="150" y="128" width="20" height="24" class="seg0"/><rect x="170" y="128" width="5" height="24" class="seg1"/><rect x="175" y="128" width="30" height="24" class="seg3"/><text x="213" y="145" font-size="11.5" font-weight="700">38.5 GB</text>
+          <rect x="150" y="174" width="5" height="24" class="seg0"/><rect x="155" y="174" width="5" height="24" class="seg1"/><rect x="160" y="174" width="30" height="24" class="seg3"/><text x="198" y="191" font-size="11.5" font-weight="700">28 GB</text>
+          <text x="420" y="52" font-size="11.5">모든 GPU가 전부 복사</text><text x="420" y="98" font-size="11.5">상태를 4등분: 2+2+12/4 = 7</text><text x="420" y="144" font-size="11.5">+ 기울기도: 2+(2+12)/4 = 5.5</text><text x="420" y="190" font-size="11.5">+ 가중치도: 16/4 = 4</text>
+        </svg></div>
+        <figcaption>Rajbhandari 외(2020)의 단계 구분입니다. 원문 예시(7.5B, GPU 64장)에서 GPU 한 장의 몫은 120GB → 31.4GB(상태 분할) → 16.6GB(+기울기) → 1.88GB(+가중치)였습니다. 나누는 대신 GPU 사이 <b>통신</b>이 늘어나고, ZeRO-Offload처럼 상태를 CPU로 보내면 GPU 메모리는 더 줄지만 CPU 메모리와 전송 시간이 듭니다.</figcaption>
+      </figure>
+    </div>
+
+    <div class="demo" id="demo-nf4">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 3</span> 같은 4비트라도 NF4가 정규분포 가중치를 더 정확히 담는다 <span class="tag-ex">예시 가중치 · N(0, 0.02²) 8,192개</span></h3>
+        <div class="how">
+          <p>평균 0 · 표준편차 0.02인 가중치를 고정 시드로 만들고, 블록마다 절댓값 최대로 [−1, 1]에 맞춘 뒤 16개 값 중 가장 가까운 값으로 바꿉니다.</p>
+          <ul>
+            <li><b>INT4 (균등 · 대칭)</b>: k/7 (k = −7 … 7), 0을 포함해 같은 간격으로 놓인 15개 값.</li>
+            <li><b>NF4</b>: 표준정규분포의 분위수로 만든 16개 값(bitsandbytes 구현과 같은 값). 0 근처가 촘촘합니다.</li>
+            <li><b>이상치</b>를 켜면 가중치 0.1%를 표준편차의 10배로 바꿉니다. 블록 크기가 클수록 이상치 하나가 블록 전체의 눈금을 넓힙니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl3">
+        <label>블록 크기<select id="nfB" aria-label="블록 크기"><option>32</option><option selected>64</option><option>256</option><option>1024</option><option value="8192">전체 (8,192)</option></select></label>
+        <label>이상치<select id="nfO" aria-label="이상치"><option value="0">없음</option><option value="1">0.1%를 10σ로</option></select></label>
+        <label>그림에 표시<select id="nfV" aria-label="그림에 표시할 형식"><option value="nf4">NF4 눈금</option><option value="int4">INT4 눈금</option></select></label>
+      </div>
+      <div class="svgbox"><svg id="nfSvg" viewBox="0 0 680 170" role="img" aria-label="정규화한 가중치의 분포와 양자화 눈금"></svg></div>
+      <div class="stats">
+        <div class="stat"><div class="k">INT4 평균 제곱 오차</div><div class="v" id="nfE1">–</div></div>
+        <div class="stat ok"><div class="k">NF4 평균 제곱 오차</div><div class="v" id="nfE2">–</div></div>
+        <div class="stat em"><div class="k">NF4 오차 / INT4 오차</div><div class="v" id="nfRatio">–</div></div>
+        <div class="stat"><div class="k">비트/파라미터 (상수 fp32)</div><div class="v" id="nfBits">–</div></div>
+        <div class="stat"><div class="k">비트/파라미터 (이중 양자화)</div><div class="v" id="nfBits2">–</div></div>
+      </div>
+      <p class="insight" id="nfMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="block" id="m2">
+      <h3><span class="badge b-core">핵심</span> 미션 12에서 내가 실제로 한다면: 같은 RTX 3060 12GB로 7B 요약 모델 미세조정</h3>
+      <p>미션 12는 RTX 3060 12GB에서 KoBART(1.239억 파라미터)를 <b>전체 미세조정</b>했습니다. bf16 자동 혼합 정밀도, 마이크로 배치 8 × 누적 2 = 실효 배치 16, 입력 최대 768토큰이었습니다. 16바이트 규칙으로 가중치 · 기울기 · 상태는 1.239억 × 16 = <b>약 2.0GB</b>라 넉넉히 들어갔습니다. 같은 방식으로 7B를 학습하면 실험 2 기준 100GB가 넘어 GPU의 9배 이상입니다.</p>
+      <p>7B 디코더 모델은 본문과 요약을 <b>한 줄로 이어</b> 넣으므로 길이를 본문 768 + 요약 256 = 1,024토큰 안팎으로 잡아야 합니다. 한국어는 LLaMA 계열 토크나이저에서 토큰이 더 많이 나오므로, 노트북 4-3절이 pko-T5에 한 것처럼 <b>잘리는 문서 비율</b>로 한도를 다시 정합니다.</p>
+      <div class="tbl"><table style="min-width:980px" aria-label="미션 12 코드에서 확인하고 바꿀 것 (질문 2)">
+        <thead><tr><th style="width:18%">상황 (질문 2의 원인)</th><th style="width:24%">미션 코드에서 이렇게 확인한다</th><th style="width:31%">이렇게 바꾼다</th><th>확인 지표</th></tr></thead>
+        <tbody>
+          <tr><td><b>7B를 올리자 로딩 · 첫 step에서 OOM</b><br>(원인 1 · 3: 상태 · 가중치)</td><td><code>load_model</code> 직후와 첫 <code>optimizer.step()</code> 앞뒤의 <code>torch.cuda.memory_allocated()</code></td><td>4비트 NF4 로딩 + 모든 선형층 LoRA(r = 16) + paged optimizer(아래 코드). 학습률은 노트북 7-4절처럼 후보 3개로 다시 고른다</td><td>첫 20단계의 할당 · 예약 최대 메모리가 12GB의 90%(10.8GB) 아래, <code>print_trainable_parameters()</code>가 약 0.6%(실험 2와 같은 계산), dtype별 파라미터 수가 계산기 가정(4비트 + fp32)과 같은지</td></tr>
+          <tr><td><b>배치 8에서 활성값 OOM</b><br>(원인 4: 활성값)</td><td><code>MODELS</code>의 <code>batch</code> · <code>accum</code>, 길이별 최대 메모리</td><td>마이크로 배치 8 × 누적 2 → <b>2 × 8</b>(실효 16 유지), gradient checkpointing 켜기</td><td>같은 실효 배치에서 dev 손실 곡선이 겹치는지, 단계당 시간이 얼마나 늘었는지</td></tr>
+          <tr><td><b>여러 번 이어 돌릴 때 OOM</b><br>(원인 5: 남은 메모리 · 피크)</td><td>1차 본 실행 도중 메모리 부족 2번(노트북 실행 이력 표). 실행 사이에 <code>memory_allocated()</code>가 처음 값으로 돌아오는지</td><td>노트북의 <code>free_gpu()</code>처럼 모델 · 옵티마이저 참조를 지우고 <code>gc.collect()</code> · <code>torch.cuda.empty_cache()</code>. 7B는 실행마다 새 프로세스로 돌린다</td><td>실행 사이 할당 메모리가 기준선으로 복귀, 이어 돌려도 OOM 없음</td></tr>
+          <tr><td><b>누적으로 바꾸자 학습 결과가 달라짐</b><br>(누적 방식 오류)</td><td>노트북 7-1절 점검 2: 문서 6개를 <code>[6]</code>과 <code>[2, 4]</code>로 쪼개 누적한 기울기의 상대 차이 <b>2.0e-05</b>(float32)</td><td>마이크로 배치마다 손실을 평균하지 말고, <b>토큰 수로 가중해</b> 누적한다(묶음 전체 토큰 수로 나눔)</td><td>같은 검사를 7B 설정에서 다시 돌려 차이가 수치 오차 수준인지</td></tr>
+        </tbody>
+      </table></div>
+      <div class="stack">
+        <div class="codewrap"><div class="codecap"><b>미션 12</b> · KoBART 전체 미세조정 설정 (노트북 4장)</div>
+<pre>"kobart": {
+    "hub": "gogamza/kobart-base-v2",
+    "max_src": 768,   # 입력 최대 토큰
+    "max_tgt": 256,   # 정답 요약 최대 토큰
+    "batch": 8,
+    "accum": 2,       # 실효 배치 16
+},</pre></div>
+        <div class="codewrap"><div class="codecap"><b>바꾼 설정</b> · 7B QLoRA (마이크로 배치 2 × 누적 8)</div>
+<pre>import torch, bitsandbytes as bnb
+from collections import Counter
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+quant = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",            # NF4
+    bnb_4bit_use_double_quant=True,       # 이중 양자화
+    bnb_4bit_compute_dtype=torch.bfloat16)
+model = AutoModelForCausalLM.from_pretrained(HUB_7B, quantization_config=quant)
+model = prepare_model_for_kbit_training(model)   # 비양자화 층을 fp32로, checkpointing 켬
+model = get_peft_model(model, LoraConfig(
+    r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                    "gate_proj", "up_proj", "down_proj"]))
+model.print_trainable_parameters()
+dt = Counter()
+for p in model.parameters():
+    dt[str(p.dtype)] += p.numel()
+print(dt)   # uint8은 4비트 값 2개를 1바이트에 담은 것. float32 수를 계산기와 비교
+opt = bnb.optim.PagedAdamW32bit(
+    [p for p in model.parameters() if p.requires_grad], lr=LR)
+BATCH, ACCUM = 2, 8                       # 실효 배치 16 유지</pre></div>
+      </div>
+      <div class="codewrap"><div class="codecap"><b>확인 코드</b> · 첫 20단계의 최대 메모리와 처리 속도를 기록한다</div>
+<pre>import time
+
+torch.cuda.reset_peak_memory_stats()
+t0, tokens = time.time(), 0
+for step, group in enumerate(groups[:20]):          # 노트북의 group_batches 묶음
+    tokens += train_one_group(model, opt, group)    # 예시 함수: 토큰 가중 누적 후 opt.step()
+peak = torch.cuda.max_memory_allocated() / 1e9   # PyTorch 텐서 할당 최대
+resv = torch.cuda.max_memory_reserved() / 1e9    # 캐시 할당기가 잡은 최대
+free, total = torch.cuda.mem_get_info()          # 드라이버 기준 여유
+print(f"할당 {peak:.2f} · 예약 {resv:.2f} GB / 한도 10.8 GB · 여유 {free / 1e9:.2f} GB"
+      f" · {tokens / (time.time() - t0):.0f} 토큰/초")</pre></div>
+      <p><code>max_memory_allocated</code>는 PyTorch가 텐서에 준 메모리만 셉니다. CUDA 문맥이나 다른 라이브러리가 쓰는 몫은 빠지므로 예약 최대와 드라이버 기준 여유, <code>nvidia-smi</code>를 함께 봅니다. 계산기 값(길이 1,024 · 배치 2 · checkpointing에서 약 6.1GB)은 <b>근사</b>이고, 12GB에 드는지는 이 측정으로 확정합니다.</p>
+      <p>성능 비교는 노트북 절차를 그대로 따릅니다. 학습률은 dev 손실로(7-4절), 빔 폭과 반복 금지는 dev ROUGE로(8장) <b>먼저 고정</b>한 뒤, 9장과 같은 test 묶음 · 같은 형태소 ROUGE-L로 한 번 평가합니다. "7B가 낫다"는 노트북 5-2절에서 미리 정한 <b>네 조건</b>(2단계 부트스트랩 p의 Holm 보정값과 95% 구간, seed 수준 검정, seed 조합 전체에서 같은 부호)을 모두 만족할 때만 씁니다. KoBART의 seed별 test ROUGE-L 42.81~43.10과 pko-T5의 43.33~43.64에서 보인 약 0.3점 폭은 기존 실행에서 관측한 흔들림일 뿐 판정 기준이 아닙니다. 점수가 이겨도 단계당 시간 · 메모리 비용과 숫자 지표를 함께 놓고 채택을 정합니다.</p>
+    </div>
+
+    <div class="part">5 · 핵심 정리와 보충</div>
+
+    <div class="grid">
+      <div class="card"><div class="k">핵심 · 대응 관계</div><h4>항목마다 줄이는 도구가 다르다</h4>
+        <ul><li><b>상태 · 기울기</b> → LoRA, ZeRO-1 · 2, 오프로딩, 8비트 옵티마이저</li><li><b>가중치</b> → QLoRA, ZeRO-3</li><li><b>활성값</b> → checkpointing, 마이크로 배치 + 누적, 짧은 최대 길이</li></ul></div>
+      <div class="card add"><div class="k">보충 · 8비트 옵티마이저</div><h4>Adam 상태만 줄이는 선택지</h4>
+        <p>bitsandbytes의 8비트 Adam은 m · v를 8비트로 저장해 상태 8바이트를 2바이트 정도로 줄입니다. 전체 미세조정을 유지하면서 상태만 줄일 때 씁니다. LoRA에서는 상태가 이미 작아 효과가 작습니다.</p></div>
+      <div class="card add"><div class="k">보충 · 배포까지 생각하기</div><h4>어댑터는 수십 MB, 작업마다 바꿔 끼운다</h4>
+        <p>LoRA 결과물은 B · A뿐이라 체크포인트가 작습니다(GPT-3에서 350GB → 35MB). 기본 모델 하나에 작업별 어댑터를 바꿔 끼울 수 있고, 지연이 중요하면 W₀ + (α/r)BA로 병합합니다. QLoRA 어댑터를 병합할 때는 4비트가 아닌 16비트 기본 모델에 합치는지 확인합니다.</p></div>
+    </div>
+
+    <div class="speech">
+      <p>7B 전체 미세조정은 파라미터당 16바이트, <b>약 112GB</b>이고 그중 84GB가 옵티마이저 상태라 배치만 줄여서는 안 됩니다.</p>
+      <p>원래 가중치를 얼리고 저랭크 B · A만 학습하는 <b>LoRA</b>로 기울기와 상태를 학습 파라미터 몫으로 줄이고, GPU가 작으면 가중치를 4비트로 담는 <b>QLoRA</b>와 checkpointing을 더하겠습니다.</p>
+      <p>미션 12에서 제가 실제로 한다면, 배치 2 × 누적 8로 바꿔 최대 메모리가 10.8GB 아래인지 재고, dev에서 고정한 설정으로 test ROUGE-L을 KoBART와 비교하겠습니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
+      <div class="quiz" data-quiz="q2"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 발표 준비 ===================== -->
+  <section class="q" id="talk">
+    <div class="qhead"><div class="qnum iv">발표</div><div class="min"><div class="kind">팀 미팅 발표 준비</div><h2>4분 50초 발표: 순서 · 대본 · 예상 질문</h2></div></div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 발표 순서와 대본</h3>
+      <p>슬라이드 12장입니다. 발표 모드에서 N 키를 누르면 아래 대본이 슬라이드 밑에 함께 보입니다.</p>
+      <p class="presline"><button type="button" class="btn pri" data-pres-open aria-haspopup="dialog">발표 모드 시작</button><span>← → 넘기기 · N 대본 · Esc 닫기</span></p>
+      <ol class="talk">
+        <li><div class="talk-h"><b>질문 소개</b><span class="muted">0:20</span></div><div class="snote" id="sn-1"><p>이번 주는 LLM 파트 질문 두 개입니다. LLM이 <b>존재하지 않는 논문을 인용</b>하는 이유와 프롬프트 대책, 그리고 <b>7B 모델을 GPU 한 장으로 미세조정</b>하는 방법입니다. 미션 12에서 실제로 무엇을 바꿀지를 중심으로 말씀드리겠습니다.</p></div></li>
+        <li><div class="talk-h"><b>질문 1 · 질문의 의도</b><span class="muted">0:20</span></div><div class="snote" id="sn-2"><p>겉으로는 "왜 가짜가 나오나"를 묻지만, 실제로는 LLM이 답을 만드는 방식을 알고 원인마다 대책을 짝지은 뒤, 프롬프트의 한계와 확인 지표까지 말하는지를 봅니다. "모델이 거짓말한다"거나 "정확하게 답하라고 쓰면 된다"는 약한 답입니다.</p></div></li>
+        <li><div class="talk-h"><b>원인: 조회가 아니라 생성</b><span class="muted">0:25</span></div><div class="snote" id="sn-3"><p>LLM은 데이터베이스를 조회하지 않고 다음 토큰을 확률로 생성합니다. 저자, 연도, 학회 칸마다 그럴듯한 후보가 늘 있으니 무엇이든 채워 넣고, 오른쪽 조회 체계처럼 "찾지 못함"으로 돌아오는 길이 기본으로는 없습니다.</p></div></li>
+        <li><div class="talk-h"><b>원인 네 가지</b><span class="muted">0:25</span></div><div class="snote" id="sn-4"><p>정리하면 다음 토큰 생성, 학습 데이터에 드물거나 컷오프 이후인 논문, 모를 때도 찍는 쪽이 점수가 높은 학습과 평가, 실재하는 조각을 섞는 조합적 생성입니다. 실험 1에서 보듯 오답 감점이 없으면 항상 답하는 것이 최적이라, 모르면 모른다고 할 자리를 만들어 줘야 합니다.</p></div></li>
+        <li><div class="talk-h"><b>해결: 프롬프트 다섯 가지</b><span class="muted">0:25</span></div><div class="snote" id="sn-5"><p>모르면 "찾지 못함" 허용, 준 자료 안에서만 인용, DOI · URL과 검증 상태 표시, 찾기와 검증의 단계 분리, 확신도 표기입니다. DOI도 지어낼 수 있으니 DOI가 없을 때 "없음"이라고 쓸 선택지를 꼭 함께 줍니다.</p></div></li>
+        <li><div class="talk-h"><b>한계와 보완</b><span class="muted">0:25</span></div><div class="snote" id="sn-6"><p>모델은 스스로 실재를 확인할 수 없으므로 찾기는 검색과 RAG, 검증은 DOI 조회가 맡습니다. 이때 arXiv DOI는 Crossref가 아니라 DataCite에 등록돼 있어서, Crossref만 보면 LoRA 논문도 404가 납니다. 등록기관부터 확인해야 합니다.</p></div></li>
+        <li><div class="talk-h"><b>확인 지표와 미션 12</b><span class="muted">0:30</span></div><div class="snote" id="sn-7"><p>효과는 존재율과 서지 일치율로 잽니다. 실제 연구에서 GPT-3.5 인용의 55%, GPT-4의 18%가 가짜였습니다.</p><p>미션 12에서 제가 실제로 한다면, 판결문 요약을 생성할 때 빔 후보 4개 중 본문에 없는 숫자가 없는 것을 고르겠습니다. 이 규칙은 dev에서 정해 고정하고, test에서 노트북과 같은 숫자 판정으로 미세조정 KoBART의 0.5~0.7%보다 내려가는지, ROUGE-L은 떨어지지 않는지 확인하겠습니다.</p></div></li>
+        <li><div class="talk-h"><b>질문 2 · 원인: 112GB</b><span class="muted">0:25</span></div><div class="snote" id="sn-8"><p>두 번째 질문입니다. 7B 전체 미세조정은 파라미터당 가중치 2, 기울기 2, fp32 마스터와 Adam 상태 12바이트로 112GB가 들고, 그 4분의 3인 84GB가 옵티마이저 상태입니다. 그래서 배치를 줄이는 것만으로는 해결되지 않습니다.</p></div></li>
+        <li><div class="talk-h"><b>해결 1: LoRA</b><span class="muted">0:25</span></div><div class="snote" id="sn-9"><p>첫 대안은 LoRA입니다. 원래 가중치는 얼리고 B와 A라는 작은 저랭크 행렬만 학습합니다. 기울기와 Adam 상태가 학습 파라미터에만 생기므로 4096 × 4096 행렬 하나에서 r = 8이면 학습할 양이 0.39%로 줄고, 학습 뒤에는 병합해 추론 지연도 없습니다.</p></div></li>
+        <li><div class="talk-h"><b>해결 2: QLoRA</b><span class="muted">0:25</span></div><div class="snote" id="sn-10"><p>GPU가 더 작으면 QLoRA입니다. 얼린 가중치를 정규분포에 맞춘 4비트 NF4로 저장하고 계산할 때만 bf16으로 복원합니다. 양자화 상수까지 다시 양자화하고, 메모리가 튈 때는 옵티마이저 상태를 CPU로 내보냅니다.</p></div></li>
+        <li><div class="talk-h"><b>미션 12에서 한다면</b><span class="muted">0:30</span></div><div class="snote" id="sn-11"><p>미션 12는 RTX 3060 12GB에서 KoBART를 전체 미세조정했습니다. 제가 실제로 같은 GPU에서 7B를 학습한다면, 배치 8 · 누적 2를 배치 2 · 누적 8로 바꿔 실효 배치 16을 지키고, 4비트 NF4 로딩과 모든 선형층 r = 16 LoRA, checkpointing을 켜겠습니다.</p><p>계산기 근사로는 길이 1,024 · 배치 2 · checkpointing에서 약 6GB입니다. 실제로는 첫 20단계의 최대 메모리를 재서 10.8GB 아래인지 보고, 학습률과 디코딩을 dev에서 고정한 뒤 test ROUGE-L을 노트북의 미리 정한 판정 규칙으로 KoBART와 비교하겠습니다.</p></div></li>
+        <li><div class="talk-h"><b>정리</b><span class="muted">0:15</span></div><div class="snote" id="sn-12"><p>두 질문 모두 원인을 구조와 숫자로 나눠 보고, 원인에 맞는 대책을 고른 뒤, 측정 지표로 해결을 확인하는 것이 핵심입니다. 감사합니다.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-add">보충</span> 예상 질문과 답변</h3>
+      <div class="stack">
+        <div class="card"><div class="k">예상 질문 1</div><h4>RAG를 쓰면 가짜 인용이 사라지나요?</h4>
+          <p>줄지만 사라지지 않습니다. 검색이 엉뚱한 문서를 가져오거나, 맞는 문서를 가져와도 저자를 다른 문서와 섞을 수 있습니다. 그래서 인용마다 근거 문장을 출력하게 하고, 그 문장이 문서에 실제로 있는지 대조하는 <b>근거 일치율</b>을 따로 잽니다.</p></div>
+        <div class="card"><div class="k">예상 질문 2</div><h4>temperature를 0으로 하면 해결되지 않나요?</h4>
+          <p>출력이 일관될 뿐입니다. 기억이 틀렸다면 같은 가짜를 매번 냅니다. 오히려 여러 번 샘플링해 답이 흔들리는지 보는 것이 환각을 <b>찾아내는</b> 방법입니다.</p></div>
+        <div class="card"><div class="k">예상 질문 3</div><h4>LoRA의 r은 어떻게 정하나요?</h4>
+          <p>8~16 정도로 시작하고, r을 키우기보다 <b>대상 모듈을 넓히는</b> 쪽을 먼저 봅니다. LoRA 원문의 같은 예산 비교에서 Wq · Wv(r = 4)가 Wq만(r = 8)보다 나았고, QLoRA 원문도 모든 선형층에 거는 것이 중요했다고 보고했습니다. 최종 선택은 미션 12처럼 dev 손실과 ROUGE로 합니다.</p></div>
+        <div class="card"><div class="k">예상 질문 4</div><h4>LoRA로는 부족하고 전체 미세조정이 필요한 경우는?</h4>
+          <p>새 언어나 전문 분야 지식을 대량으로 넣는 경우처럼 분포가 크게 바뀌면 저랭크 변화로 부족할 수 있습니다. 먼저 LoRA로 기준선을 만들고, 검증 지표 차이가 클 때만 GPU를 여러 장 써서 ZeRO로 전체 미세조정을 시도합니다.</p></div>
+        <div class="card"><div class="k">예상 질문 5</div><h4>QLoRA로 학습한 모델은 4비트로 서비스하나요?</h4>
+          <p>둘 다 가능합니다. 메모리가 중요하면 4비트 기본 모델 + 어댑터로 서비스하고, 속도나 정확도가 중요하면 16비트 기본 모델에 어댑터를 병합합니다. 어느 쪽이든 <b>배포 형태 그대로</b> 검증 세트를 다시 돌려 성능을 확인합니다.</p></div>
+      </div>
+    </div>
+
+    <template id="slides" data-title="위클리 페이퍼 15 · LLM 인용 환각 · 프롬프트 · LoRA · QLoRA">
+      <section class="slide" data-note="sn-1">
+        <p class="s-k">WEEKLY PAPER 15 · 미션 후 실무 질문</p>
+        <p class="s-h">LLM 질문 두 개</p>
+        <p class="s-q">질문 1 · LLM이 존재하지 않는 논문을 인용했다. 왜? 프롬프트로 어떻게 줄이나?</p>
+        <p class="s-q">질문 2 · 7B 모델을 GPU 메모리가 부족한 채로 미세조정하려면?</p>
+        <p>미션 12(KoBART · pko-T5 요약 미세조정)에서 실제로 바꿀 것을 중심으로</p>
+      </section>
+      <section class="slide" data-note="sn-2">
+        <p class="s-k">질문 1 · 질문의 의도</p>
+        <p class="s-h">생성 원리 · 원인별 대책 · 한계와 지표</p>
+        <div class="s-two">
+          <div><b class="lbl">겉으로 묻는 것</b>왜 가짜 논문이 나오나요? 프롬프트를 어떻게 바꾸나요?</div>
+          <div><b class="lbl">실제로 묻는 것</b>생성 원리로 원인 설명 · 원인별 대책 · 프롬프트의 한계 · 확인 지표</div>
+        </div>
+        <ul><li>약한 답: "모델이 거짓말한다", "정확하게 답하라고 쓴다"</li><li>temperature 0은 일관될 뿐, 정답 보장이 아니다</li></ul>
+      </section>
+      <section class="slide" data-note="sn-3">
+        <p class="s-k">질문 1 · 원인</p>
+        <p class="s-h">조회가 아니라 다음 토큰 생성</p>
+        <div data-clone="#fig-ntp"></div>
+      </section>
+      <section class="slide" data-note="sn-4">
+        <p class="s-k">질문 1 · 원인</p>
+        <p class="s-h">가짜 논문이 나오는 네 가지 이유</p>
+        <ol><li><b>다음 토큰 확률 생성</b>: 사실을 조회하지 않는다</li><li><b>희소성 · 지식 컷오프</b>: 좁은 분야 · 최근 논문</li><li><b>추측을 보상</b>: 오답 감점이 없으면 항상 답하는 것이 최적</li><li><b>조합적 생성</b>: 실재하는 저자 · 제목 · 학회 조각을 섞는다</li></ol>
+        <p>보정된 모델이면 확신도 p &gt; k/(1+k)일 때만 답하는 것이 최적 (실험 1)</p>
+      </section>
+      <section class="slide" data-note="sn-5">
+        <p class="s-k">질문 1 · 해결</p>
+        <p class="s-h">프롬프트를 이렇게 바꾼다</p>
+        <ol><li>모르면 <b>"찾지 못함"</b>, 개수를 채우지 않아도 된다</li><li>준 <b>자료 안에서만</b> 인용, 자료 번호 · 근거 문장</li><li><b>DOI · URL</b>, 없으면 "없음" · 검증 상태 표시</li><li><b>단계 분리</b>: 찾기 → 검증 → 작성</li><li><b>확신도</b> 표기 (검토 순서용)</li></ol>
+      </section>
+      <section class="slide" data-note="sn-6">
+        <p class="s-k">질문 1 · 한계와 보완</p>
+        <p class="s-h">찾기와 검증은 바깥 도구가</p>
+        <div data-clone="#fig-pipe"></div>
+      </section>
+      <section class="slide" data-note="sn-7">
+        <p class="s-k">질문 1 · 확인 지표 · 미션 12</p>
+        <p class="s-h">존재율 · 서지 일치율, 미션에서는 숫자 대조</p>
+        <div class="s-two">
+          <div><b class="lbl">확인 지표</b>존재율 · 서지 일치율 · 함정 질문 거절률. 실제 연구에서 가짜 인용 GPT-3.5 55%, GPT-4 18%</div>
+          <div><b class="lbl">미션 12에서 한다면</b>빔 후보 중 본문에 없는 숫자가 없는 것을 고른다(규칙은 dev에서 고정) → test 숫자 지표가 KoBART 0.5~0.7%보다 내려가는지</div>
+        </div>
+        <p>주의: arXiv DOI는 <b>DataCite</b> 등록 → Crossref만 보면 진짜 논문도 404</p>
+      </section>
+      <section class="slide" data-note="sn-8">
+        <p class="s-k">질문 2 · 원인</p>
+        <p class="s-h">7B 전체 미세조정 = 112GB</p>
+        <div data-clone="#fig-mem"></div>
+      </section>
+      <section class="slide" data-note="sn-9">
+        <p class="s-k">질문 2 · 해결 1</p>
+        <p class="s-h">LoRA: 얼리고 B · A만 학습</p>
+        <div data-clone="#fig-lora"></div>
+      </section>
+      <section class="slide" data-note="sn-10">
+        <p class="s-k">질문 2 · 해결 2</p>
+        <p class="s-h">QLoRA: 가중치까지 4비트</p>
+        <div data-clone="#fig-qlora"></div>
+      </section>
+      <section class="slide" data-note="sn-11">
+        <p class="s-k">질문 2 · 미션 12에서 한다면</p>
+        <p class="s-h">같은 RTX 3060 12GB로 7B 학습</p>
+        <div class="s-two">
+          <div><b class="lbl">미션 12 (KoBART 전체)</b>배치 8 × 누적 2 · 입력 768토큰 · 상태 약 2.0GB</div>
+          <div><b class="lbl">바꾼 설정 (7B QLoRA)</b>배치 2 × 누적 8 · NF4 + 이중 양자화 · 모든 선형층 r = 16 · checkpointing</div>
+        </div>
+        <p class="s-q">확인: 첫 20단계 최대 메모리 &lt; 10.8GB(실측) · dev에서 고정한 뒤 test ROUGE-L을 노트북 판정 규칙으로</p>
+      </section>
+      <section class="slide" data-note="sn-12">
+        <p class="s-k">정리</p>
+        <p class="s-h">원인을 나누고, 지표로 확인한다</p>
+        <div class="s-two">
+          <div><b class="lbl">질문 1</b>생성은 조회가 아니다 → 거절 허용 · 근거 제한 · DOI 검증 → 존재율 · 서지 일치율</div>
+          <div><b class="lbl">질문 2</b>상태 · 기울기 → LoRA, 가중치 → QLoRA, 활성값 → checkpointing · 누적 → 최대 메모리 · 검증 성능</div>
+        </div>
+      </section>
+    </template>
+  </section>
+
+  <!-- ===================== 총정리 ===================== -->
+  <section class="q" id="sum">
+    <div class="qhead"><div class="qnum iv">총정리</div><div class="min"><div class="kind">답안 점검</div><h2>답안에 꼭 들어가야 할 것</h2></div></div>
+    <div class="tbl"><table aria-label="답안에 꼭 들어가야 할 것">
+      <thead><tr><th style="width:12%">질문</th><th style="width:13%">단계</th><th style="width:42%">반드시 들어갈 내용</th><th>자주 빠지는 부분</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="5"><b>질문 1</b><br>가짜 논문 인용</td><td>질문의 의도</td><td>생성 원리로 원인을 설명하고 원인별 프롬프트 대책 · 한계 · 지표까지 묻는 질문</td><td>"모델이 거짓말한다"는 의인화</td></tr>
+        <tr><td>원인과 분석</td><td>다음 토큰 확률 생성(조회 아님), 희소성 · 컷오프, 추측을 보상하는 학습 · 평가, 서지의 조합적 생성. 여러 번 샘플링 · 함정 질문 · 필드별 대조로 가르기</td><td>프롬프트의 개수 압박, 실재 논문의 필드 오류와 완전한 가짜의 구분</td></tr>
+        <tr><td>해결방안</td><td>"찾지 못함" 허용, 근거 제한, DOI · URL과 검증 상태, 단계 분리, 확신도 표기. 한계와 검색 · RAG · DOI 조회 보완</td><td>DOI도 지어낼 수 있다는 점, Crossref 404 ≠ 가짜(arXiv는 DataCite), DOI 없는 진짜 논문</td></tr>
+        <tr><td>확인</td><td>존재율, 서지 일치율, 함정 질문 거절률</td><td>존재율만 올리고 재현율이 무너지는지 함께 보기</td></tr>
+        <tr><td>미션 적용</td><td>요약의 숫자를 본문과 대조해 빔 후보를 고르는 규칙을 dev에서 정하고, 노트북과 같은 숫자 판정으로 test에서 비교</td><td>지표가 양쪽으로 틀릴 수 있어 환각률 자체로 읽지 않는다는 점</td></tr>
+        <tr><td rowspan="5"><b>질문 2</b><br>7B 미세조정 메모리</td><td>질문의 의도</td><td>메모리를 항목별로 계산하고 항목에 맞는 기법을 원리 · 대가와 함께 고르는가</td><td>기법 이름만 나열</td></tr>
+        <tr><td>원인과 분석</td><td>가중치 2 + 기울기 2 + 마스터 · Adam 12 = 16바이트, 7B ≈ 112GB + 활성값. 상태가 75%</td><td>배치 축소는 활성값만 줄인다는 점, OOM이 나는 단계로 항목 가르기</td></tr>
+        <tr><td>해결방안</td><td>LoRA(BA 저랭크, B = 0 초기화, 병합), QLoRA(NF4 · 이중 양자화 · paged optimizer), checkpointing, 누적, ZeRO · 오프로딩</td><td>방법마다 줄이는 항목과 대가(재계산 · 복원 · 통신 · 전송), 모든 선형층 적용</td></tr>
+        <tr><td>확인</td><td>최대 GPU 메모리(할당 · 예약), 처리 속도, dev에서 고정한 뒤 test에서 기준 대비 성능</td><td>메모리만 보고 성능 유지 확인을 빠뜨리기</td></tr>
+        <tr><td>미션 적용</td><td>배치 8 × 누적 2 → 2 × 8, 4비트 NF4 + LoRA + checkpointing, 첫 20단계 최대 메모리 실측, KoBART와 같은 test ROUGE-L을 미리 정한 판정 규칙으로 비교</td><td>토큰 가중 누적, 디코더 모델의 길이(본문 + 요약)와 한국어 토큰 수</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table style="min-width:700px" aria-label="참고한 원문">
+      <thead><tr><th style="width:38%">참고한 원문</th><th>쓴 내용</th></tr></thead>
+      <tbody>
+        <tr><td>Hu 외 (2021), LoRA: Low-Rank Adaptation of Large Language Models, arXiv 2106.09685</td><td>BA 분해 식 · 초기화 · α/r, 10,000배 · 3배, 1.2TB → 350GB, 350GB → 35MB, 표 5 · 표 6</td></tr>
+        <tr><td>Dettmers 외 (2023), QLoRA: Efficient Finetuning of Quantized LLMs, arXiv 2305.14314</td><td>NF4, 이중 양자화 0.127비트, paged optimizer, 780GB → 48GB, 5,048MB, 모든 선형층</td></tr>
+        <tr><td>Rajbhandari 외 (2020), ZeRO, arXiv 1910.02054</td><td>혼합 정밀도 Adam 16바이트, ZeRO 단계와 7.5B · 64장 예시</td></tr>
+        <tr><td>Korthikanti 외 (2022), Reducing Activation Recomputation in Large Transformer Models</td><td>층당 활성값 근사 34·s·b·h 바이트</td></tr>
+        <tr><td>Kalai 외 (2025), Why Language Models Hallucinate, arXiv 2509.04664</td><td>임의 사실 모형에서 한 번만 나온 사실 비율과 오류율 하한의 관계(보정 오차 등의 항 포함), 0-1 채점이 추측을 보상</td></tr>
+        <tr><td>Walters &amp; Wilder (2023), <i>Scientific Reports</i> 13, 14045</td><td>가짜 인용 55% · 18%, 서지 오류 43% · 24%</td></tr>
+        <tr><td>Lewis 외 (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, arXiv 2005.11401</td><td>RAG 구조</td></tr>
+        <tr><td>Hugging Face PEFT, <code>prepare_model_for_kbit_training</code> (src/peft/utils/other.py)</td><td>양자화하지 않은 fp16 · bf16 파라미터를 fp32로 올림 → 계산기의 QLoRA 비양자화 층 fp32 가정</td></tr>
+        <tr><td>Manakul 외 (2023), SelfCheckGPT</td><td>여러 번 샘플링해 흔들림으로 환각을 찾는 아이디어</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <nav class="pager" aria-label="위클리 이동 (하단)">
+    <a class="home" href="../">← 전체 목차</a>
+    <span class="gap" aria-hidden="true"></span>
+    <a href="위클리%20페이퍼%2014.%20Seq2Seq%20긴%20문장%20·%20어텐션%20·%20BERT와%20GPT%20선택.html" rel="prev">‹ 이전 · 14 Seq2Seq · 어텐션 · BERT와 GPT</a>
+    <span class="off" aria-disabled="true">다음 위클리 준비 중 ›</span>
+    <a href="#top">↑ 맨 위로</a>
+  </nav>
+
+  <footer>위클리 페이퍼 15 · LLM 인용 환각과 효율적 미세조정(LoRA · QLoRA) · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const minus=s=>String(s).replace(/-/g,"−");
+const f3=v=>minus(v.toFixed(3));
+const pct=v=>(v*100).toFixed(1)+"%";
+const sig=z=>1/(1+Math.exp(-z));
+const sup=n=>String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)]||(c==="-"?"⁻":c)).join("");
+function sci(v){if(!isFinite(v))return "발산";if(v===0)return "0";const e=Math.floor(Math.log10(Math.abs(v)));const m=v/Math.pow(10,e);if(e>=-2&&e<=3)return minus(+v.toPrecision(3)+"");return minus(m.toFixed(1))+"×10"+sup(e);}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+function safe(name,fn){try{fn();}catch(e){console.error(name,e);}}
+const later=fn=>setTimeout(()=>safe("later",fn),20);
+const fmtN=n=>n.toLocaleString("ko-KR");
+
+/* Python 문법 강조: 주석·키워드·내장 함수·문자열·숫자·호출·데코레이터 */
+const SY_KW=new Set("import from as def return for in if elif else with try except finally while class lambda not and or is None True False yield pass break continue raise global assert".split(" "));
+const SY_BI=new Set("print range len enumerate zip min max sum abs isinstance super open map sorted round any all iter next getattr setattr hasattr reversed format input id hash vars dir callable".split(" "));
+const SY_TY=new Set("int float str bool tuple list dict set frozenset bytes bytearray complex object type".split(" "));
+const SY_RE=/(#.*)|(@[A-Za-z_][\w.]*)|([rbfu]?"(?:[^"\\\n]|\\.)*"|[rbfu]?'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?(?:e[-+]?\d+)?\b)|([A-Za-z_]\w*)(?=\()|([A-Za-z_]\w*)/g;
+function hlPre(pre){
+  if(pre.closest(".card"))return;   // 오류 메시지 블록은 그대로
+  const w=document.createTreeWalker(pre,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(".c,.cnt,[class^='sy-']")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const t=n.nodeValue,frag=document.createDocumentFragment();let last=0,m;SY_RE.lastIndex=0;
+    while((m=SY_RE.exec(t))){let cls=null;
+      if(m[1])cls="c";else if(m[2])cls="sy-d";else if(m[3])cls="sy-s";else if(m[4])cls="sy-n";
+      else if(m[5])cls=SY_KW.has(m[5])?"sy-k":SY_TY.has(m[5])?"sy-t":SY_BI.has(m[5])?"sy-b":"sy-f";
+      else if(SY_KW.has(m[6]))cls="sy-k";else if(SY_TY.has(m[6]))cls="sy-t";else if(m[6]==="self"||m[6]==="cls")cls="sy-self";else if(/\b(def|class)\s+$/.test(t.slice(0,m.index))||/^[A-Z](?=\w*[a-z])\w*$/.test(m[6]))cls="sy-f";
+      if(!cls)continue;
+      if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+      const sp=document.createElement("span");sp.className=cls;sp.textContent=m[0];frag.appendChild(sp);last=m.index+m[0].length;}
+    if(!last)return;if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(frag,n);});
+}
+/* ---------- 실험 1: 채점 방식과 답할 기준 ---------- */
+safe("score",function(){
+  const N=2000,r=mulberry32(15),P=new Float64Array(N),U=new Float64Array(N);
+  for(let i=0;i<N;i++){P[i]=r();U[i]=r();}
+  function run(k,tau,cal){let ans=0,ok=0,bad=0;
+    for(let i=0;i<N;i++){if(P[i]<tau)continue;ans++;const q=cal==="cal"?P[i]:P[i]*P[i];if(U[i]<q)ok++;else bad++;}
+    return {ans:ans/N,hal:bad/N,acc:ans?ok/ans:NaN,score:(ok-k*bad)/N};}
+  function render(){const k=+$("#scK").value,tau=+$("#scT").value,cal=$("#scC").value;
+    $("#scKv").textContent=k.toFixed(2);$("#scTv").textContent=tau.toFixed(2);
+    const cur=run(k,tau,cal);
+    const grid=[];for(let t=0;t<=0.99001;t+=0.01)grid.push([+t.toFixed(2),run(k,t,cal).score]);
+    let best=grid[0];grid.forEach(g=>{if(g[1]>best[1]+1e-12)best=g;});
+    const th=k/(1+k),bestRun=run(k,best[0],cal),allRun=run(k,0,cal);
+    $("#scAns").textContent=pct(cur.ans);$("#scHal").textContent=pct(cur.hal);
+    $("#scAcc").textContent=isNaN(cur.acc)?"–":pct(cur.acc);$("#scSc").textContent=minus(cur.score.toFixed(3));
+    $("#scBest").textContent=best[0].toFixed(2);$("#scTh").textContent=th.toFixed(2);
+    // 그림
+    const S=$("#scSvg");clear(S);const X0=46,X1=328,Y0=18,Y1=188;
+    const lo=Math.min(...grid.map(g=>g[1]),0),hi=Math.max(...grid.map(g=>g[1]),0.05);
+    const sx=t=>X0+(X1-X0)*t,sy=v=>Y1-(Y1-Y0)*(v-lo)/(hi-lo||1);
+    el("line",{x1:X0,y1:Y1,x2:X1,y2:Y1,class:"ax"},S);el("line",{x1:X0,y1:Y0,x2:X0,y2:Y1,class:"ax"},S);
+    if(lo<0)el("line",{x1:X0,y1:sy(0),x2:X1,y2:sy(0),class:"zero"},S);
+    for(const t of [0,0.25,0.5,0.75,1])el("text",{x:sx(t),y:Y1+15,"text-anchor":"middle","font-size":10.5,class:"mut"},S,t.toFixed(2));
+    el("text",{x:(X0+X1)/2,y:Y1+31,"text-anchor":"middle","font-size":11},S,"답할 기준 τ");
+    for(const v of [lo,(lo+hi)/2,hi])el("text",{x:X0-5,y:sy(v)+4,"text-anchor":"end","font-size":10,class:"mut"},S,minus(v.toFixed(2)));
+    el("text",{x:X0,y:11,"font-size":10.5,class:"mut"},S,"평균 점수");
+    if(k>0&&cal==="cal")el("line",{x1:sx(th),y1:Y0,x2:sx(th),y2:Y1,class:"ln"},S);
+    el("path",{d:grid.map((g,i)=>(i?"L":"M")+sx(g[0]).toFixed(1)+","+sy(g[1]).toFixed(1)).join(""),class:"curve"},S);
+    el("line",{x1:sx(tau),y1:Y0,x2:sx(tau),y2:Y1,class:"cur"},S);
+    el("circle",{cx:sx(tau),cy:sy(cur.score),r:4.5,class:"c2"},S);
+    el("circle",{cx:sx(best[0]),cy:sy(best[1]),r:5,fill:"none",stroke:"var(--add)","stroke-width":2.5},S);
+    // 문구
+    let msg="오답 감점 k = "+k.toFixed(2)+", τ = "+tau.toFixed(2)+"에서 질문의 "+pct(cur.ans)+"에 답하고, 전체의 "+pct(cur.hal)+"가 틀린 답(환각)입니다. 평균 점수는 "+minus(cur.score.toFixed(3))+"점입니다.";
+    if(k===0)msg+="\n오답에 감점이 없으면 틀려도 잃을 것이 없으므로 모든 질문에 답하는 τ = 0.00의 점수가 가장 높습니다(평균 "+minus(allRun.score.toFixed(3))+"점, 환각 "+pct(allRun.hal)+"). 정답률만 보는 벤치마크가 '모르면 찍기'를 보상하는 이유입니다.";
+    else{msg+="\n점수가 가장 높은 기준(τ = "+best[0].toFixed(2)+")에서 환각은 "+pct(bestRun.hal)+"로, 항상 답할 때("+pct(allRun.hal)+")보다 적습니다.";
+      if(cal==="cal")msg+=" 확신도가 보정돼 있으면 답할 때의 기대 점수 p − k(1 − p)가 0보다 큰 p > k/(1+k) = "+th.toFixed(2)+"에서만 답하는 것이 최적입니다. "+(Math.abs(best[0]-th)<=0.05?"찾은 값이 이론값과 거의 같습니다.":"찾은 값이 이론값과 조금 다른 것은 질문이 2,000개뿐인 표본이라 생기는 흔들림입니다.");
+      else msg+=" 그런데 과신 모델은 실제 정답률이 확신도보다 낮아서, 확신도만 믿고 이론값(τ = "+th.toFixed(2)+")을 그대로 쓰면 평균 "+minus(run(k,th,cal).score.toFixed(3))+"점(환각 "+pct(run(k,th,cal).hal)+")에 그칩니다. 말로 적은 확신도를 그대로 믿을 수 없는 이유이고, 바깥 검증이 필요한 이유입니다.";}
+    $("#scMsg").textContent=msg;}
+  ["#scK","#scT"].forEach(s=>$(s).addEventListener("input",()=>safe("score",render)));
+  $("#scC").addEventListener("change",()=>safe("score",render));
+  render();
+});
+
+/* ---------- 실험 2: 미세조정 메모리 계산기 ---------- */
+const ARCH={7:{L:32,h:4096,f:11008,V:32000},13:{L:40,h:5120,f:13824,V:32000}};
+function memCalc(o){
+  const a=ARCH[o.model],L=a.L,h=a.h,f=a.f,V=a.V;
+  const perLin=4*h*h+3*h*f,Plin=L*perLin,P=L*(perLin+2*h)+2*V*h+h;
+  const perLoRA={qv:2*o.r*(2*h),qkvo:4*o.r*(2*h),all:4*o.r*(2*h)+3*o.r*(h+f)}[o.tgt];
+  const Pt=o.meth==="full"?P:L*perLoRA;
+  let W,G,O;
+  if(o.meth==="full"){W=2*P;G=2*P;O=12*P;}
+  else{const base=o.meth==="lora"?2*P:Plin*4.127/8+(P-Plin)*4;W=base+4*Pt;G=4*Pt;O=8*Pt;}
+  const N=o.gpus,st=o.stage;
+  if(st>=1)O/=N;if(st>=2)G/=N;if(st>=3)W/=N;
+  let cpu=0;if(o.off){cpu=O;O=0;}
+  const layer=34*o.s*o.b*h,logits=o.b*o.s*V*4;
+  const A=(o.gc?L*2*o.s*o.b*h+layer:L*layer)+logits;
+  return {P,Pt,W,G,O,A,cpu,T:W+G+O+A};
+}
+function fmtGB(v){if(v>=1e9)return (v/1e9).toFixed(2)+" GB";if(v>=1e6)return (v/1e6).toFixed(v>=1e8?0:1)+" MB";return (v/1e3).toFixed(0)+" KB";}
+function fmtP(n){if(n>=1e9)return (n/1e9).toFixed(2)+"B";return (n/1e6).toFixed(2)+"M";}
+safe("mem",function(){
+  function opts(){const z=$("#mmZ").value.split("-");return {model:+$("#mmModel").value,meth:$("#mmMeth").value,tgt:$("#mmTgt").value,r:+$("#mmR").value,
+    b:+$("#mmB").value,s:+$("#mmS").value,gpu:+$("#mmG").value,gpus:+z[0],stage:+z[1],gc:$("#mmGC").checked,off:$("#mmOff").checked};}
+  function render(){const o=opts(),m=memCalc(o),cap=o.gpu*1e9,lim=0.9*cap;
+    const isFull=o.meth==="full";$("#mmTgt").disabled=isFull;$("#mmR").disabled=isFull;
+    $("#mmP").textContent=fmtP(m.P);
+    $("#mmPt").innerHTML=fmtP(m.Pt)+'<span class="sub">전체의 '+(100*m.Pt/m.P).toFixed(isFull?0:3)+"%</span>";
+    $("#mmW").textContent=fmtGB(m.W);$("#mmGr").textContent=fmtGB(m.G);
+    $("#mmO").innerHTML=o.off?'0 GB<span class="sub">CPU로 '+fmtGB(m.cpu)+"</span>":fmtGB(m.O);
+    $("#mmA").textContent=fmtGB(m.A);$("#mmT").textContent=fmtGB(m.T);
+    const fit=m.T<=lim;$("#mmFit").textContent=fit?"들어감":"부족";
+    const fb=$("#mmFitBox");fb.classList.toggle("ok",fit);fb.classList.toggle("warn",!fit);
+    // 막대
+    const S=$("#mmSvg");clear(S);const X0=14,X1=666,mx=Math.max(m.T,cap)*1.04,sx=v=>X0+(X1-X0)*v/mx;
+    const segs=[["가중치",m.W,"seg0"],["기울기",m.G,"seg1"],["옵티마이저 상태",m.O,"seg3"],["활성값",m.A,"seg4"]];
+    let x=0;segs.forEach(sg=>{if(sg[1]<=0)return;el("rect",{x:sx(x).toFixed(1),y:30,width:Math.max(0.8,sx(x+sg[1])-sx(x)).toFixed(1),height:30,class:sg[2]},S);x+=sg[1];});
+    el("line",{x1:sx(cap),y1:20,x2:sx(cap),y2:70,stroke:"var(--fix)","stroke-width":2.5},S);
+    el("line",{x1:sx(lim),y1:24,x2:sx(lim),y2:66,stroke:"var(--fix)","stroke-width":1.5,"stroke-dasharray":"4 3"},S);
+    const capX=sx(cap);el("text",{x:Math.min(capX,X1-2),y:15,"text-anchor":capX>X1-60?"end":"middle","font-size":11,class:"taf","font-weight":700},S,"GPU "+o.gpu+"GB");
+    el("text",{x:sx(m.T)+(sx(m.T)>X1-90?-4:4),y:50,"text-anchor":sx(m.T)>X1-90?"end":"start","font-size":11.5,"font-weight":700},S,fmtGB(m.T));
+    let lx=X0;segs.forEach(sg=>{el("rect",{x:lx,y:88,width:12,height:12,class:sg[2]},S);const t=el("text",{x:lx+16,y:98.5,"font-size":11,class:"mut"},S,sg[0]+" "+fmtGB(sg[1]));lx+=16+t.getComputedTextLength()+18;});
+    // 문구
+    const names={W:"가중치",G:"기울기",O:"옵티마이저 상태",A:"활성값"};
+    const big=["W","G","O","A"].reduce((p,c)=>m[c]>m[p]?c:p,"W");
+    const meth={full:"전체 미세조정",lora:"LoRA",qlora:"QLoRA"}[o.meth];
+    let msg=o.model+"B · "+meth+" · 마이크로 배치 "+o.b+" · 길이 "+o.s+(o.gpus>1?" · GPU "+o.gpus+"장 ZeRO-"+o.stage:"")+": GPU 한 장에 "+fmtGB(m.T)+"가 필요하고, 가장 큰 항목은 "+names[big]+"("+fmtGB(m[big])+", "+(100*m[big]/m.T).toFixed(0)+"%)입니다.";
+    msg+=fit?" "+o.gpu+"GB GPU의 90%("+fmtGB(lim)+") 안에 들어갑니다.":" "+o.gpu+"GB GPU의 90%("+fmtGB(lim)+")를 넘습니다.";
+    if(!fit){const tip={W:isFull?"가중치가 크므로 QLoRA(4비트) 또는 여러 GPU의 ZeRO-3":"가중치가 크므로 QLoRA(4비트)나 더 큰 GPU",G:"기울기가 크므로 LoRA나 ZeRO-2",O:"상태가 크므로 LoRA, ZeRO-1 · 2, 상태 오프로딩",A:o.gc?"활성값이 크므로 마이크로 배치나 길이를 줄이고 누적 횟수를 늘리기":"활성값이 크므로 checkpointing 켜기, 마이크로 배치 줄이기"}[big];msg+="\n다음으로 해 볼 것: "+tip+".";}
+    if(isFull&&!o.off)msg+="\n전체 미세조정에서는 옵티마이저 상태가 가중치의 "+(m.O/m.W).toFixed(1)+"배입니다"+(o.stage>=1?"(ZeRO로 나눈 뒤 기준)":"")+".";
+    if(!isFull){const f=memCalc(Object.assign({},o,{meth:"full",gpus:1,stage:0,off:false}));msg+="\n같은 배치 · 길이의 전체 미세조정(GPU 1장)은 "+fmtGB(f.T)+"이므로 "+(f.T/m.T).toFixed(1)+"배 줄었습니다. 학습하는 파라미터는 "+fmtP(m.Pt)+"("+(100*m.Pt/m.P).toFixed(3)+"%)입니다.";}
+    if(o.off)msg+="\n상태 "+fmtGB(m.cpu)+"를 CPU 메모리로 옮겼습니다. GPU 메모리는 줄지만 매 단계 CPU와 데이터를 주고받아 느려집니다.";
+    if(!o.gc){const g=memCalc(Object.assign({},o,{gc:true}));msg+="\ncheckpointing을 켜면 활성값이 "+fmtGB(m.A)+" → "+fmtGB(g.A)+"로 줄어듭니다(대신 순전파를 한 번 더 계산).";}
+    $("#mmMsg").textContent=msg;}
+  ["#mmModel","#mmMeth","#mmTgt","#mmR","#mmB","#mmS","#mmG","#mmZ","#mmGC","#mmOff"].forEach(s=>$(s).addEventListener("change",()=>safe("mem",render)));
+  render();
+});
+
+/* ---------- 실험 3: NF4와 INT4 양자화 오차 ---------- */
+safe("nf4",function(){
+  const NF4=[-1,-0.6961928009986877,-0.5250730514526367,-0.39491748809814453,-0.28444138169288635,-0.18477343022823334,-0.09105003625154495,0,0.07958029955625534,0.16093020141124725,0.24611230194568634,0.33791524171829224,0.44070982933044434,0.5626170039176941,0.7229568362236023,1];
+  const INT4=[];for(let k=-7;k<=7;k++)INT4.push(k/7);
+  const N=8192,SD=0.02,base=new Float64Array(N);{const r=mulberry32(7);for(let i=0;i<N;i++)base[i]=gauss(r)*SD;}
+  const outIdx=[];{const r=mulberry32(99);while(outIdx.length<8){const i=Math.floor(r()*N);if(!outIdx.includes(i))outIdx.push(i);}}
+  function near(L,x){let b=L[0],d=Math.abs(x-b);for(let i=1;i<L.length;i++){const e=Math.abs(x-L[i]);if(e<d){d=e;b=L[i];}}return b;}
+  function quant(w,B,L){let se=0;const xn=new Float64Array(N);
+    for(let s=0;s<N;s+=B){let c=0;for(let i=s;i<s+B;i++)c=Math.max(c,Math.abs(w[i]));
+      for(let i=s;i<s+B;i++){const x=w[i]/c;xn[i]=x;const q=near(L,x)*c;se+=(w[i]-q)*(w[i]-q);}}
+    return {mse:se/N,xn};}
+  function weights(o){const w=Float64Array.from(base);if(o)outIdx.forEach((i,j)=>{w[i]=(j%2?-1:1)*10*SD;});return w;}
+  function render(){const B=+$("#nfB").value,o=$("#nfO").value==="1",view=$("#nfV").value,w=weights(o);
+    const a=quant(w,B,INT4),b=quant(w,B,NF4),ratio=b.mse/a.mse;
+    $("#nfE1").textContent=sci(a.mse);$("#nfE2").textContent=sci(b.mse);$("#nfRatio").textContent=ratio.toFixed(2)+"배";
+    const bits=4+32/B,bits2=4+8/B+32/(B*256);
+    $("#nfBits").textContent=bits.toFixed(3);$("#nfBits2").textContent=bits2.toFixed(3);
+    // 히스토그램
+    const S=$("#nfSvg");clear(S);const X0=40,X1=660,Y0=14,Y1=132,NB=50,hist=new Array(NB).fill(0);
+    b.xn.forEach(x=>{const k=Math.min(NB-1,Math.floor((x+1)/2*NB));hist[k]++;});
+    const hm=Math.max(...hist),sx=x=>X0+(X1-X0)*(x+1)/2,bw=(X1-X0)/NB;
+    el("line",{x1:X0,y1:Y1,x2:X1,y2:Y1,class:"ax"},S);
+    hist.forEach((c,k)=>{if(!c)return;const hgt=(Y1-Y0)*c/hm;el("rect",{x:(X0+k*bw+0.5).toFixed(1),y:(Y1-hgt).toFixed(1),width:(bw-1).toFixed(1),height:hgt.toFixed(1),class:"barp"},S);});
+    (view==="nf4"?NF4:INT4).forEach(v=>el("line",{x1:sx(v).toFixed(1),y1:Y0-4,x2:sx(v).toFixed(1),y2:Y1+5,stroke:"var(--fix)","stroke-width":1.6},S));
+    for(const t of [-1,-0.5,0,0.5,1])el("text",{x:sx(t),y:Y1+18,"text-anchor":"middle","font-size":10.5,class:"mut"},S,minus(t));
+    el("text",{x:X1,y:Y1+34,"text-anchor":"end","font-size":10.5,class:"mut"},S,"블록 절댓값 최대로 나눈 값 · 빨간 선: "+(view==="nf4"?"NF4":"INT4")+" 눈금");
+    el("text",{x:X0,y:Y1+34,"font-size":10.5,class:"mut"},S,"막대: 가중치 수");
+    // 문구
+    let msg="블록 "+fmtN(B)+"개마다 상수 하나를 두면 NF4의 평균 제곱 오차는 INT4의 "+ratio.toFixed(2)+"배입니다.";
+    msg+=ratio<1?" 같은 4비트인데도 값이 몰린 0 근처에 눈금을 촘촘히 둔 NF4가 정규분포 가중치를 더 정확히 담습니다.":" 이 설정에서는 NF4의 이점이 나타나지 않았습니다.";
+    msg+="\n상수를 fp32로 두면 파라미터당 "+bits.toFixed(3)+"비트, 상수를 다시 8비트로 양자화하면 "+bits2.toFixed(3)+"비트입니다.";
+    if(B===64)msg+=" 블록 64는 QLoRA의 설정이고, 차이 0.373비트가 원문의 이중 양자화 절약분입니다.";
+    if(o){const s=quant(weights(true),64,NF4).mse;msg+="\n이상치를 넣은 지금 블록 "+(B>64?64:B)+"의 NF4 오차는 "+sci(B>64?s:b.mse)+"입니다."+(B>64?" 블록 크기 "+fmtN(B)+"에서는 오차가 "+(b.mse/s).toFixed(1)+"배 커집니다(평균 제곱 오차 "+sci(b.mse)+"). 이상치 하나가 큰 블록 전체의 눈금 간격을 넓혀, 나머지 값이 0 근처 몇 칸에 뭉치기 때문입니다(그림).":" 블록이 작으면 이상치의 영향이 그 블록 안에만 머뭅니다. 블록 크기를 1,024 이상으로 키워 비교해 보세요.");}
+    $("#nfMsg").textContent=msg;}
+  ["#nfB","#nfO","#nfV"].forEach(s=>$(s).addEventListener("change",()=>safe("nf4",render)));
+  render();
+});
+
+/* ---------- 코드 블록 문법 강조 ---------- */
+safe("syntax",function(){document.querySelectorAll("pre:not(.rules):not(.prompt)").forEach(hlPre);});
+
+/* ---------- 퀴즈 ---------- */
+safe("quiz",function(){
+  const Q={
+    q1:[
+      {q:"LLM이 존재하지 않는 논문을 그럴듯하게 만들어 내는 가장 근본적인 이유는?",o:["학습 데이터의 서지 정보에 오타가 많아서","답을 데이터베이스에서 조회하지 않고 다음 토큰을 확률로 생성하므로, 형식은 맞아도 그 조합이 실재하는지 확인하는 단계가 없어서","temperature를 너무 낮게 설정해서","모델이 사용자를 속이도록 학습돼서"],a:1,e:"생성 모델에는 '레코드 없음'에 해당하는 기본 동작이 없습니다. 칸마다 확률이 높은 후보를 채우다 보면 실재하는 조각이 섞인 가짜가 나옵니다. 그래서 실재 확인은 모델 바깥의 조회 도구가 맡아야 합니다."},
+      {q:"프롬프트에 'DOI를 꼭 붙여 줘'만 추가했을 때 생길 수 있는 문제로 가장 알맞은 것은?",o:["DOI가 붙은 인용은 항상 검증된 것이다","모델이 DOI를 직접 조회해 오므로 문제가 없다","응답 길이가 짧아진다","DOI 형식의 문자열도 지어낼 수 있고, DOI가 없는 진짜 논문에 가짜 DOI를 붙일 압력이 생긴다"],a:3,e:"DOI도 토큰열일 뿐이라 생성할 수 있습니다. ROUGE(ACL Anthology)나 T5(JMLR)처럼 DOI가 없는 진짜 논문도 있으므로 'DOI가 없으면 없음과 공식 URL' 선택지를 함께 주고, DOI는 doi.org와 등록기관 API로 확인합니다."},
+      {q:"검증 스크립트가 Crossref의 /works/10.48550/arXiv.2106.09685 조회에서 404를 받았다. 올바른 판단은?",o:["등록기관부터 확인한다. arXiv DOI는 DataCite에 등록돼 있어 Crossref에 없을 뿐이고, doi.org에서는 정상적으로 연결된다","존재하지 않는 논문이므로 목록에서 지운다","Crossref 서버 오류이므로 같은 요청을 다시 보내면 된다","arXiv 논문은 DOI가 없으므로 인용할 수 없다"],a:0,e:"DOI는 Crossref · DataCite 등 여러 기관이 발급합니다. https://doi.org/ra/{doi}로 등록기관을 확인한 뒤 그 기관의 API로 제목 · 저자를 대조해야 진짜 arXiv 논문을 가짜로 판정하는 오탐을 막을 수 있습니다."}
+    ],
+    q2:[
+      {q:"7B 모델을 혼합 정밀도 Adam으로 전체 미세조정할 때 가장 큰 메모리 항목은?",o:["fp16 가중치","fp16 기울기","fp32 마스터 가중치와 Adam m · v 같은 옵티마이저 상태","토크나이저의 어휘 사전"],a:2,e:"파라미터당 2 + 2 + 12바이트 중 12바이트(84GB, 약 75%)가 fp32 마스터와 Adam 상태입니다. 그래서 상태를 없애는 LoRA나 나눠 갖는 ZeRO가 가장 효과적입니다."},
+      {q:"LoRA가 학습 메모리를 크게 줄이는 이유로 맞는 것은?",o:["원래 가중치를 얼려 그 기울기와 옵티마이저 상태가 생기지 않고, 작은 B · A 행렬에만 생기기 때문","가중치를 4비트로 저장하기 때문","역전파에 필요한 활성값을 저장하지 않기 때문","학습이 끝나면 W₀ + BA로 병합하기 때문"],a:0,e:"기울기와 Adam 상태는 학습하는 파라미터에만 생깁니다. 4비트 저장은 QLoRA의 몫이고, 활성값은 LoRA에서도 대부분 남습니다. 병합은 추론 지연을 없애는 장치이지 학습 메모리와는 관계가 없습니다."},
+      {q:"전체 미세조정에서 배치를 1로 줄였는데도 첫 optimizer.step()에서 OOM이 난다. 다음 중 효과가 가장 작은 것은?",o:["LoRA로 바꾸기","QLoRA로 바꾸기","GPU 여러 장에 ZeRO-1 · 2를 쓰거나 상태를 CPU로 오프로딩하기","gradient checkpointing만 켜기"],a:3,e:"step()에서 터진다면 범인은 옵티마이저 상태입니다. checkpointing은 활성값만 줄이는데, 배치 1이면 활성값은 이미 작습니다. 상태를 없애거나(LoRA · QLoRA) 나누거나 옮기는(ZeRO · 오프로딩) 방법이 맞습니다."}
+    ]
+  };
+  document.querySelectorAll(".quiz").forEach(host=>{
+    const list=Q[host.dataset.quiz]||[];
+    list.forEach((it,qi)=>{
+      const box=document.createElement("div");box.className="qz";
+      const t=document.createElement("div");t.className="qt";t.innerHTML="<span>Q"+(qi+1)+".</span>";t.appendChild(document.createTextNode(it.q));box.appendChild(t);
+      const opts=document.createElement("div");opts.className="opts";box.appendChild(opts);
+      const exp=document.createElement("div");exp.className="exp";exp.hidden=true;exp.setAttribute("aria-live","polite");
+      const btns=it.o.map((o,oi)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=String.fromCharCode(9312+oi)+" "+o;
+        b.addEventListener("click",()=>{btns.forEach((x,xi)=>{x.classList.remove("right","wrong");if(xi===it.a)x.classList.add("right");});if(oi!==it.a)b.classList.add("wrong");
+          exp.hidden=false;exp.innerHTML=(oi===it.a?'<b class="ok">정답입니다.</b> ':'<b class="no">오답입니다.</b> 정답은 '+String.fromCharCode(9312+it.a)+"번. ");exp.appendChild(document.createTextNode(it.e));});
+        opts.appendChild(b);return b;});
+      box.appendChild(exp);host.appendChild(box);
+    });
+  });
+});
+
+})();
+</script>
+<script>
+/* 나란히 놓인 그림 칸: 칸끼리 제목·그림·설명 줄을 같은 높이로 맞춘다 */
+(function(){try{document.querySelectorAll(".panels,.tri").forEach(function(g){
+  var ps=[].filter.call(g.children,function(c){return c.classList.contains("panel");});if(ps.length<2)return;
+  var n=Math.max.apply(null,ps.map(function(p){return p.children.length;}));
+  ps.forEach(function(p){p.style.display="grid";p.style.gridRow="span "+n;p.style.gridTemplateRows="subgrid";p.style.rowGap="6px";p.style.alignContent="start";});
+});}catch(e){console.error("panel align",e);}})();
+</script>
+<script>
+/* 발표 모드 (위클리 12부터 공통): <template id="slides">의 .slide를 한 장씩 전체 화면으로 보여 준다.
+   data-note="대본 요소 id"의 대본을 아래에 붙이고, data-clone="#본문그림 id" 자리에 본문 그림을 복제해 넣는다. */
+(function(){try{
+  var tpl=document.getElementById("slides");
+  var openers=document.querySelectorAll("[data-pres-open]");
+  if(!tpl||!openers.length)return;
+  var slides=[].slice.call(tpl.content.querySelectorAll(".slide"));
+  if(!slides.length)return;
+  var root=null,idx=0,t0=0,tick=0,opener=null,noteOn=false;
+  var wrap=document.querySelector(".wrap");
+  function q(s){return root.querySelector(s);}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r;}
+  function build(){
+    root=document.createElement("div");
+    root.className="pres";root.hidden=true;
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","발표 모드");
+    root.innerHTML='<div class="pres-bar"><span class="pres-t"></span><span class="pres-n" aria-live="polite"></span><span class="pres-clock" title="경과 시간">0:00</span><button type="button" class="btn" data-act="note" aria-pressed="false">대본 (N)</button><button type="button" class="btn" data-act="close">닫기 (Esc)</button></div><div class="pres-stage" tabindex="-1"><div class="pres-slide"></div></div><div class="pres-note" hidden></div><div class="pres-nav"><button type="button" class="btn" data-act="prev">‹ 이전</button><div class="pres-prog" aria-hidden="true"><i></i></div><button type="button" class="btn pri" data-act="next">다음 ›</button></div>';
+    q(".pres-t").textContent=tpl.getAttribute("data-title")||document.title;
+    root.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(b)act(b.getAttribute("data-act"));});
+    document.addEventListener("keydown",function(e){if(root&&!root.hidden)onKey(e);});
+    var sx=null,sy=null,stage=q(".pres-stage");
+    stage.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;});
+    stage.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))act(dx<0?"next":"prev");});
+    document.body.appendChild(root);
+  }
+  function render(){
+    var box=q(".pres-slide"),s=slides[idx].cloneNode(true);
+    [].slice.call(s.querySelectorAll("[data-clone]")).forEach(function(ph){
+      var src=document.querySelector(ph.getAttribute("data-clone"));
+      if(!src){ph.remove();return;}
+      var k=src.cloneNode(true);k.removeAttribute("id");
+      [].slice.call(k.querySelectorAll("[id]")).forEach(function(el){el.removeAttribute("id");});
+      ph.replaceWith(k);
+    });
+    box.innerHTML="";box.appendChild(s);
+    q(".pres-n").textContent=(idx+1)+" / "+slides.length;
+    q(".pres-prog i").style.width=((idx+1)/slides.length*100)+"%";
+    q("[data-act=prev]").disabled=idx===0;
+    q("[data-act=next]").disabled=idx===slides.length-1;
+    var note=q(".pres-note"),nid=slides[idx].getAttribute("data-note"),src=nid&&document.getElementById(nid);
+    note.innerHTML="";
+    if(src){var k=src.cloneNode(true);k.removeAttribute("id");note.appendChild(k);}
+    note.hidden=!noteOn||!src;
+    q(".pres-stage").scrollTop=0;
+    var t=s.querySelector(".s-h");root.setAttribute("aria-label","발표 모드 · "+(idx+1)+"번째 슬라이드"+(t?" · "+t.textContent:""));
+  }
+  function go(i){idx=Math.max(0,Math.min(slides.length-1,i));render();}
+  function act(a){
+    if(a==="next")go(idx+1);
+    else if(a==="prev")go(idx-1);
+    else if(a==="close")close();
+    else if(a==="note"){noteOn=!noteOn;q("[data-act=note]").setAttribute("aria-pressed",String(noteOn));render();}
+  }
+  function onKey(e){
+    var k=e.key;
+    if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();act("next");}
+    else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();act("prev");}
+    else if(k==="Home"){e.preventDefault();go(0);}
+    else if(k==="End"){e.preventDefault();go(slides.length-1);}
+    else if(k==="Escape"){e.preventDefault();close();}
+    else if((k==="n"||k==="N"||k==="ㅜ")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();act("note");}
+    else if(k==="Tab"){
+      var f=[].slice.call(root.querySelectorAll("button:not([disabled])"));if(!f.length)return;
+      var i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus();}
+      else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus();}
+    }
+  }
+  function open(e){
+    opener=e&&e.currentTarget||null;
+    if(!root)build();
+    idx=0;render();
+    root.hidden=false;document.body.classList.add("pres-on");
+    if(wrap)wrap.inert=true;
+    t0=Date.now();q(".pres-clock").textContent="0:00";
+    clearInterval(tick);tick=setInterval(function(){q(".pres-clock").textContent=fmt(Math.floor((Date.now()-t0)/1000));},1000);
+    q("[data-act=next]").focus();
+  }
+  function close(){
+    if(!root||root.hidden)return;
+    root.hidden=true;document.body.classList.remove("pres-on");
+    if(wrap)wrap.inert=false;
+    clearInterval(tick);
+    if(opener)opener.focus();
+  }
+  [].slice.call(openers).forEach(function(b){b.addEventListener("click",open);});
+}catch(e){console.error("presentation",e);}})();
+</script>
+</body></html>

@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 03 · 결정 트리 · 부스팅 · PCA와 요인 분석 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 03 · 결정 트리 · 부스팅 · PCA와 요인 분석 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 03</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1·#2와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1·#2와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -339,8 +339,8 @@ pre .c{color:var(--muted)}
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 03 · 트리 모델과 차원 축소, 학습 진단</div>
     <h1>결정 트리 · 부스팅 · PCA와 요인 분석</h1>
-    <p>실습 해설 3문항과 면접 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>실습 해설 3문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -355,8 +355,8 @@ pre .c{color:var(--muted)}
     <a href="#q1">Q1 결정 트리</a>
     <a href="#q2">Q2 부스팅</a>
     <a href="#q3">Q3 PCA·요인 분석</a>
-    <a class="iv" href="#m1">면접 1 loss가 NaN</a>
-    <a class="iv" href="#m2">면접 2 만족도 예측</a>
+    <a class="iv" href="#m1">심화 1 loss가 NaN</a>
+    <a class="iv" href="#m2">심화 2 만족도 예측</a>
     <a href="#sum">총정리</a>
   </nav>
 
@@ -890,9 +890,9 @@ fa.noise_variance_                                <span class="c"># 변수별 �
     </div>
   </section>
 
-  <!-- ===================== 면접 1 ===================== -->
+  <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
-    <div class="qhead"><div class="qnum iv">면접 1</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>model.fit()으로 학습을 돌렸는데, loss 값이 처음엔 잘 줄어들다가 어느 순간부터 점점 커지더니 결국 NaN이 되어버렸어요. 어떤 원인들을 의심해볼 건가요? 각 원인을 어떻게 확인할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>model.fit()으로 학습을 돌렸는데, loss 값이 처음엔 잘 줄어들다가 어느 순간부터 점점 커지더니 결국 NaN이 되어버렸어요. 어떤 원인들을 의심해볼 건가요? 각 원인을 어떻게 확인할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>훈련 loss 자체가 커져서 NaN이 됐다면 과적합이 아니라 <mark>수치가 발산한 것</mark>이다. "줄다가 점점 커진다"는 패턴은 <mark>학습률이 안정 한계를 넘었거나 기울기 폭발</mark>의 전형이므로 이것부터 의심한다.</p>
@@ -1023,9 +1023,9 @@ model.fit(X_train, y_train, callbacks=[tf.keras.callbacks.TerminateOnNaN()])</pr
     </div>
   </section>
 
-  <!-- ===================== 면접 2 ===================== -->
+  <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
-    <div class="qhead"><div class="qnum iv">면접 2</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>고객 만족도 설문 결과(1점~5점)를 예측하는 모델을 만들어야 해요. 회귀로 풀 수도 있고, 5개 범주에 대한 분류로 풀 수도 있어요. 어떤 방식을 선택할 건가요? 각 방식의 장단점을 들어 설명해 주세요.</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>고객 만족도 설문 결과(1점~5점)를 예측하는 모델을 만들어야 해요. 회귀로 풀 수도 있고, 5개 범주에 대한 분류로 풀 수도 있어요. 어떤 방식을 선택할 건가요? 각 방식의 장단점을 들어 설명해 주세요.</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>만족도 1~5점은 <mark>순서는 있지만 점수 간격이 같다고 보장할 수 없는 순서형 변수</mark>다.</p>
@@ -1165,8 +1165,8 @@ for name, p in [("회귀", y_reg), ("순서형", y_ord)]:
         <tr><td>Q2 부스팅 (실습 해설)</td><td><span class="badge b-fix">오류</span></td><td>약한 학습기를 순차로 결합해 앞의 오류를 보완 / 3대 GBDT의 특징</td><td>LightGBM이 범주형에 약하다는 단정, CatBoost에 GPU가 필요하다는 서술 정정. 편향 감소 관점 추가</td></tr>
         <tr><td>Q3 PCA·요인 분석 (실습 해설)</td><td><span class="badge b-add">정확</span></td><td>PCA는 분산 보존, FA는 잠재 요인으로 관계 해석</td><td>방향(변수→성분 / 요인→변수), 공통 분산, 회전과 표준화 추가</td></tr>
         <tr><td>Q3 작성 답안</td><td><span class="badge b-fix">오류</span></td><td>비교표와 핵심 질문은 정확</td><td>고유 분산을 같게 제한하면 PCA가 아니라 확률적 PCA(PPCA)</td></tr>
-        <tr><td>면접 1 loss NaN (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>원인표와 점검 순서가 정확</td><td>증상 패턴으로 원인 좁히기, from_logits 불일치는 보통 NaN이 아님</td></tr>
-        <tr><td>면접 2 만족도 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>순서형 변수로 보고 순서형 회귀 선택, MAE·QWK로 평가</td><td>회귀 예측이 평균으로 몰리는 문제와 목적별 선택 추가, 확인하지 않은 외부 출처 삭제</td></tr>
+        <tr><td>심화 1 loss NaN (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>원인표와 점검 순서가 정확</td><td>증상 패턴으로 원인 좁히기, from_logits 불일치는 보통 NaN이 아님</td></tr>
+        <tr><td>심화 2 만족도 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>순서형 변수로 보고 순서형 회귀 선택, MAE·QWK로 평가</td><td>회귀 예측이 평균으로 몰리는 문제와 목적별 선택 추가, 확인하지 않은 외부 출처 삭제</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -1179,7 +1179,7 @@ for name, p in [("회귀", y_reg), ("순서형", y_ord)]:
     <a href="#top">↑ 맨 위로</a>
   </nav>
 
-  <footer>위클리 페이퍼 03 · 결정 트리 / 부스팅 / PCA·요인 분석 / 면접 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+  <footer>위클리 페이퍼 03 · 결정 트리 / 부스팅 / PCA·요인 분석 / 심화 질문 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
 </div>
 
 <script>

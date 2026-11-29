@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 11 · GAN 모드 붕괴 · 원인 · 대응 · 평가 지표 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 11 · GAN 모드 붕괴 · 원인 · 대응 · 평가 지표 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#5와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#5와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -395,13 +395,13 @@ svg .fglass{fill:none;stroke:var(--ink);stroke-width:1.2}
     <a class="home" href="../">← 전체 목차</a>
     <span class="gap" aria-hidden="true"></span>
     <a href="위클리%20페이퍼%2010.%20Semantic·Instance%20Segmentation%20·%20Panoptic%20·%20객체%20추적.html" rel="prev">‹ 이전 · 10 Semantic·Instance Segmentation</a>
-    <span class="off" aria-disabled="true">다음 위클리 준비 중 ›</span>
+    <a href="위클리%20페이퍼%2012.%20가상환경%20·%20의존성%20충돌%20·%20재현성.html" rel="next">다음 · 12 가상환경 ›</a>
   </nav>
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 11 · 생성 모델 GAN의 학습 실패, 진단과 평가</div>
     <h1>GAN 모드 붕괴 · 원인 · 대응 · 평가 지표</h1>
-    <p>면접형 질문 1문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>서술형 질문 1문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안(작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -419,7 +419,7 @@ svg .fglass{fill:none;stroke:var(--ink);stroke-width:1.2}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
-    <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">면접형 질문 · 작성 답안 검토</div><h2>GAN으로 얼굴 이미지를 생성하는 모델을 학습시켰는데, 학습이 진행될수록 생성자가 비슷비슷한 얼굴만 계속 만들어내요. 어떤 문제가 생긴 것일까요? 어떻게 대응할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">서술형 질문 · 작성 답안 검토</div><h2>GAN으로 얼굴 이미지를 생성하는 모델을 학습시켰는데, 학습이 진행될수록 생성자가 비슷비슷한 얼굴만 계속 만들어내요. 어떤 문제가 생긴 것일까요? 어떻게 대응할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>서로 다른 잠재벡터 z를 넣어도 비슷한 얼굴만 나온다면 <mark>모드 붕괴(mode collapse)</mark>다. 생성자의 손실은 샘플 하나하나가 <b>"진짜 같은가"</b>만 묻고 <b>"서로 다른가"</b>는 묻지 않는다. 그래서 판별자가 지금 가장 진짜라고 믿는 몇 가지 얼굴로 몰리는 것이 생성자에게 가장 쉬운 해가 된다.</p>
@@ -736,7 +736,7 @@ def diversity_log():
     <a class="home" href="../">← 전체 목차</a>
     <span class="gap" aria-hidden="true"></span>
     <a href="위클리%20페이퍼%2010.%20Semantic·Instance%20Segmentation%20·%20Panoptic%20·%20객체%20추적.html" rel="prev">‹ 이전 · 10 Semantic·Instance Segmentation</a>
-    <span class="off" aria-disabled="true">다음 위클리 준비 중 ›</span>
+    <a href="위클리%20페이퍼%2012.%20가상환경%20·%20의존성%20충돌%20·%20재현성.html" rel="next">다음 · 12 가상환경 ›</a>
     <a href="#top">↑ 맨 위로</a>
   </nav>
 

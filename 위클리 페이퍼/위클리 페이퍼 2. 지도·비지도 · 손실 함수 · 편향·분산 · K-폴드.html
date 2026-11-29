@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 02 · 지도·비지도 학습 · 손실 함수 · 편향과 분산 · K-폴드 교차 검증 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 02 · 지도·비지도 학습 · 손실 함수 · 편향과 분산 · K-폴드 교차 검증 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 02</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1과 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1과 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -290,8 +290,8 @@ pre .c{color:var(--muted)}
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 02 · 머신러닝 학습의 원리</div>
     <h1>지도·비지도 학습 · 손실 함수 · 편향과 분산 · K-폴드 교차 검증</h1>
-    <p>실습 해설 4문항과 면접 3문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>실습 해설 4문항과 심화 질문 3문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -307,9 +307,9 @@ pre .c{color:var(--muted)}
     <a href="#q2">Q2 손실 함수</a>
     <a href="#q3">Q3 편향·분산</a>
     <a href="#q4">Q4 K-폴드</a>
-    <a class="iv" href="#m1">면접 1 느린 반복문</a>
-    <a class="iv" href="#m2">면접 2 치우친 분포</a>
-    <a class="iv" href="#m3">면접 3 데이터 통합</a>
+    <a class="iv" href="#m1">심화 1 느린 반복문</a>
+    <a class="iv" href="#m2">심화 2 치우친 분포</a>
+    <a class="iv" href="#m3">심화 3 데이터 통합</a>
     <a href="#sum">총정리</a>
   </nav>
 
@@ -827,9 +827,9 @@ print(f"F1 {scores.mean():.3f} ± {scores.std():.3f}")   <span class="c"># 평�
     </div>
   </section>
 
-  <!-- ===================== 면접 1 ===================== -->
+  <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
-    <div class="qhead"><div class="qnum iv">면접 1</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>동료가 만든 코드가 파이썬 리스트와 반복문으로 100만 명의 고객 데이터를 처리하는데, 실행하는 데 몇 분씩 걸려요. 이 코드를 어떻게 바꾸면 좋을지 진단하고, 구체적인 개선 방법을 제안해 주세요.</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>동료가 만든 코드가 파이썬 리스트와 반복문으로 100만 명의 고객 데이터를 처리하는데, 실행하는 데 몇 분씩 걸려요. 이 코드를 어떻게 바꾸면 좋을지 진단하고, 구체적인 개선 방법을 제안해 주세요.</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>추측하지 않고 <mark>프로파일러로 병목부터 찾는다</mark>. 원인이 알고리즘(반복문 안의 리스트 검색 같은 O(n·m))인지, 파이썬 반복 비용인지 나눈 뒤 고친다.</p>
@@ -970,9 +970,9 @@ np.testing.assert_allclose(np.array(result), df["final"].to_numpy())</pre>
     </div>
   </section>
 
-  <!-- ===================== 면접 2 ===================== -->
+  <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
-    <div class="qhead"><div class="qnum iv">면접 2</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>고객 구매 금액 데이터가 오른쪽으로 심하게 치우친 분포를 보여요. 팀장님이 '평균 구매 금액이 5만원이니 다들 5만원 정도 쓴다고 보면 되겠네요'라고 말해요. 이 말에 어떻게 답할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>고객 구매 금액 데이터가 오른쪽으로 심하게 치우친 분포를 보여요. 팀장님이 '평균 구매 금액이 5만원이니 다들 5만원 정도 쓴다고 보면 되겠네요'라고 말해요. 이 말에 어떻게 답할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>평균 5만 원은 <mark>1인당 매출로는 맞는 숫자지만 '보통 고객'을 대표하지 않을 수 있다.</mark></p>
@@ -1043,7 +1043,7 @@ np.log1p(s).plot.hist(bins=50)                    <span class="c"># 로그 축�
         <span><span class="lbl-was">원래</span><span class="was" style="display:inline">실제로 확인해 보면 중앙값은 2만 원 정도이고, 고객의 70% 이상이 평균보다 적게 쓸 가능성이 큽니다.</span></span>
         <div class="now">
           <p><span class="lbl-now">정정</span>문제에는 중앙값도 비율도 <b>주어지지 않았습니다</b>. 실험 6처럼 같은 평균 5만 원이라도 치우침 정도에 따라 중앙값과 평균 미만 비율은 크게 달라집니다.</p>
-          <p>면접에서 짐작한 숫자를 말하면 '그 숫자는 어디서 나왔나요?'라는 질문에 답할 수 없습니다.</p>
+          <p>답할 때 짐작한 숫자를 말하면 '그 숫자는 어디서 나왔나요?'라는 질문에 답할 수 없습니다.</p>
         </div>
       </div>
       <div class="pair">
@@ -1082,9 +1082,9 @@ np.log1p(s).plot.hist(bins=50)                    <span class="c"># 로그 축�
     </div>
   </section>
 
-  <!-- ===================== 면접 3 ===================== -->
+  <!-- ===================== 심화 3 ===================== -->
   <section class="q" id="m3">
-    <div class="qhead"><div class="qnum iv">면접 3</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>서로 다른 두 팀이 각자 관리하던 고객 데이터를 하나로 합쳐야 해요. 두 데이터 모두 고객 ID가 중복되거나 값이 다르게 기록된 행이 있고, 결측치도 섞여 있어요. 어떤 순서로 이 작업에 접근할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 3</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>서로 다른 두 팀이 각자 관리하던 고객 데이터를 하나로 합쳐야 해요. 두 데이터 모두 고객 ID가 중복되거나 값이 다르게 기록된 행이 있고, 결측치도 섞여 있어요. 어떤 순서로 이 작업에 접근할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>먼저 <mark>한 행이 무엇을 뜻하는지와 어느 쪽을 기준으로 삼을지</mark>를 합의하고, 다음 순서로 간다.</p>
@@ -1251,9 +1251,9 @@ print(m["_merge"].value_counts())</pre>
         <tr><td>Q2 손실 함수</td><td><span class="badge b-core">보완</span></td><td>예측과 정답의 차이를 숫자로 나타내 학습 방향을 정함</td><td>손실 함수와 최종 평가 지표를 같은 것으로 보지 않기</td></tr>
         <tr><td>Q3 편향·분산</td><td><span class="badge b-core">보완</span></td><td>단순한 모델은 고편향, 복잡한 모델은 고분산 경향. 오차 = 편향² + 분산 + 잡음</td><td>항상 맞바꾸는 법칙으로 단정하지 않기. 저편향 ≠ 훈련 정확도 높음</td></tr>
         <tr><td>Q4 K-폴드 (원래 해설)</td><td><span class="badge b-fix">오류</span></td><td>K가 커지면 성능 추정의 편향은 대체로 감소, 계산 비용은 증가</td><td>편향·분산 방향이 반대로 쓰임. 모델의 분산과 추정값의 분산을 섞어 씀</td></tr>
-        <tr><td>면접 1 반복문</td><td><span class="badge b-core">보완</span></td><td>측정 → 원인 분류 → 자료구조·벡터화·타입 개선 → 검증</td><td>O(n·m), 평균 O(1), 타입 변환과 chunksize의 조건</td></tr>
-        <tr><td>면접 2 치우친 분포</td><td><span class="badge b-fix">오류</span></td><td>평균만으로 전형적인 고객을 설명할 수 없음. 목적별로 지표 선택</td><td>계산하지 않은 수치(중앙값 2만 원, 70%) 삭제</td></tr>
-        <tr><td>면접 3 데이터 통합</td><td><span class="badge b-core">보완</span></td><td>표준화 → 중복 → 병합 → 충돌 → 결측 → 검증</td><td>데이터 단위부터 확인. 고객 ID 중복을 무조건 지우지 않기</td></tr>
+        <tr><td>심화 1 반복문</td><td><span class="badge b-core">보완</span></td><td>측정 → 원인 분류 → 자료구조·벡터화·타입 개선 → 검증</td><td>O(n·m), 평균 O(1), 타입 변환과 chunksize의 조건</td></tr>
+        <tr><td>심화 2 치우친 분포</td><td><span class="badge b-fix">오류</span></td><td>평균만으로 전형적인 고객을 설명할 수 없음. 목적별로 지표 선택</td><td>계산하지 않은 수치(중앙값 2만 원, 70%) 삭제</td></tr>
+        <tr><td>심화 3 데이터 통합</td><td><span class="badge b-core">보완</span></td><td>표준화 → 중복 → 병합 → 충돌 → 결측 → 검증</td><td>데이터 단위부터 확인. 고객 ID 중복을 무조건 지우지 않기</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -1266,7 +1266,7 @@ print(m["_merge"].value_counts())</pre>
     <a href="#top">↑ 맨 위로</a>
   </nav>
 
-  <footer>위클리 페이퍼 02 · 지도·비지도 / 손실 함수 / 편향·분산 / K-폴드 / 면접 3문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+  <footer>위클리 페이퍼 02 · 지도·비지도 / 손실 함수 / 편향·분산 / K-폴드 / 심화 질문 3문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
 </div>
 
 <script>

@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 04 · 머신러닝과 딥러닝 · 하이퍼파라미터 · 과적합 진단 · 설명 가능한 모델 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 04 · 머신러닝과 딥러닝 · 하이퍼파라미터 · 과적합 진단 · 설명 가능한 모델 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 04</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#3과 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#3과 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -366,8 +366,8 @@ pre .c{color:var(--muted)}
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 04 · 머신러닝과 딥러닝, 튜닝, 일반화 진단과 설명 가능성</div>
     <h1>머신러닝과 딥러닝 · 하이퍼파라미터 · 과적합 진단 · 설명 가능한 모델</h1>
-    <p>실습 해설 2문항과 면접 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>실습 해설 2문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -381,8 +381,8 @@ pre .c{color:var(--muted)}
   <nav class="toc" aria-label="질문 바로가기">
     <a href="#q1">Q1 머신러닝 ⊃ 딥러닝</a>
     <a href="#q2">Q2 하이퍼파라미터</a>
-    <a class="iv" href="#m1">면접 1 훈련 99% · 테스트 70%</a>
-    <a class="iv" href="#m2">면접 2 대출 거절 사유</a>
+    <a class="iv" href="#m1">심화 1 훈련 99% · 테스트 70%</a>
+    <a class="iv" href="#m2">심화 2 대출 거절 사유</a>
     <a href="#sum">총정리</a>
   </nav>
 
@@ -539,7 +539,7 @@ pre .c{color:var(--muted)}
         <ul>
           <li><b>정형 데이터 수천~수만 행</b>: GBDT를 기준 모델로 시작한다.</li>
           <li><b>이미지·음성·텍스트</b>: 사전 학습된 신경망에서 시작한다.</li>
-          <li><b>해석이 법적으로 필요하면</b>: 면접 2처럼 해석 가능한 모델이 우선이다.</li>
+          <li><b>해석이 법적으로 필요하면</b>: 심화 2처럼 해석 가능한 모델이 우선이다.</li>
         </ul>
       </div>
     </div>
@@ -579,7 +579,7 @@ pre .c{color:var(--muted)}
           <tr><td rowspan="3"><b>모델 구조</b></td><td>층 수 · 층별 뉴런(채널) 수</td><td>표현력. 작으면 과소적합, 크면 계산량이 늘고 규제 없이는 과적합하기 쉽다. 잔차 연결 없이 깊게만 쌓으면 훈련 오차부터 나빠진다</td><td>작은 모델에서 시작해 훈련 오차가 충분히 낮아질 때까지 키운다</td></tr>
           <tr><td>은닉층 활성화 함수</td><td>기울기가 잘 흐르는지(최적화)를 정한다. 시그모이드·tanh는 깊으면 기울기가 사라지기 쉽다</td><td>ReLU 계열, 트랜스포머는 GELU</td></tr>
           <tr><td>모델별 설정</td><td>CNN의 커널 크기, 트랜스포머의 헤드 수·임베딩 차원 등</td><td>검증된 구조의 기본값을 따른다</td></tr>
-          <tr><td rowspan="5"><b>최적화</b></td><td><mark>학습률</mark></td><td>가장 먼저, 가장 넓게 탐색한다. 크면 발산(위클리 3 면접 1), 작으면 느리고 나쁜 지점에 머문다</td><td>Adam 계열 1e-3 근처. 1e-5~1e-1을 <b>로그 척도</b>로</td></tr>
+          <tr><td rowspan="5"><b>최적화</b></td><td><mark>학습률</mark></td><td>가장 먼저, 가장 넓게 탐색한다. 크면 발산(위클리 3 심화 1), 작으면 느리고 나쁜 지점에 머문다</td><td>Adam 계열 1e-3 근처. 1e-5~1e-1을 <b>로그 척도</b>로</td></tr>
           <tr><td>옵티마이저</td><td>갱신 규칙. Adam·AdamW는 학습률에 덜 민감하고, SGD+모멘텀은 튜닝하면 일반화가 좋은 경우가 있다</td><td>AdamW, 또는 SGD(모멘텀 0.9)</td></tr>
           <tr><td>학습률 스케줄</td><td>초반 warm-up으로 불안정을 막고 후반에 줄여 수렴시킨다</td><td>warm-up + 코사인 감소, 또는 step 감소</td></tr>
           <tr><td>배치 크기</td><td>한 번 갱신에 쓰는 샘플 수. 메모리와 속도를 정하고, 바꾸면 알맞은 학습률도 바뀐다</td><td>메모리가 허락하는 범위에서 먼저 정한다 (32~512)</td></tr>
@@ -793,9 +793,9 @@ best = min(results, key=lambda r: r[0])</pre>
     </div>
   </section>
 
-  <!-- ===================== 면접 1 ===================== -->
+  <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
-    <div class="qhead"><div class="qnum iv">면접 1</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>학습 데이터에서는 정확도 99퍼센트가 나오는데, 테스트 데이터에서는 70퍼센트밖에 나오지 않는 모델을 넘겨받았어요. 어떤 원인을 의심하고, 어떤 방법으로 개선을 시도할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>학습 데이터에서는 정확도 99퍼센트가 나오는데, 테스트 데이터에서는 70퍼센트밖에 나오지 않는 모델을 넘겨받았어요. 어떤 원인을 의심하고, 어떤 방법으로 개선을 시도할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>1순위 의심은 <mark>과적합</mark>이지만, 먼저 <b>측정이 맞는지</b>(기준선, 같은 조건의 평가, 훈련 쪽 누수)와 <b>두 데이터가 같은 분포인지</b>를 확인한다.</p>
@@ -946,9 +946,9 @@ print(pd.Series(adv.feature_importances_, X_adv.columns).nlargest(5))   <span cl
     </div>
   </section>
 
-  <!-- ===================== 면접 2 ===================== -->
+  <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
-    <div class="qhead"><div class="qnum iv">면접 2</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>은행에서 대출 승인 여부를 예측하는 모델을 만들고 있어요. 법적으로 왜 거절되었는지를 고객에게 설명할 수 있어야 해요. 단일 결정 트리와 랜덤 포레스트나 그레이디언트 부스팅 중 어떤 모델을 선택할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>은행에서 대출 승인 여부를 예측하는 모델을 만들고 있어요. 법적으로 왜 거절되었는지를 고객에게 설명할 수 있어야 해요. 단일 결정 트리와 랜덤 포레스트나 그레이디언트 부스팅 중 어떤 모델을 선택할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>둘 중에서는 <mark>깊이를 제한한 단일 결정 트리</mark>다. 모델 자체가 규칙이라 거절 경로를 그대로 보여 줄 수 있기 때문이다.</p>
@@ -1105,8 +1105,8 @@ sv = shap.TreeExplainer(gbm).shap_values(X_rejected)</pre>
         <tr><td>Q1 작성 답안</td><td><span class="badge b-add">정확</span></td><td>AI ⊃ ML ⊃ DL, 딥러닝도 사람의 설계가 필요, 비교표</td><td>표현 학습 단계, 신경망 ≠ 딥러닝, 비교표는 경향이라는 점 추가</td></tr>
         <tr><td>Q2 하이퍼파라미터 (실습 해설)</td><td><span class="badge b-fix">오류</span></td><td>구조·학습·규제로 나눈 분류와 학습률·배치 크기 설명</td><td>드롭아웃은 뉴런 '제거'가 아니라 학습 중 일시적으로 끄기. 활성화는 데이터 분포로 고르지 않음. 층이 많으면 과적합 이전에 최적화가 어려워짐</td></tr>
         <tr><td>Q2 작성 답안</td><td><span class="badge b-core">보완</span></td><td>파라미터와의 구분, 하이퍼파라미터 표, 테스트 데이터를 튜닝에 쓰지 않는 원칙</td><td>배치 크기는 먼저 고정, Adam에는 AdamW, 로그 척도와 랜덤·베이지안 탐색 추가</td></tr>
-        <tr><td>면접 1 99% vs 70% (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>평가 → 데이터 → 모델 순서의 점검, 개선 방법과 지표 목록</td><td>훈련·테스트 중복과 전체 데이터 전처리 누수는 테스트를 부풀리는 방향이라 이 증상의 원인이 아님. CV vs 테스트 비교, 기준선, 적대적 검증 추가</td></tr>
-        <tr><td>면접 2 대출 모델 (작성 답안)</td><td><span class="badge b-add">정확</span></td><td>제한된 단일 트리 우선, SHAP의 한계, 성능·공정성·감사 가능성 검증, 대리 변수</td><td>경로와 거절 사유의 구분, 재학습 불안정성, 점수표·단조 제약 모델, 관련 법령 추가</td></tr>
+        <tr><td>심화 1 99% vs 70% (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>평가 → 데이터 → 모델 순서의 점검, 개선 방법과 지표 목록</td><td>훈련·테스트 중복과 전체 데이터 전처리 누수는 테스트를 부풀리는 방향이라 이 증상의 원인이 아님. CV vs 테스트 비교, 기준선, 적대적 검증 추가</td></tr>
+        <tr><td>심화 2 대출 모델 (작성 답안)</td><td><span class="badge b-add">정확</span></td><td>제한된 단일 트리 우선, SHAP의 한계, 성능·공정성·감사 가능성 검증, 대리 변수</td><td>경로와 거절 사유의 구분, 재학습 불안정성, 점수표·단조 제약 모델, 관련 법령 추가</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -1119,7 +1119,7 @@ sv = shap.TreeExplainer(gbm).shap_values(X_rejected)</pre>
     <a href="#top">↑ 맨 위로</a>
   </nav>
 
-  <footer>위클리 페이퍼 04 · 머신러닝과 딥러닝 / 하이퍼파라미터 / 면접 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+  <footer>위클리 페이퍼 04 · 머신러닝과 딥러닝 / 하이퍼파라미터 / 심화 질문 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
 </div>
 
 <script>

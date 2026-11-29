@@ -1,11 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="위클리 페이퍼 07 · 리사이징·정규화 · 데이터 증강 · 전이 학습 · RNN · 오토인코더 — 실습 해설과 면접 문항을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
+<meta name="description" content="위클리 페이퍼 07 · 리사이징·정규화 · 데이터 증강 · 전이 학습 · RNN · 오토인코더 — 실습 해설과 심화 질문을 그림, 인터랙티브 실험, 퀴즈로 정리한 ML·DL 학습 노트">
 <title>위클리 페이퍼 07</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#5와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#5와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -173,7 +173,7 @@ pre .hl{background:var(--mark);border-radius:3px}
 .pair{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--paper);border-radius:8px}
 
 .speech{border:2px solid var(--ink);border-radius:12px;padding:18px 18px 16px;position:relative;font-size:15px}
-.speech::before{content:"면접 30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.speech::before{content:"30초 답변";position:absolute;top:-11px;left:14px;background:var(--paper);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
 
 /* svg */
 svg text{font-family:var(--f-body);fill:var(--ink)}
@@ -413,8 +413,8 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
   <header class="top">
     <div class="eyebrow">WEEKLY PAPER 07 · 이미지 입력 준비, 전이 학습, 순환 신경망과 오토인코더</div>
     <h1>리사이징·정규화 · 데이터 증강 · 전이 학습 · RNN · 오토인코더</h1>
-    <p>실습 해설 3문항과 면접 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 면접 30초 답변 → 퀴즈</b></p>
+    <p>실습 해설 3문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
+    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -429,8 +429,8 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
     <a href="#q1">Q1 리사이징·정규화</a>
     <a href="#q2">Q2 데이터 증강</a>
     <a href="#q3">Q3 전이 학습</a>
-    <a class="iv" href="#m1">면접 1 RNN 장기 의존성</a>
-    <a class="iv" href="#m2">면접 2 복사하는 오토인코더</a>
+    <a class="iv" href="#m1">심화 1 RNN 장기 의존성</a>
+    <a class="iv" href="#m2">심화 2 복사하는 오토인코더</a>
     <a href="#sum">총정리</a>
   </nav>
 
@@ -590,7 +590,7 @@ with torch.inference_mode():
       <div class="pair">
         <span><span class="lbl-was">원래 · 실습 해설</span><span class="was" style="display:inline">이렇게 하면 모델이 더 안정적으로 학습할 수 있으며, 특히 경사 소실(vanishing gradient) 문제를 완화하는 데 도움이 됩니다.</span></span>
         <div class="now">
-          <p><span class="lbl-now">정정</span>입력 정규화는 <b>첫 층에 들어가는 값</b>의 크기와 중심만 맞춥니다. 깊은 층을 거치며 기울기가 지수적으로 작아지는 경사 소실은 활성화 함수 · 초기화 · 잔차 연결 · 정규화 층으로 해결합니다(위클리 05 면접 1).</p>
+          <p><span class="lbl-now">정정</span>입력 정규화는 <b>첫 층에 들어가는 값</b>의 크기와 중심만 맞춥니다. 깊은 층을 거치며 기울기가 지수적으로 작아지는 경사 소실은 활성화 함수 · 초기화 · 잔차 연결 · 정규화 층으로 해결합니다(위클리 05 심화 1).</p>
           <p>입력 정규화의 실제 효과는 <b>최적화 조건 개선</b>입니다. 모든 입력이 양수이고 평균이 크면 손실 곡면이 한 방향으로 길쭉해져(조건수 증가) 학습률을 작게 잡아야 하고 수렴이 느립니다(실험 2). 시그모이드 · tanh 첫 층이 0~255 입력으로 포화되는 것을 막는 간접 효과는 있지만, 그것을 경사 소실 해결이라고 부르면 과장입니다.</p>
         </div>
       </div>
@@ -959,9 +959,9 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
     </div>
   </section>
 
-  <!-- ===================== 면접 1 ===================== -->
+  <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
-    <div class="qhead"><div class="qnum iv">면접 1</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>긴 영화 리뷰 문장의 감성(긍정/부정)을 분류하는 모델에 기본 RNN을 사용했어요. 그런데 문장 맨 앞에 나온 중요한 단어의 정보가, 문장 끝에서 예측할 때는 거의 반영되지 않는 것 같아요. 어떤 원인을 의심할 건가요? 어떻게 해결할 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>긴 영화 리뷰 문장의 감성(긍정/부정)을 분류하는 모델에 기본 RNN을 사용했어요. 그런데 문장 맨 앞에 나온 중요한 단어의 정보가, 문장 끝에서 예측할 때는 거의 반영되지 않는 것 같아요. 어떤 원인을 의심할 건가요? 어떻게 해결할 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>1순위는 <mark>기본 RNN의 장기 의존성 문제</mark>다. 역전파는 시점마다 야코비안 <b>∂hₜ/∂hₜ₋₁ = diag(1 − hₜ²)·W</b>를 곱하므로, 앞 단어까지 가는 기울기가 거리에 따라 <b>지수적으로</b> 작아진다. 순전파에서도 고정 크기 은닉 상태를 매 시점 덮어써 앞 정보가 희석된다.</p>
@@ -1118,9 +1118,9 @@ class SentimentLSTM(nn.Module):
     </div>
   </section>
 
-  <!-- ===================== 면접 2 ===================== -->
+  <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
-    <div class="qhead"><div class="qnum iv">면접 2</div><div class="min"><div class="kind">면접 · 전문가 답변</div><h2>이미지 압축을 위해 오토인코더를 학습시켰는데, 결과를 확인해보니 그냥 입력을 그대로 복사해서 출력하는 것처럼 동작해요. 복원 오차는 거의 0이지만, 정작 유의미한 특징을 학습한 것 같지는 않아요. 어떤 문제가 생긴 것일까요? 어떻게 바로잡을 건가요?</h2></div></div>
+    <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>이미지 압축을 위해 오토인코더를 학습시켰는데, 결과를 확인해보니 그냥 입력을 그대로 복사해서 출력하는 것처럼 동작해요. 복원 오차는 거의 0이지만, 정작 유의미한 특징을 학습한 것 같지는 않아요. 어떤 문제가 생긴 것일까요? 어떻게 바로잡을 건가요?</h2></div></div>
 
     <div class="oneline"><small>한 줄 요약</small>
       <p>오토인코더가 <mark>항등 함수(복사)</mark>를 배운 것이다. 복원 손실만 최소화하면, 정보를 줄이도록 강제하는 장치가 없는 한 복사가 가장 쉬운 해답이다.</p>
@@ -1293,8 +1293,8 @@ def copy_test(model, x_val, train_mean):
         <tr><td>Q2 작성 답안</td><td><span class="badge b-add">정확</span></td><td>라벨 보존 조건, MixUp·CutMix, 증강은 훈련에만, 비교 실험 설계</td><td>증강은 실제 분포 차이를 메울 때 효과가 큼, 강도도 하이퍼파라미터</td></tr>
         <tr><td>Q3 전이 학습 (실습 해설)</td><td><span class="badge b-fix">오류</span></td><td>특징 추출과 미세 조정의 구분, ImageNet 사전 학습의 장점</td><td>"상위 층을 고정"은 반대(하위 층을 고정, 출력 쪽부터 해제). 합성곱 층 전체가 범용인 것은 아님</td></tr>
         <tr><td>Q3 작성 답안</td><td><span class="badge b-core">보완</span></td><td>동결 코드, 뒤쪽 블록부터 해제, 작은 학습률, BN 주의</td><td>새로 푼 층을 옵티마이저에 다시 넣어야 함, 부정적 전이 가능성</td></tr>
-        <tr><td>면접 1 RNN (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>경사 소실·폭주, LSTM·GRU·양방향·어텐션·Transformer, 클리핑은 폭주 대책, 마스크 확인</td><td>"1보다 작으면"은 행렬이라 최대 특이값으로 따져야 함. 앞부분이 잘리는 truncation 기본값 점검 추가</td></tr>
-        <tr><td>면접 2 오토인코더 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>항등 함수, 병목·스킵 연결, 잡음 제거·희소·수축·VAE, 양자화와 rate–distortion</td><td>암기와 복사는 증상이 다름. 무작위 잡음 통과 검사로 복사 확인</td></tr>
+        <tr><td>심화 1 RNN (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>경사 소실·폭주, LSTM·GRU·양방향·어텐션·Transformer, 클리핑은 폭주 대책, 마스크 확인</td><td>"1보다 작으면"은 행렬이라 최대 특이값으로 따져야 함. 앞부분이 잘리는 truncation 기본값 점검 추가</td></tr>
+        <tr><td>심화 2 오토인코더 (작성 답안)</td><td><span class="badge b-core">보완</span></td><td>항등 함수, 병목·스킵 연결, 잡음 제거·희소·수축·VAE, 양자화와 rate–distortion</td><td>암기와 복사는 증상이 다름. 무작위 잡음 통과 검사로 복사 확인</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -1307,7 +1307,7 @@ def copy_test(model, x_val, train_mean):
     <a href="#top">↑ 맨 위로</a>
   </nav>
 
-  <footer>위클리 페이퍼 07 · 리사이징과 정규화 / 데이터 증강 / 전이 학습 / 면접 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
+  <footer>위클리 페이퍼 07 · 리사이징과 정규화 / 데이터 증강 / 전이 학습 / 심화 질문 2문항 · <span class="tag-ex">예시</span> 표시가 있는 값은 설명용 가상 데이터입니다</footer>
 </div>
 
 <script>
