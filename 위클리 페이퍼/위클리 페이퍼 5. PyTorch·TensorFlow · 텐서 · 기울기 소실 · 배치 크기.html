@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#4와 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#4와 같은 모눈 노트 위의 학습 카드. 질문마다 [질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -378,6 +378,11 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
 .stat .v .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
 .stat .v .pl{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted)}
 .stat .v .sub{white-space:normal}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -395,7 +400,7 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
     <div class="eyebrow">WEEKLY PAPER 05 · 딥러닝 프레임워크, 텐서, 학습 안정성과 GPU 메모리</div>
     <h1>PyTorch·TensorFlow · 텐서 · 기울기 소실 · 배치 크기</h1>
     <p>실습 해설 2문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -416,22 +421,17 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">실습 해설</div><h2>딥러닝 프레임워크인 PyTorch와 TensorFlow를 비교해보세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>PyTorch와 TensorFlow는 모두 <b>텐서 연산 · 자동 미분 · GPU 가속 · 분산 학습 · 배포</b>를 갖춘 딥러닝 프레임워크다. TensorFlow 2.0(2019) 이후 둘 다 <mark>즉시 실행(eager)이 기본이고, 필요할 때 그래프로 컴파일</mark>한다. 그래서 "PyTorch는 연구용, TensorFlow는 배포용"이라는 구분은 이제 맞지 않는다.</p>
-      <p>지금의 차이는 <b>생태계와 배포 경로</b>다.</p>
-      <ul>
-        <li><b>PyTorch</b>: 논문 구현 · 대형 언어 모델 · Hugging Face의 사실상 표준</li>
-        <li><b>TensorFlow</b>: Keras · TFX · TF Serving · LiteRT로 이어지는 운영 도구와 TPU 지원</li>
-      </ul>
-      <p>따라서 고르는 기준은 인기가 아니라 <mark>팀의 기존 스택, 배포 대상, 쓰려는 사전 학습 모델</mark>이다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>지금의 PyTorch와 TensorFlow는 할 수 있는 일보다 <b>생태계와 배포 경로</b>가 다릅니다. 둘 다 즉시 실행(eager)이 기본이고 필요할 때 그래프로 컴파일하므로 "연구용 대 배포용"이라는 구분은 맞지 않습니다.</p>
+      <p>PyTorch는 <b>논문 구현 · Hugging Face · 대형 언어 모델</b>의 사실상 표준이고, TensorFlow는 <b>Keras · TF Serving · LiteRT</b>로 이어지는 운영 도구와 TPU 지원이 강점입니다.</p>
+      <p>그래서 인기보다 <mark>팀의 기존 스택, 배포 대상, 쓰려는 사전 학습 모델</mark>로 고릅니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 두 프레임워크가 서로 닮아 온 과정</h3>
+      <h3><span class="badge b-core">대표 그림</span> 두 프레임워크가 서로 닮아 온 과정</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 680 236" role="img" aria-label="2015년부터 2025년까지 TensorFlow와 PyTorch의 주요 변화 연표">
           <line class="ax" x1="40" y1="118" x2="660" y2="118"/>
@@ -466,6 +466,53 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
         <figcaption>TensorFlow는 그래프 우선에서 즉시 실행 쪽으로, PyTorch는 즉시 실행 우선에서 컴파일 쪽으로 움직였습니다. 그래서 "정적 그래프 vs 동적 그래프"는 지금은 기본값과 도구의 차이이지 할 수 있는 일의 차이가 아닙니다.</figcaption>
       </figure>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
+
+    <div class="demo" id="demo-graph">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 1</span> 실행할 때마다 그래프가 새로 만들어진다 (define-by-run) <span class="tag-ex">예시 함수 · 이 페이지의 작은 autograd로 계산</span></h3>
+        <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>입력 x</dd><dt>관찰할 결과</dt><dd>이번 호출에서 기록된 연산과 그래프, autograd 미분과 수치 미분, 지금까지 만들어진 tf.function 그래프 수</dd><dt>해석 범위</dt><dd>작은 autograd로 PyTorch의 기록 방식을 재현한 예시 함수입니다. 실제 프레임워크의 속도나 컴파일 결과까지 재현하지는 않습니다</dd></dl>
+          <p>아래 함수는 입력 x에 따라 <b>while 반복 횟수</b>와 <b>if 분기</b>가 달라집니다. x를 바꾸면 이번 호출에서 <b>실제로 실행된 연산만</b> 그래프로 기록되고, 역전파는 그 경로를 거꾸로 따라갑니다.</p>
+          <p>미분은 이 페이지 안의 작은 autograd(PyTorch와 같은 방식)로 계산해 <b>수치 미분</b> (f(x+ε) − f(x−ε)) / 2ε 과 비교합니다. 여러 x를 시도하면 TensorFlow <code>tf.function</code>이 그래프를 몇 개 만드는지도 셉니다.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="side">
+          <div class="codecap">PyTorch 코드 · 왼쪽 숫자 = 이번 호출에서 그 줄이 실행된 횟수, 파란 줄 = 그래프에 연산을 기록한 줄</div>
+          <pre class="lines" id="dgCode"></pre>
+        </div>
+        <div class="side">
+          <div><label for="dgX" style="font-size:14px;font-weight:600">입력 x: <output id="dgXOut" for="dgX">1.5</output></label><input type="range" id="dgX" min="-39" max="39" step="1" value="15"></div>
+          <div class="stats">
+            <div class="stat em"><div class="k">이번에 기록된 연산 수</div><div class="v" id="dgOps">–</div></div>
+            <div class="stat em"><div class="k">autograd df/dx</div><div class="v" id="dgAuto">–</div></div>
+            <div class="stat"><div class="k">수치 미분 (ε = 10⁻⁶)</div><div class="v" id="dgNum">–</div></div>
+            <div class="stat"><div class="k">tf.function 그래프 수</div><div class="v" id="dgTF">–</div></div>
+          </div>
+          <div class="muted" style="font-size:12.5px;line-height:1.7">
+            <b>기록된 연산 수 읽는 법</b>
+            <ul style="margin:4px 0 0;padding-left:18px">
+              <li><b>x가 양수일 때</b> (예: x = 1.5): 3개 (2배 2번 + 제곱 1번)</li>
+              <li><b>x가 음수일 때</b> (예: x = −1.5): 3개 (2배 2번 + −3배 1번)</li>
+            </ul>
+            <span>"2배"는 |h|가 4 이상이 될 때까지 반복하므로, 그 횟수는 x의 크기에 따라 달라집니다.</span>
+          </div>
+          <button type="button" class="btn" id="dgReset">시도 기록 지우기</button>
+        </div>
+      </div>
+      <div class="svgbox"><svg id="dgSvg" viewBox="0 0 660 176" role="img" aria-label="이번 호출에서 기록된 계산 그래프와 각 노드의 값, 기울기"></svg></div>
+      <div class="keyrow">
+        <span><span class="sw" style="background:var(--accent-soft);border:1px solid var(--accent)"></span>입력 x</span>
+        <span><span class="sw" style="background:var(--paper);border:1px solid var(--ink)"></span>기록된 연산 (순전파 값)</span>
+        <span><span class="sw" style="background:var(--add-soft);border:1px solid var(--add)"></span>출력 f(x)</span>
+        <span style="color:var(--fix)">주황 숫자 = 역전파로 구한 ∂f/∂(그 노드)</span>
+      </div>
+      <p class="insight" id="dgMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 기준별 비교 (2026년 10월 기준)</h3>
@@ -530,49 +577,26 @@ def train_step(x, y):
       </div>
     </div>
 
-    <div class="demo" id="demo-graph">
-      <div class="demo-head">
-        <h3 class="t"><span class="badge b-lab">실험 1</span> 실행할 때마다 그래프가 새로 만들어진다 (define-by-run) <span class="tag-ex">예시 함수 · 이 페이지의 작은 autograd로 계산</span></h3>
-        <div class="how">
-          <p>아래 함수는 입력 x에 따라 <b>while 반복 횟수</b>와 <b>if 분기</b>가 달라집니다. x를 바꾸면 이번 호출에서 <b>실제로 실행된 연산만</b> 그래프로 기록되고, 역전파는 그 경로를 거꾸로 따라갑니다.</p>
-          <p>미분은 이 페이지 안의 작은 autograd(PyTorch와 같은 방식)로 계산해 <b>수치 미분</b> (f(x+ε) − f(x−ε)) / 2ε 과 비교합니다. 여러 x를 시도하면 TensorFlow <code>tf.function</code>이 그래프를 몇 개 만드는지도 셉니다.</p>
-        </div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 초기 TensorFlow가 복잡했던 이유</div><h4>그래프를 먼저 만들고, 나중에 실행했다</h4>
+        <p>TF 1.x는 <code>tf.placeholder</code>로 빈 그래프를 정의한 뒤 <code>Session.run()</code>에 값을 넣어야 결과가 나왔습니다(<b>define-and-run</b>). 그래서 다음 작업이 어려웠습니다.</p>
+        <ul>
+          <li>중간값을 <code>print</code>로 바로 확인하기</li>
+          <li>Python <code>if</code> · <code>for</code>를 그대로 쓰기</li>
+        </ul>
+        <p>PyTorch는 코드를 실행하는 순간 계산이 일어나(<b>define-by-run</b>) <b>Python 디버거를 그대로</b> 쓸 수 있었고, 이것이 연구자들이 옮겨 간 핵심 이유입니다.</p>
       </div>
-      <div class="split">
-        <div class="side">
-          <div class="codecap">PyTorch 코드 · 왼쪽 숫자 = 이번 호출에서 그 줄이 실행된 횟수, 파란 줄 = 그래프에 연산을 기록한 줄</div>
-          <pre class="lines" id="dgCode"></pre>
-        </div>
-        <div class="side">
-          <div><label for="dgX" style="font-size:14px;font-weight:600">입력 x: <output id="dgXOut" for="dgX">1.5</output></label><input type="range" id="dgX" min="-39" max="39" step="1" value="15"></div>
-          <div class="stats">
-            <div class="stat em"><div class="k">이번에 기록된 연산 수</div><div class="v" id="dgOps">–</div></div>
-            <div class="stat em"><div class="k">autograd df/dx</div><div class="v" id="dgAuto">–</div></div>
-            <div class="stat"><div class="k">수치 미분 (ε = 10⁻⁶)</div><div class="v" id="dgNum">–</div></div>
-            <div class="stat"><div class="k">tf.function 그래프 수</div><div class="v" id="dgTF">–</div></div>
-          </div>
-          <div class="muted" style="font-size:12.5px;line-height:1.7">
-            <b>기록된 연산 수 읽는 법</b>
-            <ul style="margin:4px 0 0;padding-left:18px">
-              <li><b>x가 양수일 때</b> (예: x = 1.5): 3개 (2배 2번 + 제곱 1번)</li>
-              <li><b>x가 음수일 때</b> (예: x = −1.5): 3개 (2배 2번 + −3배 1번)</li>
-            </ul>
-            <span>"2배"는 |h|가 4 이상이 될 때까지 반복하므로, 그 횟수는 x의 크기에 따라 달라집니다.</span>
-          </div>
-          <button type="button" class="btn" id="dgReset">시도 기록 지우기</button>
-        </div>
+      <div class="card add"><div class="k">보충 · 세 번째 선택지</div><h4>JAX와 Keras 3</h4>
+        <p><b>JAX</b>는 NumPy와 같은 문법에 <code>grad</code> · <code>jit</code> · <code>vmap</code> 같은 함수 변환을 더한 프레임워크로, 구글 내부 연구(Gemini 등)의 주력입니다.</p>
+        <p><b>Keras 3</b>는 같은 코드를 JAX · TensorFlow · PyTorch 백엔드에서 실행합니다. 그래서 "Keras = TensorFlow"도 이제는 정확하지 않습니다.</p>
       </div>
-      <div class="svgbox"><svg id="dgSvg" viewBox="0 0 660 176" role="img" aria-label="이번 호출에서 기록된 계산 그래프와 각 노드의 값, 기울기"></svg></div>
-      <div class="keyrow">
-        <span><span class="sw" style="background:var(--accent-soft);border:1px solid var(--accent)"></span>입력 x</span>
-        <span><span class="sw" style="background:var(--paper);border:1px solid var(--ink)"></span>기록된 연산 (순전파 값)</span>
-        <span><span class="sw" style="background:var(--add-soft);border:1px solid var(--add)"></span>출력 f(x)</span>
-        <span style="color:var(--fix)">주황 숫자 = 역전파로 구한 ∂f/∂(그 노드)</span>
+      <div class="card add"><div class="k">보충 · 실무에서 먼저 확인할 것</div><h4>Windows GPU와 사전 학습 모델</h4>
+        <ul>
+          <li><b>Windows GPU</b>: TensorFlow는 2.10이 Windows 네이티브 GPU를 지원한 마지막 버전입니다. 그 뒤로는 <b>WSL2</b>가 필요합니다.</li>
+          <li><b>사전 학습 모델</b>: 쓰려는 모델과 예제 코드가 어느 프레임워크에 있는지가 선택을 사실상 결정하는 경우가 많습니다.</li>
+        </ul>
       </div>
-      <p class="insight" id="dgMsg" aria-live="polite">계산 중…</p>
     </div>
-
-    <div class="part">2 · 핵심 정리와 보충</div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설의 오래된 정보와 이분법</b>
@@ -598,58 +622,28 @@ def train_step(x, y):
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 초기 TensorFlow가 복잡했던 이유</div><h4>그래프를 먼저 만들고, 나중에 실행했다</h4>
-        <p>TF 1.x는 <code>tf.placeholder</code>로 빈 그래프를 정의한 뒤 <code>Session.run()</code>에 값을 넣어야 결과가 나왔습니다(<b>define-and-run</b>). 그래서 다음 작업이 어려웠습니다.</p>
-        <ul>
-          <li>중간값을 <code>print</code>로 바로 확인하기</li>
-          <li>Python <code>if</code> · <code>for</code>를 그대로 쓰기</li>
-        </ul>
-        <p>PyTorch는 코드를 실행하는 순간 계산이 일어나(<b>define-by-run</b>) <b>Python 디버거를 그대로</b> 쓸 수 있었고, 이것이 연구자들이 옮겨 간 핵심 이유입니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 세 번째 선택지</div><h4>JAX와 Keras 3</h4>
-        <p><b>JAX</b>는 NumPy와 같은 문법에 <code>grad</code> · <code>jit</code> · <code>vmap</code> 같은 함수 변환을 더한 프레임워크로, 구글 내부 연구(Gemini 등)의 주력입니다.</p>
-        <p><b>Keras 3</b>는 같은 코드를 JAX · TensorFlow · PyTorch 백엔드에서 실행합니다. 그래서 "Keras = TensorFlow"도 이제는 정확하지 않습니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 실무에서 먼저 확인할 것</div><h4>Windows GPU와 사전 학습 모델</h4>
-        <ul>
-          <li><b>Windows GPU</b>: TensorFlow는 2.10이 Windows 네이티브 GPU를 지원한 마지막 버전입니다. 그 뒤로는 <b>WSL2</b>가 필요합니다.</li>
-          <li><b>사전 학습 모델</b>: 쓰려는 모델과 예제 코드가 어느 프레임워크에 있는지가 선택을 사실상 결정하는 경우가 많습니다.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>PyTorch와 TensorFlow는 둘 다 <b>텐서 연산, 자동 미분, GPU 가속, 분산 학습, 배포</b>를 갖춘 딥러닝 프레임워크입니다.</p>
-      <p>원래 TensorFlow 1은 그래프를 먼저 정의하고 Session으로 실행해서 디버깅이 어려웠고, PyTorch는 코드를 실행하는 순간 그래프를 기록하는 <b>즉시 실행</b> 방식이라 연구자들이 선호했습니다. 지금은 TensorFlow 2가 즉시 실행을 기본으로 하고 PyTorch도 torch.compile로 컴파일하기 때문에, 실행 방식의 차이는 거의 사라졌습니다.</p>
-      <p>남은 차이는 <b>생태계</b>입니다. PyTorch는 논문 구현, Hugging Face, 대형 언어 모델 학습의 표준이고, TensorFlow는 Keras, TF Serving, LiteRT로 이어지는 운영 도구와 TPU 지원이 강점입니다. 참고로 TorchServe는 유지보수가 중단돼서, PyTorch 배포는 torch.export, ONNX, vLLM 같은 경로를 씁니다.</p>
-      <p>그래서 저는 <b>팀의 기존 스택, 배포 대상, 쓰려는 사전 학습 모델</b>을 기준으로 고르겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="q1"></div>
     </div>
+
   </section>
 
   <!-- ===================== Q2 ===================== -->
   <section class="q" id="q2">
+
     <div class="qhead"><div class="qnum">Q2</div><div class="min"><div class="kind">실습 해설</div><h2>PyTorch에서 텐서란 무엇이고, NumPy의 Array(배열)과 어떤 차이가 있나요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>텐서는 <b>dtype · shape · device</b>를 가진 다차원 배열이고, 인덱싱 · 브로드캐스팅 규칙은 NumPy 배열과 거의 같다. NumPy 배열과 다른 점은 세 가지다.</p>
-      <ul>
-        <li><mark>GPU 같은 가속기 메모리</mark>에 올라가 병렬 연산을 한다</li>
-        <li><mark>autograd</mark>가 연산을 기록해 기울기를 자동으로 계산한다</li>
-        <li>기본 실수 dtype이 <b>float32</b>다 (NumPy는 float64)</li>
-      </ul>
-      <p>또 CPU에서는 <code>torch.from_numpy()</code> · <code>.numpy()</code>가 <b>메모리를 공유</b>하므로, 지금 만든 것이 복사본인지 같은 메모리인지 아는 것이 실수를 막는 핵심이다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>텐서는 <b>dtype · shape · device</b>를 가진 다차원 배열이고, 인덱싱 · 브로드캐스팅 규칙은 NumPy 배열과 거의 같습니다.</p>
+      <p>NumPy와 다른 점은 셋입니다. <b>GPU</b>에 올려 병렬 연산을 하고, <b>autograd</b>가 연산을 기록해 기울기를 자동으로 계산하며, 기본 실수 dtype이 float32입니다(NumPy는 float64).</p>
+      <p>CPU에서는 <code>from_numpy()</code> · <code>.numpy()</code>가 <mark>메모리를 공유</mark>하므로, 한쪽을 고쳤을 때 다른 쪽이 바뀌는지로 복사본인지 확인합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 텐서 한 개가 들고 있는 정보</h3>
+      <h3><span class="badge b-core">대표 그림</span> 텐서 한 개가 들고 있는 정보</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 680 250" role="img" aria-label="PyTorch 텐서와 NumPy 배열이 각각 들고 있는 속성 비교">
           <text x="10" y="20" font-size="13" font-weight="700" class="tac">torch.Tensor</text>
@@ -681,25 +675,13 @@ def train_step(x, y):
       </figure>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 같은 점과 다른 점</h3>
-      <div class="tbl"><table style="min-width:820px" aria-label="같은 점과 다른 점">
-        <thead><tr><th style="width:17%">기준</th><th style="width:37%"><code>torch.Tensor</code></th><th style="width:28%"><code>numpy.ndarray</code></th><th>실수하기 쉬운 지점</th></tr></thead>
-        <tbody>
-          <tr><td><b>기본 실수 dtype</b></td><td><code>float32</code> (<code>torch.tensor([1.0])</code>)</td><td><code>float64</code> (<code>np.array([1.0])</code>)</td><td><code>from_numpy</code>는 float64를 그대로 가져와 모델(float32)과 dtype 오류</td></tr>
-          <tr><td><b>장치</b></td><td>CPU, CUDA, MPS 등. <code>x = x.to(device)</code></td><td>CPU만 (GPU 배열은 CuPy 같은 별도 라이브러리)</td><td>텐서의 <code>.to()</code>는 새 텐서를 돌려준다. 대입하지 않으면 그대로 CPU</td></tr>
-          <tr><td><b>자동 미분</b></td><td><code>requires_grad=True</code>인 텐서가 참여한 연산을 기록, <code>backward()</code></td><td>없음 (직접 미분하거나 JAX 같은 도구 사용)</td><td>기록 중인 텐서를 제자리 수정하면 역전파 때 오류</td></tr>
-          <tr><td><b>실행 시점</b></td><td>GPU 연산은 비동기로 큐에 쌓인다</td><td>호출이 끝나면 계산도 끝남</td><td>GPU 시간 측정은 <code>torch.cuda.synchronize()</code> 뒤에</td></tr>
-          <tr><td><b>제자리 연산</b></td><td>이름 끝에 <code>_</code> (<code>add_</code>, <code>mul_</code>)</td><td><code>+=</code>, <code>out=</code> 인수</td><td>공유 메모리면 상대 쪽도 바뀐다</td></tr>
-          <tr><td><b>인덱싱·브로드캐스팅·뷰</b></td><td colspan="2">규칙이 거의 같다. 슬라이싱과 <code>view</code>·<code>transpose</code>는 복사 없이 같은 메모리를 다른 모양으로 본다</td><td><code>view</code>는 연속 메모리에서만, 아니면 <code>reshape</code></td></tr>
-        </tbody>
-      </table></div>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-share">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> 복사인가, 같은 메모리인가 <span class="tag-ex">PyTorch 규칙을 이 페이지에서 재현 · 공유는 실제로 같은 메모리 버퍼로 구현</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>a를 만드는 방법, 텐서로 바꾸는 방법, t의 장치, requires_grad, 되돌리는 변환</dd><dt>관찰할 결과</dt><dd>한쪽을 고친 뒤 다른 쪽 값이 함께 바뀌는지, 변환 방법별 결과와 오류 메시지</dd><dt>해석 범위</dt><dd>PyTorch의 공유 규칙을 브라우저에서 재현한 것입니다. 실제 GPU 메모리 동작이나 버전별 세부 차이까지 보여 주지는 않습니다</dd></dl>
           <p>NumPy 배열 <code>a</code>를 여러 방법으로 텐서 <code>t</code>로 바꾼 뒤, 한쪽을 고쳐 보세요. 공유하는 경우에는 이 페이지에서도 두 변수가 <b>실제로 같은 메모리 버퍼</b>를 가리키므로 한쪽을 바꾸면 다른 쪽도 정말로 바뀝니다.</p>
           <p>아래 두 번째 칸에서는 텐서를 NumPy로 되돌리는 방법별로 <b>결과와 오류</b>를 확인합니다.</p>
         </div>
@@ -743,17 +725,40 @@ def train_step(x, y):
       <div class="repl" id="nbOut" aria-live="polite"></div>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="part">꼬리질문 · 확장</div>
 
-    <div class="note add">
-      <b class="t">보충 · 실습 해설을 더 정확하게</b>
-      <p><b>그래프를 기록하는 주체.</b> "requires_grad=True로 설정된 텐서는 계산 그래프를 기록한다"는 정확히 말하면, 그 텐서가 참여한 <b>연산</b>을 <b>autograd 엔진</b>이 기록한다는 뜻입니다.</p>
-      <ul>
-        <li>결과 텐서마다 자신을 만든 연산(<code>grad_fn</code>)이 붙는다.</li>
-        <li><code>backward()</code>는 이 고리를 거꾸로 따라가 잎 텐서의 <code>.grad</code>에 기울기를 <b>더한다(누적)</b>.</li>
-        <li>그래프는 역전파가 끝나면 해제되어 매 반복 새로 만들어진다(실험 1). 같은 그래프로 두 번 역전파하려면 <code>retain_graph=True</code>가 필요하다.</li>
-      </ul>
-      <p><b>장치 이동.</b> 텐서의 <code>.to(device)</code>는 새 텐서를 돌려주므로 <code>x = x.to(device)</code>처럼 <b>대입해야</b> 합니다. 제자리에서 옮겨지는 것은 모델(<code>nn.Module</code>)의 <code>.to()</code>뿐입니다.</p>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 같은 점과 다른 점</h3>
+      <div class="tbl"><table style="min-width:820px" aria-label="같은 점과 다른 점">
+        <thead><tr><th style="width:17%">기준</th><th style="width:37%"><code>torch.Tensor</code></th><th style="width:28%"><code>numpy.ndarray</code></th><th>실수하기 쉬운 지점</th></tr></thead>
+        <tbody>
+          <tr><td><b>기본 실수 dtype</b></td><td><code>float32</code> (<code>torch.tensor([1.0])</code>)</td><td><code>float64</code> (<code>np.array([1.0])</code>)</td><td><code>from_numpy</code>는 float64를 그대로 가져와 모델(float32)과 dtype 오류</td></tr>
+          <tr><td><b>장치</b></td><td>CPU, CUDA, MPS 등. <code>x = x.to(device)</code></td><td>CPU만 (GPU 배열은 CuPy 같은 별도 라이브러리)</td><td>텐서의 <code>.to()</code>는 새 텐서를 돌려준다. 대입하지 않으면 그대로 CPU</td></tr>
+          <tr><td><b>자동 미분</b></td><td><code>requires_grad=True</code>인 텐서가 참여한 연산을 기록, <code>backward()</code></td><td>없음 (직접 미분하거나 JAX 같은 도구 사용)</td><td>기록 중인 텐서를 제자리 수정하면 역전파 때 오류</td></tr>
+          <tr><td><b>실행 시점</b></td><td>GPU 연산은 비동기로 큐에 쌓인다</td><td>호출이 끝나면 계산도 끝남</td><td>GPU 시간 측정은 <code>torch.cuda.synchronize()</code> 뒤에</td></tr>
+          <tr><td><b>제자리 연산</b></td><td>이름 끝에 <code>_</code> (<code>add_</code>, <code>mul_</code>)</td><td><code>+=</code>, <code>out=</code> 인수</td><td>공유 메모리면 상대 쪽도 바뀐다</td></tr>
+          <tr><td><b>인덱싱·브로드캐스팅·뷰</b></td><td colspan="2">규칙이 거의 같다. 슬라이싱과 <code>view</code>·<code>transpose</code>는 복사 없이 같은 메모리를 다른 모양으로 본다</td><td><code>view</code>는 연속 메모리에서만, 아니면 <code>reshape</code></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="codewrap">
+      <div class="codecap">자주 쓰는 변환 정리 (주석 = 메모리 공유 여부)</div>
+<pre>import numpy as np, torch
+
+a = np.random.rand(4, 3)                    <span class="c"># float64</span>
+t1 = torch.from_numpy(a)                    <span class="c"># 공유, float64 유지</span>
+t2 = torch.from_numpy(a).float()            <span class="c"># 복사(dtype 변환), float32</span>
+t3 = torch.tensor(a)                        <span class="c"># 항상 복사</span>
+t4 = torch.as_tensor(a, device="cuda")      <span class="c"># 장치가 다르니 복사</span>
+
+x = torch.randn(3, requires_grad=True, device="cuda")
+y = (x ** 2).sum()
+y.backward()                                <span class="c"># x.grad = 2x</span>
+arr = x.grad.cpu().numpy()                  <span class="c"># grad 자체는 기록 대상이 아니라 detach 불필요</span>
+out = x.detach().cpu().numpy()              <span class="c"># 기록 중인 텐서는 detach → cpu → numpy</span>
+
+torch.cuda.synchronize()                    <span class="c"># GPU 시간 측정 전 대기</span></pre>
     </div>
 
     <div class="stack">
@@ -777,53 +782,39 @@ has been modified by an inplace operation</pre>
       </div>
     </div>
 
-    <div class="codewrap">
-      <div class="codecap">자주 쓰는 변환 정리 (주석 = 메모리 공유 여부)</div>
-<pre>import numpy as np, torch
-
-a = np.random.rand(4, 3)                    <span class="c"># float64</span>
-t1 = torch.from_numpy(a)                    <span class="c"># 공유, float64 유지</span>
-t2 = torch.from_numpy(a).float()            <span class="c"># 복사(dtype 변환), float32</span>
-t3 = torch.tensor(a)                        <span class="c"># 항상 복사</span>
-t4 = torch.as_tensor(a, device="cuda")      <span class="c"># 장치가 다르니 복사</span>
-
-x = torch.randn(3, requires_grad=True, device="cuda")
-y = (x ** 2).sum()
-y.backward()                                <span class="c"># x.grad = 2x</span>
-arr = x.grad.cpu().numpy()                  <span class="c"># grad 자체는 기록 대상이 아니라 detach 불필요</span>
-out = x.detach().cpu().numpy()              <span class="c"># 기록 중인 텐서는 detach → cpu → numpy</span>
-
-torch.cuda.synchronize()                    <span class="c"># GPU 시간 측정 전 대기</span></pre>
+    <div class="note add">
+      <b class="t">보충 · 실습 해설을 더 정확하게</b>
+      <p><b>그래프를 기록하는 주체.</b> "requires_grad=True로 설정된 텐서는 계산 그래프를 기록한다"는 정확히 말하면, 그 텐서가 참여한 <b>연산</b>을 <b>autograd 엔진</b>이 기록한다는 뜻입니다.</p>
+      <ul>
+        <li>결과 텐서마다 자신을 만든 연산(<code>grad_fn</code>)이 붙는다.</li>
+        <li><code>backward()</code>는 이 고리를 거꾸로 따라가 잎 텐서의 <code>.grad</code>에 기울기를 <b>더한다(누적)</b>.</li>
+        <li>그래프는 역전파가 끝나면 해제되어 매 반복 새로 만들어진다(실험 1). 같은 그래프로 두 번 역전파하려면 <code>retain_graph=True</code>가 필요하다.</li>
+      </ul>
+      <p><b>장치 이동.</b> 텐서의 <code>.to(device)</code>는 새 텐서를 돌려주므로 <code>x = x.to(device)</code>처럼 <b>대입해야</b> 합니다. 제자리에서 옮겨지는 것은 모델(<code>nn.Module</code>)의 <code>.to()</code>뿐입니다.</p>
     </div>
 
-    <div class="speech">
-      <p>PyTorch 텐서는 <b>dtype, shape, device</b>를 가진 다차원 배열이고, 인덱싱이나 브로드캐스팅 규칙은 NumPy 배열과 거의 같습니다.</p>
-      <p>차이는 세 가지입니다. 첫째, to(device)로 <b>GPU 메모리</b>에 올려 병렬 연산을 할 수 있습니다. 둘째, requires_grad가 켜진 텐서가 참여한 연산은 <b>autograd</b>가 기록해서, backward 한 번으로 모든 파라미터의 기울기를 계산합니다. 셋째, 기본 실수 타입이 NumPy는 float64, PyTorch는 <b>float32</b>라서 from_numpy로 가져온 배열은 float으로 바꿔 줘야 합니다.</p>
-      <p>또 CPU에서는 from_numpy와 numpy 메서드가 <b>메모리를 공유</b>해서 한쪽을 바꾸면 다른 쪽도 바뀝니다. GPU 텐서나 기울기를 추적 중인 텐서는 detach, cpu, numpy 순서로 변환합니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="q2"></div>
     </div>
+
   </section>
 
   <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
+
     <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>20층짜리 깊은 신경망을 만들고 활성화 함수로 시그모이드를 사용했어요. 학습을 돌려보니 출력층 근처 레이어는 잘 학습되는데, 입력층 근처 레이어의 가중치는 몇 에포크가 지나도 거의 그대로예요. 어떤 원인을 의심할 건가요? 어떻게 확인하고 해결할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>1순위는 <mark>시그모이드로 인한 기울기 소실</mark>이다. 역전파는 층을 하나 지날 때마다 <b>σ′(z) ≤ 0.25</b>와 가중치를 곱하므로, 20층이면 입력층의 기울기가 <b>지수적으로</b> 작아진다. 출력이 0이나 1 근처로 포화되면 더 빨리 0이 된다.</p>
-      <ul>
-        <li><b>확인</b>: 층별 기울기 노름, 실제 갱신 비율 ‖ΔW‖/‖W‖, 활성화 포화 비율이 출력 → 입력 방향으로 지수적으로 줄어드는지 본다.</li>
-        <li><b>해결</b>: 은닉층 <b>ReLU · GELU + He 초기화</b>, <b>잔차 연결</b>, <b>정규화 층</b>. 시그모이드는 출력층(<code>BCEWithLogitsLoss</code>)에만 둔다.</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>1순위는 <b>시그모이드로 인한 기울기 소실</b>입니다. 역전파는 층마다 σ′(z) ≤ 0.25와 가중치를 곱하므로, 20층을 지나면 입력 쪽 기울기가 지수적으로 작아지고 출력이 포화되면 더 빨리 0이 됩니다.</p>
+      <p>확인은 층별 <b>기울기 노름</b>과 실제 갱신 비율 ‖ΔW‖/‖W‖가 출력 → 입력 방향으로 로그 축에서 직선처럼 줄어드는지 봅니다.</p>
+      <p>해결은 은닉층 <mark>ReLU · GELU + He 초기화, 잔차 연결, 정규화 층</mark>이고, 시그모이드는 출력층(BCEWithLogitsLoss)에만 둡니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 왜 입력 쪽만 작아지나</h3>
+      <h3><span class="badge b-core">대표 그림</span> 왜 입력 쪽만 작아지나</h3>
       <div class="formula">∂L/∂h<sub>l−1</sub> = W<sub>l</sub><sup>T</sup> · ( <span class="fv">σ′(z<sub>l</sub>)</span> ⊙ ∂L/∂h<sub>l</sub> ) ,&nbsp;&nbsp; <span class="fv">σ′(z) = σ(z)(1 − σ(z)) ≤ 0.25</span></div>
       <p>출력층의 기울기는 손실에서 바로 오지만, 층 1의 기울기는 이 곱셈을 <b>19번</b> 거친 값입니다. 가중치를 무시하고 σ′의 최댓값만 곱해도 0.25<sup>19</sup> ≈ 3.6 × 10<sup>−12</sup>입니다.</p>
       <p>가중치를 크게 잡으면 될 것 같지만, 가중치가 크면 z도 커져 시그모이드가 <b>포화</b>되고 σ′는 더 작아집니다. 그래서 시그모이드만으로는 이 균형을 맞출 수 없습니다.</p>
@@ -839,10 +830,13 @@ torch.cuda.synchronize()                    <span class="c"># GPU 시간 측정 
       </figure>
     </div>
 
+    <div class="part">직접 조작하는 실험</div>
+
     <div class="demo" id="demo-vanish">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 20층 신경망을 직접 학습해 층별 기울기와 가중치 변화 재기 <span class="tag-ex">예시 데이터 · 입력 8개, 이진 분류 512개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>은닉층 활성화, 초기화, 잔차 연결, 옵티마이저</dd><dt>관찰할 결과</dt><dd>층별 기울기 노름과 가중치 변화율(로그 축), 층 1 / 층 20 비, 포화 뉴런 비율, 학습 후 훈련 loss · 정확도</dd><dt>해석 범위</dt><dd>입력 8개 · 512개짜리 예시 데이터를 200스텝 학습한 결과입니다. 정규화 층은 넣지 않았고, 큰 모델에서의 절대 수치는 다릅니다</dd></dl>
           <p>가중치 층 20개(은닉층 19개 × 뉴런 32개 + 출력층)인 신경망을 이 페이지에서 직접 학습해 두 값을 잽니다. 둘 다 <b>로그 축</b>입니다.</p>
           <ul>
             <li><b>학습 전 층별 기울기 노름</b> ‖∂L/∂Wₗ‖</li>
@@ -874,6 +868,8 @@ torch.cuda.synchronize()                    <span class="c"># GPU 시간 측정 
       </div>
       <p class="insight" id="vnMsg" aria-live="polite">계산 중…</p>
     </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 증상이 같아 보이는 원인 구분하기</h3>
@@ -930,24 +926,6 @@ for n, p in model.named_parameters():                   <span class="c"># 실제
     print(f"{n:24s} grad={grad_norm[n]} update/weight={update.item():.2e}")</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline"><code>update_ratio = gradient_norm / (parameter_norm + 1e-12)</code> … 입력층에 가까워질수록 gradient와 ratio가 지수적으로 작아진다면 기울기 소실의 강한 증거입니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>이 값은 <b>기울기 / 가중치 비율</b>이지 갱신 비율이 아닙니다. 실제 갱신량은 학습률과 옵티마이저가 정합니다.</p>
-          <ul>
-            <li><b>SGD</b>: ‖ΔW‖ = 학습률 × ‖grad‖라서 두 비율이 비례한다.</li>
-            <li><b>Adam</b>: 기울기를 그 크기의 이동 평균으로 나누므로, 기울기가 작아도 갱신은 덜 작아진다.</li>
-          </ul>
-          <p>그래서 "입력층 가중치가 거의 그대로"라는 증상은 위 코드처럼 <code>step()</code> 전후 가중치 차이로 ‖ΔW‖/‖W‖를 <b>직접</b> 재서 확인해야 합니다.</p>
-          <p>다만 Adam의 보상에도 한계가 있습니다. 기울기가 분모에 더하는 <b>ε(기본 10⁻⁸)</b>보다 작아지거나, 부호가 잡음처럼 흔들려 이동 평균이 상쇄되면 갱신도 다시 작아집니다. 실험 3에서 SGD와 Adam의 변화율 비를 비교해 보세요.</p>
-        </div>
-      </div>
-    </div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 출력층 근처만 학습되는 이유</div><h4>마지막 층은 곱셈을 거의 거치지 않는다</h4>
         <p>출력층의 기울기는 손실에서 한 번만 곱해져 내려오므로 크기가 정상입니다. 그래서 loss가 조금씩 줄어 겉으로는 "학습은 된다"고 보입니다.</p>
@@ -968,44 +946,59 @@ for n, p in model.named_parameters():                   <span class="c"># 실제
       </div>
     </div>
 
-    <div class="speech">
-      <p>입력층 쪽 가중치만 거의 안 바뀐다면 시그모이드 때문에 생기는 <b>기울기 소실</b>을 가장 먼저 의심하겠습니다. 역전파는 층마다 시그모이드 미분값과 가중치를 곱하는데, 시그모이드 미분은 최대 0.25이고 출력이 0이나 1에 가까우면 거의 0이라서, 20층을 지나면 입력층 기울기가 지수적으로 작아집니다.</p>
-      <p>확인은 loss.backward 직후 <b>층별 기울기 노름</b>을 찍어서, 출력층에서 입력층으로 갈수록 로그 축에서 직선처럼 줄어드는지 봅니다. optimizer.step 전후 가중치 차이로 <b>실제 갱신 비율</b>도 재고, 활성화가 0과 1에 몰려 있는지도 보겠습니다. grad가 None인 경우는 그래프가 끊긴 다른 문제라 따로 구분하겠습니다.</p>
-      <p>해결은 은닉층을 <b>ReLU나 GELU</b>로 바꾸고 <b>He 초기화</b>를 쓰고, <b>잔차 연결</b>과 배치나 레이어 정규화를 넣는 것입니다. 시그모이드는 출력층에만 두고 BCEWithLogitsLoss로 묶겠습니다. 기울기 클리핑은 폭발 대책이라 이 문제의 해결책은 아닙니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline"><code>update_ratio = gradient_norm / (parameter_norm + 1e-12)</code> … 입력층에 가까워질수록 gradient와 ratio가 지수적으로 작아진다면 기울기 소실의 강한 증거입니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>이 값은 <b>기울기 / 가중치 비율</b>이지 갱신 비율이 아닙니다. 실제 갱신량은 학습률과 옵티마이저가 정합니다.</p>
+          <ul>
+            <li><b>SGD</b>: ‖ΔW‖ = 학습률 × ‖grad‖라서 두 비율이 비례한다.</li>
+            <li><b>Adam</b>: 기울기를 그 크기의 이동 평균으로 나누므로, 기울기가 작아도 갱신은 덜 작아진다.</li>
+          </ul>
+          <p>그래서 "입력층 가중치가 거의 그대로"라는 증상은 위 코드처럼 <code>step()</code> 전후 가중치 차이로 ‖ΔW‖/‖W‖를 <b>직접</b> 재서 확인해야 합니다.</p>
+          <p>다만 Adam의 보상에도 한계가 있습니다. 기울기가 분모에 더하는 <b>ε(기본 10⁻⁸)</b>보다 작아지거나, 부호가 잡음처럼 흔들려 이동 평균이 상쇄되면 갱신도 다시 작아집니다. 실험 3에서 SGD와 Adam의 변화율 비를 비교해 보세요.</p>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m1"></div>
     </div>
+
   </section>
 
   <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
+
     <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>100만 개의 학습 데이터를 GPU 메모리에 한 번에 다 올릴 수 없는 상황이에요. 배치 크기를 어떻게 정할 건가요? 배치 크기를 아주 작게 잡는 것과 아주 크게 잡는 것 각각의 문제도 함께 설명해 주세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>데이터 전체를 GPU에 올릴 필요는 없다. 데이터는 디스크 · CPU 메모리에 두고 <b>미니배치만</b> GPU로 보낸다. 배치 크기는 데이터 수가 아니라 다음 두 가지로 정한다.</p>
-      <ul>
-        <li><mark>GPU 메모리</mark> = 배치와 무관한 고정 부분(파라미터 · 기울기 · 옵티마이저 상태) + <b>배치에 비례하는 활성화</b></li>
-        <li><b>처리량</b>(초당 샘플 수)과 <b>학습 안정성 · 검증 성능</b></li>
-      </ul>
-      <p>2의 거듭제곱으로 늘리며 최대 메모리와 처리량을 재고, 원하는 유효 배치가 안 들어가면 <b>기울기 누적 · AMP · 활성화 체크포인팅</b>을 쓴다. 그리고 <mark>배치를 바꾸면 학습률도 다시 맞춘다.</mark></p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>데이터 전체를 GPU에 올릴 필요는 없습니다. 데이터는 디스크 · CPU 메모리에 두고 <b>DataLoader가 만든 미니배치만</b> GPU로 보냅니다.</p>
+      <p>배치 크기는 데이터 수가 아니라 <mark>GPU 메모리와 처리량</mark>으로 정합니다. 가장 긴 입력으로 최대 메모리와 처리량을 재고, 원하는 유효 배치가 안 들어가면 <b>기울기 누적 · AMP · 활성화 체크포인팅</b>을 씁니다.</p>
+      <p>너무 작으면 GPU를 다 못 쓰고 기울기 잡음이 커지며, 너무 크면 메모리가 부족하고 에포크당 업데이트가 줄어 학습률과 warm-up을 다시 맞춰야 합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
-    <div class="flow">
-      <div class="step"><b>데이터는 밖에</b><span><code>Dataset</code>이 디스크에서 필요한 샘플만 읽고, <code>DataLoader</code>가 CPU에서 배치를 만든다</span></div>
-      <div class="step"><b>메모리 상한 재기</b><span>배치 16 → 32 → 64 …로 늘리며 <code>max_memory_allocated</code>와 처리량 측정, 가장 긴 입력으로 시험</span></div>
-      <div class="step"><b>유효 배치 정하기</b><span>목표 유효 배치 = 마이크로 배치 × 누적 단계 × GPU 수</span></div>
-      <div class="step"><b>학습률 다시 맞추기</b><span>배치를 바꾸면 학습률·warm-up을 검증 데이터로 다시 탐색</span></div>
+    <div class="block">
+      <h3><span class="badge b-core">대표 그림</span> 배치 크기를 정하는 네 단계</h3>
+      <div class="flow">
+        <div class="step"><b>데이터는 밖에</b><span><code>Dataset</code>이 디스크에서 필요한 샘플만 읽고, <code>DataLoader</code>가 CPU에서 배치를 만든다</span></div>
+        <div class="step"><b>메모리 상한 재기</b><span>배치 16 → 32 → 64 …로 늘리며 <code>max_memory_allocated</code>와 처리량 측정, 가장 긴 입력으로 시험</span></div>
+        <div class="step"><b>유효 배치 정하기</b><span>목표 유효 배치 = 마이크로 배치 × 누적 단계 × GPU 수</span></div>
+        <div class="step"><b>학습률 다시 맞추기</b><span>배치를 바꾸면 학습률·warm-up을 검증 데이터로 다시 탐색</span></div>
+      </div>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-mem">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 4</span> GPU 메모리에 들어가는 배치 크기 계산하기 <span class="tag-ex">예시 · 단순화한 메모리 모델</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>모델 파라미터 수, 옵티마이저, GPU 메모리, 샘플당 활성화, 메모리 절약 방식, 목표 유효 배치 · GPU 수</dd><dt>관찰할 결과</dt><dd>배치와 무관한 고정 메모리, 들어가는 최대 마이크로 배치, 유효 배치와 누적 단계, 에포크당 업데이트, 상대 계산 시간</dd><dt>해석 범위</dt><dd>단순화한 메모리 모델입니다. 실제 활성화 메모리는 모델과 입력 길이마다 달라 직접 재야 합니다</dd></dl>
           <p>학습 중 GPU 메모리를 두 부분으로 나눠 계산합니다.</p>
           <ul>
             <li><b>배치와 무관</b>: 파라미터 + 기울기 + 옵티마이저 상태. FP32 기준 파라미터 하나당 SGD(모멘텀)는 4 + 4 + 4 = <b>12바이트</b>, Adam은 모멘트 두 개가 붙어 4 + 4 + 8 = <b>16바이트</b>입니다.</li>
@@ -1047,6 +1040,7 @@ for n, p in model.named_parameters():                   <span class="c"># 실제
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 5</span> 배치 크기와 학습률 규칙을 바꿔 같은 데이터로 학습하기 <span class="tag-ex">예시 데이터 · 특징 20개 로지스틱 회귀, 학습 8,192개 · 검증 4,096개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>학습 에포크, 강조할 학습률 규칙, 살펴볼 배치</dd><dt>관찰할 결과</dt><dd>배치별 검증 loss, 이 배치의 학습률과 에포크당 업데이트, 규칙별 가장 좋은 배치, 미니배치 기울기의 방향 일치도</dd><dt>해석 범위</dt><dd>볼록한 로지스틱 회귀 예시라 최적화 속도와 기울기 잡음만 보여 줍니다. 깊은 신경망의 일반화 차이는 다루지 않습니다</dd></dl>
           <p>배치 크기 6가지 × 학습률 규칙 3가지를 이 페이지에서 미니배치 SGD로 학습하고(무작위 시작 3번 평균) 검증 loss를 비교합니다. 기준은 <b>배치 32에서 학습률 0.05</b>입니다.</p>
           <ul>
             <li><b>고정</b>: 배치와 상관없이 0.05</li>
@@ -1082,6 +1076,8 @@ for n, p in model.named_parameters():                   <span class="c"># 실제
       </div>
       <p class="insight" id="btMsg" aria-live="polite">계산 중…</p>
     </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 배치가 너무 작을 때와 너무 클 때</h3>
@@ -1142,7 +1138,28 @@ for step, (x, y) in enumerate(loader, start=1):
         optimizer.zero_grad(set_to_none=True)</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 학습률은 배치와 짝이다</div><h4>스케일링 규칙과 임계 배치 크기</h4>
+        <ul>
+          <li><b>SGD</b>: 배치를 k배로 키우면 학습률도 k배로 하고 warm-up을 둔다 (선형 규칙, Goyal 외 2017)</li>
+          <li><b>Adam 계열</b>: √k배가 이론적으로 더 맞다는 분석이 있다 (Malladi 외 2022)</li>
+        </ul>
+        <p>어느 규칙이든 기울기 잡음이 충분히 작아지는 <b>임계 배치 크기</b>를 넘으면, 배치를 키워도 필요한 스텝 수가 줄지 않습니다(McCandlish 외 2018). 실험 5에서 선형 규칙이 무너지는 지점을 확인해 보세요.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 큰 배치의 일반화 논쟁</div><h4>배치 탓인가, 스텝 수 탓인가</h4>
+        <ul>
+          <li><b>Keskar 외(2017)</b>: 큰 배치는 날카로운 최솟값으로 가서 일반화가 나쁘다.</li>
+          <li><b>Hoffer 외(2017), Shallue 외(2018)</b>: 학습률을 다시 맞추고 스텝 수를 충분히 주면 격차 대부분이 사라진다.</li>
+        </ul>
+        <p>그래서 "큰 배치는 일반화가 나쁘다"보다 <b>"같은 에포크 · 같은 학습률로 비교하면 나빠 보인다"</b>가 정확합니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 메모리를 잘못 재는 흔한 실수</div><h4>nvidia-smi와 짧은 입력</h4>
+        <ul>
+          <li><b>nvidia-smi</b>는 PyTorch 캐싱 할당기가 잡아 둔 양(reserved)을 보여 줘서 실제 사용량보다 큽니다. <code>torch.cuda.max_memory_allocated()</code>로 잽니다.</li>
+          <li><b>가변 길이 데이터</b>는 가장 긴 입력으로 시험해야 학습 도중 OOM이 나지 않습니다. 길이가 비슷한 샘플끼리 묶는 <b>버킷팅</b>도 낭비를 줄입니다.</li>
+        </ul>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
@@ -1173,39 +1190,13 @@ for step, (x, y) in enumerate(loader, start=1):
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 학습률은 배치와 짝이다</div><h4>스케일링 규칙과 임계 배치 크기</h4>
-        <ul>
-          <li><b>SGD</b>: 배치를 k배로 키우면 학습률도 k배로 하고 warm-up을 둔다 (선형 규칙, Goyal 외 2017)</li>
-          <li><b>Adam 계열</b>: √k배가 이론적으로 더 맞다는 분석이 있다 (Malladi 외 2022)</li>
-        </ul>
-        <p>어느 규칙이든 기울기 잡음이 충분히 작아지는 <b>임계 배치 크기</b>를 넘으면, 배치를 키워도 필요한 스텝 수가 줄지 않습니다(McCandlish 외 2018). 실험 5에서 선형 규칙이 무너지는 지점을 확인해 보세요.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 큰 배치의 일반화 논쟁</div><h4>배치 탓인가, 스텝 수 탓인가</h4>
-        <ul>
-          <li><b>Keskar 외(2017)</b>: 큰 배치는 날카로운 최솟값으로 가서 일반화가 나쁘다.</li>
-          <li><b>Hoffer 외(2017), Shallue 외(2018)</b>: 학습률을 다시 맞추고 스텝 수를 충분히 주면 격차 대부분이 사라진다.</li>
-        </ul>
-        <p>그래서 "큰 배치는 일반화가 나쁘다"보다 <b>"같은 에포크 · 같은 학습률로 비교하면 나빠 보인다"</b>가 정확합니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 메모리를 잘못 재는 흔한 실수</div><h4>nvidia-smi와 짧은 입력</h4>
-        <ul>
-          <li><b>nvidia-smi</b>는 PyTorch 캐싱 할당기가 잡아 둔 양(reserved)을 보여 줘서 실제 사용량보다 큽니다. <code>torch.cuda.max_memory_allocated()</code>로 잽니다.</li>
-          <li><b>가변 길이 데이터</b>는 가장 긴 입력으로 시험해야 학습 도중 OOM이 나지 않습니다. 길이가 비슷한 샘플끼리 묶는 <b>버킷팅</b>도 낭비를 줄입니다.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>100만 개를 GPU에 다 올릴 필요는 없습니다. 데이터는 디스크나 CPU 메모리에 두고, DataLoader가 CPU에서 만든 <b>미니배치만</b> 학습 루프에서 GPU로 옮깁니다.</p>
-      <p>배치 크기는 <b>GPU 메모리</b>로 먼저 정합니다. 학습 메모리는 파라미터, 기울기, 옵티마이저 상태처럼 배치와 무관한 부분과 배치에 비례하는 활성화로 나뉩니다. 그래서 배치를 16, 32, 64로 두 배씩 늘리면서 가장 긴 입력으로 최대 메모리와 초당 샘플 수를 재고, 처리량이 더 늘지 않거나 OOM 직전인 값보다 여유 있게 고릅니다. 원하는 유효 배치가 안 들어가면 <b>기울기 누적, AMP, 활성화 체크포인팅</b>을 씁니다.</p>
-      <p>배치가 <b>너무 작으면</b> GPU를 다 못 쓰고 기울기 잡음이 커서 학습이 느리고, 배치 정규화도 불안정합니다. <b>너무 크면</b> 메모리가 부족하고 에포크당 업데이트 수가 줄어 학습률을 키워야 하는데, 어느 지점부터는 키워도 빨라지지 않습니다. 그래서 배치를 바꾸면 <b>학습률과 warm-up</b>을 검증 데이터로 다시 맞추겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m2"></div>
     </div>
+
   </section>
 
   <!-- ===================== 총정리 ===================== -->

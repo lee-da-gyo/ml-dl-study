@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 위클리 #1~#3과 같은 모눈 노트 위의 학습 카드. 질문마다 [한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈] */
+/* Layout: 위클리 #1~#3과 같은 모눈 노트 위의 학습 카드. 질문마다 [질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검] */
 :root{
   --bg:#f3f5f8; --paper:#ffffff; --grid:#e3e8ef;
   --ink:#1b2433; --muted:#5b6678; --line:#d5dce6;
@@ -350,6 +350,11 @@ pre .c{color:var(--muted)}
 .stat .v .pl{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted)}
 .tri .panel .acc{display:flex;flex-direction:column;gap:2px}
 .tri .panel .acc>span{white-space:nowrap}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -367,7 +372,7 @@ pre .c{color:var(--muted)}
     <div class="eyebrow">WEEKLY PAPER 04 · 머신러닝과 딥러닝, 튜닝, 일반화 진단과 설명 가능성</div>
     <h1>머신러닝과 딥러닝 · 하이퍼파라미터 · 과적합 진단 · 설명 가능한 모델</h1>
     <p>실습 해설 2문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -388,18 +393,17 @@ pre .c{color:var(--muted)}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">실습 해설</div><h2>딥러닝과 머신러닝 간의 포함관계에 대해 설명해주세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p><mark>딥러닝은 머신러닝의 하위 분야</mark>다. 더 정확히는 <b>인공지능 ⊃ 머신러닝 ⊃ 표현 학습 ⊃ 딥러닝</b>이다.</p>
-      <p>둘을 가르는 기준은 "신경망을 쓰는가"보다 <mark>입력을 어떤 특징으로 바꿀지를 사람이 정하는가, 여러 층이 데이터에서 직접 배우는가</mark>이다.</p>
-      <p>그래서 모든 딥러닝은 머신러닝이지만, 선형 회귀·결정 트리·SVM처럼 딥러닝이 아닌 머신러닝도 많다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p><b>딥러닝은 머신러닝의 하위 분야</b>입니다. 인공지능 ⊃ 머신러닝 ⊃ 표현 학습 ⊃ 딥러닝이므로 모든 딥러닝은 머신러닝이지만, 선형 회귀·결정 트리·SVM처럼 딥러닝이 아닌 머신러닝도 많습니다.</p>
+      <p>둘을 가르는 기준은 신경망을 쓰는지보다 <mark>특징을 누가 만드는가</mark>입니다. 전통적인 머신러닝은 사람이 만든 특징 위에서 모델만 학습하고, 딥러닝은 여러 층이 특징까지 데이터에서 <b>종단 간</b>으로 배웁니다.</p>
+      <p>그래도 데이터·구조·손실은 사람이 설계하며, 정형 데이터에서는 지금도 <b>GBDT</b>가 강한 경우가 많습니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 포함관계와 각 영역의 예</h3>
+      <h3><span class="badge b-core">대표 그림</span> 포함관계와 각 영역의 예</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 640 300" role="img" aria-label="인공지능 안에 머신러닝, 그 안에 표현 학습, 그 안에 딥러닝이 들어 있는 포함관계 그림">
           <rect class="venn0" x="6" y="6" width="628" height="288" rx="18"/>
@@ -418,32 +422,15 @@ pre .c{color:var(--muted)}
         </svg></div>
         <figcaption>Goodfellow·Bengio·Courville의 <i>Deep Learning</i>(2016) 1장의 벤 다이어그램과 같은 구조입니다. 인공지능에는 학습하지 않는 방법(사람이 규칙을 직접 쓰는 시스템)도 들어 있으므로 "AI = 머신러닝"도 아닙니다.</figcaption>
       </figure>
-      <figure class="fig">
-        <div class="svgbox"><svg viewBox="0 0 640 196" role="img" aria-label="전통 머신러닝은 사람이 만든 특징 다음에 학습되는 모델이 오고, 딥러닝은 특징 추출부터 분류까지 모두 학습된다">
-          <defs><marker id="ahQ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-          <text x="10" y="18" font-size="13" font-weight="700">전통적인 머신러닝</text>
-          <rect class="box" x="10" y="32" width="100" height="44" rx="8"/><text x="60" y="58" text-anchor="middle" font-size="12.5">입력 (사진)</text>
-          <rect class="boxf" x="150" y="32" width="190" height="44" rx="8"/><text x="245" y="52" text-anchor="middle" font-size="12.5">사람이 설계한 특징</text><text x="245" y="68" text-anchor="middle" font-size="11" class="mut">HOG·SIFT, 단어 빈도, 파생 변수</text>
-          <rect class="boxa" x="380" y="32" width="140" height="44" rx="8"/><text x="450" y="52" text-anchor="middle" font-size="12.5">학습되는 모델</text><text x="450" y="68" text-anchor="middle" font-size="11" class="mut">SVM, 로지스틱 회귀</text>
-          <rect class="box" x="560" y="32" width="70" height="44" rx="8"/><text x="595" y="58" text-anchor="middle" font-size="12.5">출력</text>
-          <line class="arr" x1="110" y1="54" x2="147" y2="54" marker-end="url(#ahQ)"/><line class="arr" x1="340" y1="54" x2="377" y2="54" marker-end="url(#ahQ)"/><line class="arr" x1="520" y1="54" x2="557" y2="54" marker-end="url(#ahQ)"/>
-          <text x="10" y="112" font-size="13" font-weight="700">딥러닝 (종단 간 학습)</text>
-          <rect class="box" x="10" y="126" width="100" height="44" rx="8"/><text x="60" y="152" text-anchor="middle" font-size="12.5">입력 (픽셀)</text>
-          <rect class="boxg" x="150" y="126" width="110" height="44" rx="8"/><text x="205" y="146" text-anchor="middle" font-size="12.5">층 1</text><text x="205" y="162" text-anchor="middle" font-size="11" class="mut">모서리·색</text>
-          <rect class="boxg" x="270" y="126" width="110" height="44" rx="8"/><text x="325" y="146" text-anchor="middle" font-size="12.5">층 2~3</text><text x="325" y="162" text-anchor="middle" font-size="11" class="mut">무늬·귀·눈</text>
-          <rect class="boxa" x="410" y="126" width="110" height="44" rx="8"/><text x="465" y="146" text-anchor="middle" font-size="12.5">분류 층</text><text x="465" y="162" text-anchor="middle" font-size="11" class="mut">고양이일 확률</text>
-          <rect class="box" x="560" y="126" width="70" height="44" rx="8"/><text x="595" y="152" text-anchor="middle" font-size="12.5">출력</text>
-          <line class="arr" x1="110" y1="148" x2="147" y2="148" marker-end="url(#ahQ)"/><line class="arr" x1="380" y1="148" x2="407" y2="148" marker-end="url(#ahQ)"/><line class="arr" x1="520" y1="148" x2="557" y2="148" marker-end="url(#ahQ)"/>
-          <text x="335" y="190" text-anchor="middle" font-size="11.5" class="mut">초록·파랑 = 데이터로 학습되는 부분, 주황 = 사람이 정하는 부분</text>
-        </svg></div>
-        <figcaption>차이는 "학습되는 범위"입니다. 전통적인 방식은 특징을 사람이 만들고 그 위의 모델만 학습하고, 딥러닝은 특징을 만드는 층까지 한꺼번에 학습합니다. 그렇다고 사람이 할 일이 없어지지는 않습니다. 아래 정정을 보세요.</figcaption>
-      </figure>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-mldl">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 사람이 특징을 알려 줄 때 vs 신경망이 스스로 배울 때 <span class="tag-ex">예시 데이터 · 2차원 점, 학습 라벨 5% 잡음</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>데이터 모양(동심원 · XOR), 학습 데이터 수, 학습 데이터 다시 뽑기</dd><dt>관찰할 결과</dt><dd>세 모델의 테스트 정확도와 결정 경계, ② − ③ 정확도 차이, MLP 훈련 정확도, 학습 계산량</dd><dt>해석 범위</dt><dd>2차원 예시 데이터라 사람이 맞는 특징을 바로 떠올릴 수 있는 경우입니다. 좋은 특징을 손으로 만들기 어려운 이미지 · 텍스트 문제의 차이까지 보여 주지는 않습니다</dd></dl>
           <p>같은 데이터에 세 모델을 이 페이지에서 Adam으로 직접 학습합니다.</p>
           <ul>
             <li><b>①</b> 원래 좌표 (x₁, x₂)만 쓴 로지스틱 회귀</li>
@@ -480,6 +467,32 @@ pre .c{color:var(--muted)}
       <p class="insight" id="mdMsg" aria-live="polite">계산 중…</p>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 학습되는 범위: 사람이 만든 특징과 종단 간 학습</h3>
+      <figure class="fig">
+        <div class="svgbox"><svg viewBox="0 0 640 196" role="img" aria-label="전통 머신러닝은 사람이 만든 특징 다음에 학습되는 모델이 오고, 딥러닝은 특징 추출부터 분류까지 모두 학습된다">
+          <defs><marker id="ahQ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text x="10" y="18" font-size="13" font-weight="700">전통적인 머신러닝</text>
+          <rect class="box" x="10" y="32" width="100" height="44" rx="8"/><text x="60" y="58" text-anchor="middle" font-size="12.5">입력 (사진)</text>
+          <rect class="boxf" x="150" y="32" width="190" height="44" rx="8"/><text x="245" y="52" text-anchor="middle" font-size="12.5">사람이 설계한 특징</text><text x="245" y="68" text-anchor="middle" font-size="11" class="mut">HOG·SIFT, 단어 빈도, 파생 변수</text>
+          <rect class="boxa" x="380" y="32" width="140" height="44" rx="8"/><text x="450" y="52" text-anchor="middle" font-size="12.5">학습되는 모델</text><text x="450" y="68" text-anchor="middle" font-size="11" class="mut">SVM, 로지스틱 회귀</text>
+          <rect class="box" x="560" y="32" width="70" height="44" rx="8"/><text x="595" y="58" text-anchor="middle" font-size="12.5">출력</text>
+          <line class="arr" x1="110" y1="54" x2="147" y2="54" marker-end="url(#ahQ)"/><line class="arr" x1="340" y1="54" x2="377" y2="54" marker-end="url(#ahQ)"/><line class="arr" x1="520" y1="54" x2="557" y2="54" marker-end="url(#ahQ)"/>
+          <text x="10" y="112" font-size="13" font-weight="700">딥러닝 (종단 간 학습)</text>
+          <rect class="box" x="10" y="126" width="100" height="44" rx="8"/><text x="60" y="152" text-anchor="middle" font-size="12.5">입력 (픽셀)</text>
+          <rect class="boxg" x="150" y="126" width="110" height="44" rx="8"/><text x="205" y="146" text-anchor="middle" font-size="12.5">층 1</text><text x="205" y="162" text-anchor="middle" font-size="11" class="mut">모서리·색</text>
+          <rect class="boxg" x="270" y="126" width="110" height="44" rx="8"/><text x="325" y="146" text-anchor="middle" font-size="12.5">층 2~3</text><text x="325" y="162" text-anchor="middle" font-size="11" class="mut">무늬·귀·눈</text>
+          <rect class="boxa" x="410" y="126" width="110" height="44" rx="8"/><text x="465" y="146" text-anchor="middle" font-size="12.5">분류 층</text><text x="465" y="162" text-anchor="middle" font-size="11" class="mut">고양이일 확률</text>
+          <rect class="box" x="560" y="126" width="70" height="44" rx="8"/><text x="595" y="152" text-anchor="middle" font-size="12.5">출력</text>
+          <line class="arr" x1="110" y1="148" x2="147" y2="148" marker-end="url(#ahQ)"/><line class="arr" x1="380" y1="148" x2="407" y2="148" marker-end="url(#ahQ)"/><line class="arr" x1="520" y1="148" x2="557" y2="148" marker-end="url(#ahQ)"/>
+          <text x="335" y="190" text-anchor="middle" font-size="11.5" class="mut">초록·파랑 = 데이터로 학습되는 부분, 주황 = 사람이 정하는 부분</text>
+        </svg></div>
+        <figcaption>차이는 "학습되는 범위"입니다. 전통적인 방식은 특징을 사람이 만들고 그 위의 모델만 학습하고, 딥러닝은 특징을 만드는 층까지 한꺼번에 학습합니다. 그렇다고 사람이 할 일이 없어지지는 않습니다. 아래 정정을 보세요.</figcaption>
+      </figure>
+    </div>
+
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 전통적인 머신러닝과 딥러닝 비교 (경향)</h3>
       <div class="tbl"><table aria-label="전통적인 머신러닝과 딥러닝 비교 (경향)">
@@ -494,31 +507,6 @@ pre .c{color:var(--muted)}
         </tbody>
       </table></div>
       <p class="muted" style="font-size:14px">표의 내용은 절대 규칙이 아니라 경향입니다. 정형 데이터 비교 연구(Grinsztajn 외, NeurIPS 2022)에서도 중간 규모(약 1만 행) 데이터에서는 트리 기반 모델이 대체로 앞섰습니다.</p>
-    </div>
-
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 실습 해설의 과장된 일반화 두 가지</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 실습 해설</span><span class="was" style="display:inline">(딥러닝은) 사람이 개입해 특징을 설계하지 않아도 되며, 대량의 데이터를 처리할수록 높은 성능을 발휘합니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>줄어드는 것은 <b>특징을 손으로 만드는 부담</b>이지 사람의 개입이 아닙니다. 다음은 여전히 사람이 합니다.</p>
-          <ul>
-            <li>데이터 수집과 라벨링, 전처리</li>
-            <li>모델 구조 선택 (이미지에 합성곱을 쓰는 것도 사람이 넣는 사전 지식입니다)</li>
-            <li>손실 함수와 평가 지표 설계</li>
-          </ul>
-          <p>작성 답안은 이 점을 이미 바르게 보완했습니다. "데이터가 많을수록 성능이 높다"도 <b>경향</b>일 뿐이고, 데이터가 적어도 사전 학습 모델을 미세 조정하면 좋은 성능을 낼 수 있습니다.</p>
-        </div>
-      </div>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 실습 해설</span><span class="was" style="display:inline">(머신러닝은) 데이터를 처리하기 위해 사람이 직접 중요한 특징(feature)을 설계하는 작업이 필요합니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>전통적인 머신러닝이 사람이 만든 특징에 더 의존하는 <b>경향</b>이 있을 뿐, 필수 조건은 아닙니다. 결정 트리와 GBDT는 원래 열을 그대로 넣어도 비선형 관계와 상호작용을 학습합니다.</p>
-          <p>또 머신러닝은 딥러닝을 포함하므로, "머신러닝은 특징 설계가 필요하다"는 문장은 <b>"딥러닝이 아닌 전통적인 머신러닝은"</b>으로 범위를 좁혀야 맞습니다.</p>
-        </div>
-      </div>
     </div>
 
     <div class="cardstack">
@@ -544,35 +532,51 @@ pre .c{color:var(--muted)}
       </div>
     </div>
 
-    <div class="speech">
-      <p>딥러닝은 머신러닝의 하위 분야이고, 머신러닝은 인공지능의 하위 분야입니다. <b>머신러닝</b>은 사람이 규칙을 직접 쓰는 대신 데이터에서 규칙을 학습하는 방법 전체이고, <b>딥러닝</b>은 그중 여러 층의 신경망으로 입력의 표현까지 데이터에서 배우는 방법입니다.</p>
-      <p>전통적인 머신러닝은 HOG 특징이나 파생 변수처럼 사람이 만든 특징 위에서 모델을 학습하는 경향이 있고, 딥러닝은 특징을 만드는 층까지 <b>종단 간으로 학습</b>해 이미지·음성·텍스트에서 강합니다.</p>
-      <p>다만 사람의 역할이 사라지는 것은 아니어서 데이터, 구조, 손실과 평가는 여전히 설계해야 하고, 정형 데이터에서는 지금도 <b>GBDT</b>가 강한 경우가 많습니다. 그래서 모든 딥러닝은 머신러닝이지만, 모든 머신러닝이 딥러닝은 아닙니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 실습 해설의 과장된 일반화 두 가지</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 실습 해설</span><span class="was" style="display:inline">(딥러닝은) 사람이 개입해 특징을 설계하지 않아도 되며, 대량의 데이터를 처리할수록 높은 성능을 발휘합니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>줄어드는 것은 <b>특징을 손으로 만드는 부담</b>이지 사람의 개입이 아닙니다. 다음은 여전히 사람이 합니다.</p>
+          <ul>
+            <li>데이터 수집과 라벨링, 전처리</li>
+            <li>모델 구조 선택 (이미지에 합성곱을 쓰는 것도 사람이 넣는 사전 지식입니다)</li>
+            <li>손실 함수와 평가 지표 설계</li>
+          </ul>
+          <p>작성 답안은 이 점을 이미 바르게 보완했습니다. "데이터가 많을수록 성능이 높다"도 <b>경향</b>일 뿐이고, 데이터가 적어도 사전 학습 모델을 미세 조정하면 좋은 성능을 낼 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 실습 해설</span><span class="was" style="display:inline">(머신러닝은) 데이터를 처리하기 위해 사람이 직접 중요한 특징(feature)을 설계하는 작업이 필요합니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>전통적인 머신러닝이 사람이 만든 특징에 더 의존하는 <b>경향</b>이 있을 뿐, 필수 조건은 아닙니다. 결정 트리와 GBDT는 원래 열을 그대로 넣어도 비선형 관계와 상호작용을 학습합니다.</p>
+          <p>또 머신러닝은 딥러닝을 포함하므로, "머신러닝은 특징 설계가 필요하다"는 문장은 <b>"딥러닝이 아닌 전통적인 머신러닝은"</b>으로 범위를 좁혀야 맞습니다.</p>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="q1"></div>
     </div>
+
   </section>
 
   <!-- ===================== Q2 ===================== -->
   <section class="q" id="q2">
+
     <div class="qhead"><div class="qnum">Q2</div><div class="min"><div class="kind">실습 해설</div><h2>딥러닝의 성능향상을 위해 고려하는 하이퍼파라미터의 종류에는 어떤 것들이 있는지 설명해주세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>하이퍼파라미터는 <mark>학습 전에 사람이 정하고 검증 데이터로 고르는 설정값</mark>이다(가중치·편향 같은 파라미터는 학습이 정한다).</p>
-      <ul>
-        <li><b>네 묶음</b>: 모델 구조, 최적화, 규제, 데이터</li>
-        <li><b>가장 큰 영향</b>: 대부분의 경우 <mark>학습률</mark></li>
-        <li><b>찾는 방법</b>: 값들이 서로 얽혀 있으므로 하나씩 고정해 바꾸기보다 <b>로그 척도의 랜덤 탐색</b>이나 베이지안 최적화로 함께 찾는다</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>하이퍼파라미터는 가중치처럼 학습되는 값이 아니라 <b>학습 전에 정하고 검증 데이터로 고르는 설정값</b>입니다. 모델 구조, 최적화(학습률 · 옵티마이저 · 배치 크기), 규제(드롭아웃 · 가중치 감쇠 · 조기 종료), 데이터 증강의 네 묶음으로 나뉩니다.</p>
+      <p>영향이 가장 큰 것은 대개 <mark>학습률</mark>이고 값들이 서로 얽혀 있으므로, 하나씩 고정해 바꾸기보다 <b>로그 척도의 랜덤 탐색</b>이나 베이지안 최적화로 함께 찾습니다.</p>
+      <p>선택은 검증 데이터로만 하고, 테스트 데이터는 마지막에 한 번만 씁니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 하이퍼파라미터 네 묶음</h3>
+      <h3><span class="badge b-core">대표 표</span> 하이퍼파라미터 네 묶음</h3>
       <div class="tbl"><table style="min-width:820px" aria-label="하이퍼파라미터 네 묶음">
         <thead><tr><th style="width:11%">묶음</th><th style="width:18%">하이퍼파라미터</th><th style="width:40%">무엇을 바꾸나 · 주의점</th><th>흔한 시작점 · 탐색 범위</th></tr></thead>
         <tbody>
@@ -598,10 +602,13 @@ pre .c{color:var(--muted)}
       </ul>
     </div>
 
+    <div class="part">직접 조작하는 실험</div>
+
     <div class="demo" id="demo-reg">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> 은닉층 크기·드롭아웃·가중치 감쇠·학습률로 과적합 다루기 <span class="tag-ex">예시 데이터 · 반달 모양 2클래스, 학습 60개 · 검증 1,000개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>은닉 뉴런 수, 드롭아웃 p, 가중치 감쇠 λ, 학습률, 살펴볼 에포크</dd><dt>관찰할 결과</dt><dd>훈련 · 검증 정확도, 조기 종료 지점, 마지막과 최저 검증 loss의 차이, 결정 경계</dd><dt>해석 범위</dt><dd>학습 60개짜리 2차원 예시라 과적합이 크게 드러나도록 만든 설정입니다. 좋은 값의 범위는 데이터와 모델마다 다릅니다</dd></dl>
           <p>은닉층 하나짜리 신경망을 이 페이지에서 <b>1,500에포크</b> 학습합니다(전체 배치, AdamW). 아래 곡선에서 검증 loss가 가장 낮은 에포크가 <b>조기 종료 지점</b>입니다.</p>
           <ul>
             <li><b>에포크 슬라이더</b>: 그 시점의 결정 경계를 봅니다.</li>
@@ -652,6 +659,7 @@ pre .c{color:var(--muted)}
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 같은 시도 횟수, 격자 탐색 vs 랜덤 탐색 <span class="tag-ex">예시 · 가상의 검증 정확도 지형</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>시도 횟수, 학습률 척도(로그 · 선형), 랜덤 탐색 다시 뽑기</dd><dt>관찰할 결과</dt><dd>격자 · 랜덤 탐색의 최고 정확도, 랜덤이 격자보다 나을 확률, 시도한 서로 다른 학습률 수</dd><dt>해석 범위</dt><dd>가정한 가상의 정확도 지형입니다. 실제 탐색은 시도마다 학습을 한 번 해야 하고 검증 점수에 잡음도 섞입니다</dd></dl>
           <p>검증 정확도가 <b>학습률에는 크게, 드롭아웃에는 조금만</b> 반응하는 지형을 가정했습니다(가장 좋은 값 0.920, 학습률 약 2.5×10⁻³ 근처).</p>
           <p>같은 횟수로 격자 탐색(■)과 랜덤 탐색(●)을 해 보고, 학습률을 선형 척도로 뽑으면 어떻게 되는지도 보세요. 랜덤 탐색의 평균 성능은 2,000번 반복해 계산합니다.</p>
         </div>
@@ -680,63 +688,7 @@ pre .c{color:var(--muted)}
       <p class="insight" id="hsMsg" aria-live="polite"></p>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 실습 해설의 설명 중 사실과 다른 부분</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">드롭아웃은 과적합을 방지하기 위해 일부 뉴런을 랜덤하게 제거하는 방식이고</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>뉴런을 영구히 없애는 것이 아닙니다.</p>
-          <ul>
-            <li><b>학습할 때만</b>: 매 스텝 새로 뽑은 일부 뉴런의 출력을 0으로 만들고, 남은 출력은 1/(1−p)배로 키워 기댓값을 맞춥니다(역 드롭아웃, Keras·PyTorch 방식).</li>
-            <li><b>추론할 때</b>: 모든 뉴런을 그대로 씁니다. 그래서 Keras는 <code>model.fit()</code> 중에만 드롭아웃이 켜지고 <code>predict()</code>·<code>evaluate()</code>에서는 꺼집니다.</li>
-          </ul>
-          <p>뉴런이나 가중치를 실제로 없애는 것은 <b>가지치기(pruning)</b>라는 다른 기법입니다.</p>
-        </div>
-      </div>
-      <div class="pair">
-        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">활성화 함수는 ReLU, sigmoid, tanh 등 여러 종류가 있는데, 문제의 특성과 데이터의 분포에 따라 적절히 선택해야 합니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>은닉층과 출력층의 기준이 다릅니다.</p>
-          <ul>
-            <li><b>은닉층</b>: 데이터 분포가 아니라 <b>기울기가 잘 흐르는지</b>로 고르며, ReLU 계열(트랜스포머는 GELU)이 기본입니다. 시그모이드·tanh는 깊은 망에서 기울기 소실을 일으키기 쉽습니다.</li>
-            <li><b>출력층</b>: <b>문제 유형</b>이 정합니다(이진 분류 시그모이드, 다중 분류 소프트맥스, 회귀 항등 함수).</li>
-          </ul>
-          <p>즉 "데이터 분포에 따라 고른다"는 기준은 어느 쪽에도 맞지 않습니다.</p>
-        </div>
-      </div>
-      <div class="pair">
-        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">레이어 수가 너무 적으면 과소적합될 가능성이 있고, 너무 많으면 과적합이 발생할 수 있으므로</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>층을 많이 쌓을 때 먼저 생기는 문제는 과적합이 아니라 <b>학습 자체가 어려워지는 것</b>일 수 있습니다.</p>
-          <p>ResNet 논문(He 외, 2016)에서 잔차 연결 없는 56층 망은 20층 망보다 <b>훈련 오차</b>가 더 높았습니다. 이것은 외운 것이 아니라 최적화가 안 된 것이고, 잔차 연결과 정규화 층(배치·레이어 정규화)으로 해결합니다.</p>
-          <p>또 지금의 큰 신경망은 파라미터가 데이터보다 훨씬 많아도 규제·데이터 증강과 함께 잘 일반화합니다. 그래서 "크면 과적합"보다 <b>"크면 계산이 늘고, 규제와 검증이 더 중요해진다"</b>가 정확합니다.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="cardstack">
-      <div class="card add"><div class="k">보충 · 배치 크기는 먼저 고정한다</div><h4>검증 성능용 튜닝 대상이 아니다</h4>
-        <p>Google의 Deep Learning Tuning Playbook은 배치 크기를 <b>하드웨어와 학습 시간</b>으로 정하고, 검증 성능을 높이려고 튜닝하지 말라고 권합니다. 학습률·규제를 다시 맞추고 스텝 수가 충분하면 배치 크기가 달라도 비슷한 성능에 도달하기 때문입니다(Shallue 외, 2018).</p>
-        <p>배치를 k배로 키울 때 학습률도 k배로 하고 warm-up을 두는 <b>선형 스케일링 규칙</b>(Goyal 외, 2017)은 출발점일 뿐 항상 성립하지는 않습니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · Adam과 L2는 다르다</div><h4>AdamW를 쓰는 이유</h4>
-        <ul>
-          <li><b>SGD</b>: 손실에 L2 항을 더하는 것과 가중치 감쇠가 같다.</li>
-          <li><b>Adam</b>: L2 기울기도 적응형 분모로 나뉘어, 기울기가 큰 가중치일수록 덜 줄어든다.</li>
-        </ul>
-        <p>감쇠를 갱신에서 분리한 <b>AdamW</b>(Loshchilov &amp; Hutter, 2019)가 이를 바로잡았고, 실험 2도 AdamW 방식입니다.</p>
-        <p>또 우리말 "정규화"는 regularization(규제, 이 문항의 의미)과 normalization(배치 정규화, 입력 표준화)을 함께 가리키므로 영어로 구분해 두면 좋습니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 탐색 방법</div><h4>격자보다 랜덤, 그다음 베이지안</h4>
-        <p>중요한 하이퍼파라미터가 몇 개뿐일 때 격자 탐색은 같은 값을 반복해서 시도합니다. 랜덤 탐색은 같은 횟수로 각 축을 더 촘촘히 봅니다(Bergstra &amp; Bengio, 2012, 실험 3).</p>
-        <ul>
-          <li>학습률·감쇠는 <b>로그 척도</b>로 뽑는다.</li>
-          <li>시도 비용이 크면 Optuna 같은 <b>베이지안 최적화</b>나, 성능이 나쁜 시도를 일찍 끊는 <b>Hyperband·ASHA</b>를 쓴다.</li>
-        </ul>
-      </div>
-    </div>
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-add">보충</span> 실무 튜닝 순서</h3>
@@ -780,45 +732,105 @@ for trial in range(20):
 best = min(results, key=lambda r: r[0])</pre>
     </div>
 
-    <div class="speech">
-      <p><b>하이퍼파라미터</b>는 가중치처럼 학습되는 값이 아니라 학습 전에 정하고 검증 데이터로 고르는 설정값입니다.</p>
-      <p>크게 네 묶음으로, 층 수와 너비·은닉층 활성화 같은 <b>모델 구조</b>, 학습률·옵티마이저·스케줄·배치 크기 같은 <b>최적화</b>, 드롭아웃·가중치 감쇠·조기 종료 같은 <b>규제</b>, 그리고 <b>데이터 증강</b>이 있습니다.</p>
-      <p>가장 영향이 큰 것은 대개 <b>학습률</b>이라 로그 척도로 가장 먼저 넓게 탐색하고, 배치 크기는 메모리와 속도로 먼저 정한 뒤 바꾸면 학습률을 다시 맞춥니다. 드롭아웃은 학습 중에만 무작위로 출력을 끄는 규제이고, Adam을 쓸 때는 AdamW로 감쇠를 분리합니다.</p>
-      <p>탐색은 격자보다 랜덤이나 베이지안 최적화가 효율적이고, 모든 선택은 검증 데이터로 하며 테스트는 마지막에 한 번만 씁니다.</p>
+    <div class="cardstack">
+      <div class="card add"><div class="k">보충 · 배치 크기는 먼저 고정한다</div><h4>검증 성능용 튜닝 대상이 아니다</h4>
+        <p>Google의 Deep Learning Tuning Playbook은 배치 크기를 <b>하드웨어와 학습 시간</b>으로 정하고, 검증 성능을 높이려고 튜닝하지 말라고 권합니다. 학습률·규제를 다시 맞추고 스텝 수가 충분하면 배치 크기가 달라도 비슷한 성능에 도달하기 때문입니다(Shallue 외, 2018).</p>
+        <p>배치를 k배로 키울 때 학습률도 k배로 하고 warm-up을 두는 <b>선형 스케일링 규칙</b>(Goyal 외, 2017)은 출발점일 뿐 항상 성립하지는 않습니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · Adam과 L2는 다르다</div><h4>AdamW를 쓰는 이유</h4>
+        <ul>
+          <li><b>SGD</b>: 손실에 L2 항을 더하는 것과 가중치 감쇠가 같다.</li>
+          <li><b>Adam</b>: L2 기울기도 적응형 분모로 나뉘어, 기울기가 큰 가중치일수록 덜 줄어든다.</li>
+        </ul>
+        <p>감쇠를 갱신에서 분리한 <b>AdamW</b>(Loshchilov &amp; Hutter, 2019)가 이를 바로잡았고, 실험 2도 AdamW 방식입니다.</p>
+        <p>또 우리말 "정규화"는 regularization(규제, 이 문항의 의미)과 normalization(배치 정규화, 입력 표준화)을 함께 가리키므로 영어로 구분해 두면 좋습니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 탐색 방법</div><h4>격자보다 랜덤, 그다음 베이지안</h4>
+        <p>중요한 하이퍼파라미터가 몇 개뿐일 때 격자 탐색은 같은 값을 반복해서 시도합니다. 랜덤 탐색은 같은 횟수로 각 축을 더 촘촘히 봅니다(Bergstra &amp; Bengio, 2012, 실험 3).</p>
+        <ul>
+          <li>학습률·감쇠는 <b>로그 척도</b>로 뽑는다.</li>
+          <li>시도 비용이 크면 Optuna 같은 <b>베이지안 최적화</b>나, 성능이 나쁜 시도를 일찍 끊는 <b>Hyperband·ASHA</b>를 쓴다.</li>
+        </ul>
+      </div>
     </div>
+
+    <div class="note fix">
+      <b class="t">정정 · 실습 해설의 설명 중 사실과 다른 부분</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">드롭아웃은 과적합을 방지하기 위해 일부 뉴런을 랜덤하게 제거하는 방식이고</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>뉴런을 영구히 없애는 것이 아닙니다.</p>
+          <ul>
+            <li><b>학습할 때만</b>: 매 스텝 새로 뽑은 일부 뉴런의 출력을 0으로 만들고, 남은 출력은 1/(1−p)배로 키워 기댓값을 맞춥니다(역 드롭아웃, Keras·PyTorch 방식).</li>
+            <li><b>추론할 때</b>: 모든 뉴런을 그대로 씁니다. 그래서 Keras는 <code>model.fit()</code> 중에만 드롭아웃이 켜지고 <code>predict()</code>·<code>evaluate()</code>에서는 꺼집니다.</li>
+          </ul>
+          <p>뉴런이나 가중치를 실제로 없애는 것은 <b>가지치기(pruning)</b>라는 다른 기법입니다.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">활성화 함수는 ReLU, sigmoid, tanh 등 여러 종류가 있는데, 문제의 특성과 데이터의 분포에 따라 적절히 선택해야 합니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>은닉층과 출력층의 기준이 다릅니다.</p>
+          <ul>
+            <li><b>은닉층</b>: 데이터 분포가 아니라 <b>기울기가 잘 흐르는지</b>로 고르며, ReLU 계열(트랜스포머는 GELU)이 기본입니다. 시그모이드·tanh는 깊은 망에서 기울기 소실을 일으키기 쉽습니다.</li>
+            <li><b>출력층</b>: <b>문제 유형</b>이 정합니다(이진 분류 시그모이드, 다중 분류 소프트맥스, 회귀 항등 함수).</li>
+          </ul>
+          <p>즉 "데이터 분포에 따라 고른다"는 기준은 어느 쪽에도 맞지 않습니다.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <span><span class="lbl-was">원래</span><span class="was" style="display:inline">레이어 수가 너무 적으면 과소적합될 가능성이 있고, 너무 많으면 과적합이 발생할 수 있으므로</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>층을 많이 쌓을 때 먼저 생기는 문제는 과적합이 아니라 <b>학습 자체가 어려워지는 것</b>일 수 있습니다.</p>
+          <p>ResNet 논문(He 외, 2016)에서 잔차 연결 없는 56층 망은 20층 망보다 <b>훈련 오차</b>가 더 높았습니다. 이것은 외운 것이 아니라 최적화가 안 된 것이고, 잔차 연결과 정규화 층(배치·레이어 정규화)으로 해결합니다.</p>
+          <p>또 지금의 큰 신경망은 파라미터가 데이터보다 훨씬 많아도 규제·데이터 증강과 함께 잘 일반화합니다. 그래서 "크면 과적합"보다 <b>"크면 계산이 늘고, 규제와 검증이 더 중요해진다"</b>가 정확합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="q2"></div>
     </div>
+
   </section>
 
   <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
+
     <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>학습 데이터에서는 정확도 99퍼센트가 나오는데, 테스트 데이터에서는 70퍼센트밖에 나오지 않는 모델을 넘겨받았어요. 어떤 원인을 의심하고, 어떤 방법으로 개선을 시도할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>1순위 의심은 <mark>과적합</mark>이지만, 먼저 <b>측정이 맞는지</b>(기준선, 같은 조건의 평가, 훈련 쪽 누수)와 <b>두 데이터가 같은 분포인지</b>를 확인한다.</p>
-      <p>가장 빠른 구분법은 <mark>훈련 데이터 안에서 잰 교차 검증(CV) 점수</mark>다.</p>
-      <ul>
-        <li><b>CV도 테스트처럼 낮으면</b>: 과적합</li>
-        <li><b>CV는 높은데 테스트만 낮으면</b>: <mark>훈련·테스트 차이(누수나 분포 변화)</mark>라서 규제를 늘려도 고쳐지지 않는다</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>1순위 의심은 <b>과적합</b>이지만, 규제를 늘리기 전에 측정이 맞는지(기준선, 같은 조건의 평가)와 <b>누수 · 분포 차이</b>부터 확인합니다.</p>
+      <p>가장 빠른 구분법은 훈련 데이터 안에서 잰 <mark>교차 검증(CV) 점수</mark>입니다. CV도 테스트처럼 낮으면 과적합이고, CV는 높은데 테스트만 낮으면 누수나 분포 변화라서 규제로는 고쳐지지 않습니다.</p>
+      <p>분포 차이는 <b>적대적 검증</b>으로 확인하고, 과적합이면 복잡도를 줄이고 드롭아웃 · 가중치 감쇠 · 조기 종료 · 증강을, 누수나 분포 변화면 특징과 분할 방식을 고칩니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
-    <div class="flow">
-      <div class="step"><b>기준선과 지표</b><span>다수 클래스 비율, 혼동행렬. 70%가 기준선이면 아무것도 못 배운 것</span></div>
-      <div class="step"><b>같은 조건으로 재기</b><span>훈련 점수도 <code>evaluate()</code>로, 같은 전처리 파이프라인으로</span></div>
-      <div class="step"><b>CV vs 테스트</b><span>훈련 CV 점수와 테스트 점수 비교, 적대적 검증으로 분포 확인</span></div>
-      <div class="step"><b>원인별 처방</b><span>과적합 → 규제·데이터. 누수 → 특징 제거. 분포 변화 → 데이터·분할 재설계</span></div>
+    <div class="block">
+      <h3><span class="badge b-core">대표 표</span> 세 점수의 패턴으로 원인 좁히기</h3>
+      <p class="muted" style="font-size:14px">증상과 원인이 1:1로 정해지지는 않습니다. 어디부터 볼지 정하는 진단 순서로 쓰고, 실제 원인은 확인 방법으로 검증합니다.</p>
+      <div class="tbl"><table style="min-width:860px" aria-label="세 점수의 패턴으로 원인 좁히기">
+        <thead><tr><th style="width:21%">패턴 (훈련 / CV / 테스트)</th><th style="width:22%">의심 원인</th><th style="width:28%">확인 방법</th><th>개선</th></tr></thead>
+        <tbody>
+          <tr><td><b>99 / 71 / 70</b><br><span class="muted" style="font-size:12.5px">CV ≈ 테스트</span></td><td>과적합 (분산이 큼)</td><td>복잡도별 검증 곡선, 데이터 수별 학습 곡선. 데이터를 늘릴수록 격차가 줄면 데이터 추가가 효과적</td><td>복잡도 줄이기(깊이·층·k), 드롭아웃·감쇠, 조기 종료, 증강·데이터 추가, 앙상블</td></tr>
+          <tr><td><b>99 / 98 / 70</b><br><span class="muted" style="font-size:12.5px">CV ≫ 테스트</span></td><td>훈련 쪽 누수, 또는 훈련·테스트 분포 차이</td><td>특징별로 "예측 시점에 이 값을 알 수 있나" 점검. 적대적 검증으로 구분이 잘 되는 특징 찾기</td><td>누수 특징 제거, 타깃 인코딩은 out-of-fold로. 분포 변화면 최근 데이터 확보, 시간 순 분할, 재가중</td></tr>
+          <tr><td><b>테스트 ≈ 다수 클래스 비율</b></td><td>사실상 아무것도 못 배움, 정확도가 맞지 않는 지표</td><td>기준선(다수 클래스, 단순 규칙)과 비교, 혼동행렬·클래스별 재현율</td><td>PR-AUC·F1·재현율 등 목적에 맞는 지표, 클래스 가중치, 임곗값 조정</td></tr>
+          <tr><td><b>훈련 점수만 학습 로그에서 가져옴</b></td><td>측정 조건이 다름</td><td>훈련 데이터도 <code>model.evaluate()</code>로 다시 잼(드롭아웃·증강 꺼진 상태)</td><td>같은 조건, 같은 지표로 비교</td></tr>
+          <tr><td><b>테스트만 따로 전처리</b></td><td>파이프라인 불일치 (테스트에 <code>fit_transform</code>, 범주 매핑·열 순서 차이)</td><td>훈련에서 학습한 변환을 저장해 테스트에 <code>transform</code>만 했는지 확인</td><td><code>Pipeline</code>으로 전처리와 모델을 묶음</td></tr>
+          <tr><td><b>CV는 높은데 그룹이 겹침</b></td><td>같은 고객·환자·세션의 행이 폴드 양쪽에 있음</td><td>ID 기준으로 겹침 확인</td><td><code>GroupKFold</code>, 시간 데이터는 <code>TimeSeriesSplit</code></td></tr>
+        </tbody>
+      </table></div>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-gap">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 4</span> 같은 "훈련 높음, 테스트 낮음"을 세 원인으로 만들어 구분하기 <span class="tag-ex">예시 데이터 · 가상의 이탈 예측, 학습 300명 · 테스트 1,000명, 라벨 잡음 10%</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>상황(A 같은 분포 · B 누수 특징 포함 · C 테스트 분포 이동), 이웃 수 k</dd><dt>관찰할 결과</dt><dd>훈련 · CV · 테스트 정확도, 적대적 검증 AUC, 훈련과 테스트를 가장 잘 구분하는 특징</dd><dt>해석 범위</dt><dd>k-NN과 특징 2개짜리 가상 데이터입니다. 실제 데이터에서는 원인이 섞여 나타날 수 있으므로 패턴은 어디부터 볼지 정하는 진단 순서로만 씁니다</dd></dl>
           <p>특징은 가입 기간과 월 이용량(표준화한 값)이고, 이탈 여부는 곡선 경계로 정해집니다. 이 페이지에서 k-최근접 이웃(k-NN)을 학습하고 다음 네 값을 계산합니다.</p>
           <ul>
             <li>훈련 정확도</li>
@@ -859,20 +871,13 @@ best = min(results, key=lambda r: r[0])</pre>
       <p class="insight" id="gpMsg" aria-live="polite"></p>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 세 점수의 패턴으로 원인 좁히기</h3>
-      <p class="muted" style="font-size:14px">증상과 원인이 1:1로 정해지지는 않습니다. 어디부터 볼지 정하는 진단 순서로 쓰고, 실제 원인은 확인 방법으로 검증합니다.</p>
-      <div class="tbl"><table style="min-width:860px" aria-label="세 점수의 패턴으로 원인 좁히기">
-        <thead><tr><th style="width:21%">패턴 (훈련 / CV / 테스트)</th><th style="width:22%">의심 원인</th><th style="width:28%">확인 방법</th><th>개선</th></tr></thead>
-        <tbody>
-          <tr><td><b>99 / 71 / 70</b><br><span class="muted" style="font-size:12.5px">CV ≈ 테스트</span></td><td>과적합 (분산이 큼)</td><td>복잡도별 검증 곡선, 데이터 수별 학습 곡선. 데이터를 늘릴수록 격차가 줄면 데이터 추가가 효과적</td><td>복잡도 줄이기(깊이·층·k), 드롭아웃·감쇠, 조기 종료, 증강·데이터 추가, 앙상블</td></tr>
-          <tr><td><b>99 / 98 / 70</b><br><span class="muted" style="font-size:12.5px">CV ≫ 테스트</span></td><td>훈련 쪽 누수, 또는 훈련·테스트 분포 차이</td><td>특징별로 "예측 시점에 이 값을 알 수 있나" 점검. 적대적 검증으로 구분이 잘 되는 특징 찾기</td><td>누수 특징 제거, 타깃 인코딩은 out-of-fold로. 분포 변화면 최근 데이터 확보, 시간 순 분할, 재가중</td></tr>
-          <tr><td><b>테스트 ≈ 다수 클래스 비율</b></td><td>사실상 아무것도 못 배움, 정확도가 맞지 않는 지표</td><td>기준선(다수 클래스, 단순 규칙)과 비교, 혼동행렬·클래스별 재현율</td><td>PR-AUC·F1·재현율 등 목적에 맞는 지표, 클래스 가중치, 임곗값 조정</td></tr>
-          <tr><td><b>훈련 점수만 학습 로그에서 가져옴</b></td><td>측정 조건이 다름</td><td>훈련 데이터도 <code>model.evaluate()</code>로 다시 잼(드롭아웃·증강 꺼진 상태)</td><td>같은 조건, 같은 지표로 비교</td></tr>
-          <tr><td><b>테스트만 따로 전처리</b></td><td>파이프라인 불일치 (테스트에 <code>fit_transform</code>, 범주 매핑·열 순서 차이)</td><td>훈련에서 학습한 변환을 저장해 테스트에 <code>transform</code>만 했는지 확인</td><td><code>Pipeline</code>으로 전처리와 모델을 묶음</td></tr>
-          <tr><td><b>CV는 높은데 그룹이 겹침</b></td><td>같은 고객·환자·세션의 행이 폴드 양쪽에 있음</td><td>ID 기준으로 겹침 확인</td><td><code>GroupKFold</code>, 시간 데이터는 <code>TimeSeriesSplit</code></td></tr>
-        </tbody>
-      </table></div>
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="flow">
+      <div class="step"><b>기준선과 지표</b><span>다수 클래스 비율, 혼동행렬. 70%가 기준선이면 아무것도 못 배운 것</span></div>
+      <div class="step"><b>같은 조건으로 재기</b><span>훈련 점수도 <code>evaluate()</code>로, 같은 전처리 파이프라인으로</span></div>
+      <div class="step"><b>CV vs 테스트</b><span>훈련 CV 점수와 테스트 점수 비교, 적대적 검증으로 분포 확인</span></div>
+      <div class="step"><b>원인별 처방</b><span>과적합 → 규제·데이터. 누수 → 특징 제거. 분포 변화 → 데이터·분할 재설계</span></div>
     </div>
 
     <div class="codewrap">
@@ -897,25 +902,6 @@ adv.fit(X_adv, y_adv)
 print(pd.Series(adv.feature_importances_, X_adv.columns).nlargest(5))   <span class="c"># 구분에 쓰인 특징</span></pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 누수가 점수를 움직이는 방향을 구분해야 한다</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">훈련 데이터와 테스트 데이터가 중복되지 않았는가? … 전체 데이터에 스케일링이나 결측치 처리를 먼저 적용한 뒤 데이터를 나눴다면 데이터 누수가 발생할 수 있습니다. (테스트 70%의 원인 후보로 제시)</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>점검 항목 자체는 맞지만, 이 두 가지는 <b>테스트 점수를 부풀리는 방향</b>으로 작용합니다. 테스트 정보가 훈련에 섞이면 테스트가 실제보다 좋아 보이므로 "테스트가 낮다"는 증상의 원인이 될 수 없고, 오히려 실제 격차가 70%보다 더 클 수 있다는 경고입니다.</p>
-          <p>이 증상과 맞는 것은 <b>훈련 점수만 부풀리는 누수</b>입니다.</p>
-          <ul>
-            <li>예측 시점 이후에 생기는 특징 (실험 4의 해지 상담 기록)</li>
-            <li>행 자신의 정답이 들어간 타깃 인코딩 (out-of-fold 없이 계산)</li>
-            <li>정답과 거의 일대일인 ID성 특징</li>
-          </ul>
-          <p>반대로 테스트 점수를 낮추는 측정 오류는 테스트에 따로 <code>fit_transform</code>을 한 경우처럼 <b>전처리가 서로 다른 경우</b>입니다.</p>
-        </div>
-      </div>
-    </div>
-
     <div class="cardstack">
       <div class="card add"><div class="k">보충 · 99%가 문제인 것은 아니다</div><h4>격차와 상한을 같이 본다</h4>
         <p>트리 앙상블이나 큰 신경망은 훈련 정확도 100%도 흔합니다. 문제는 <b>격차</b>입니다.</p>
@@ -934,37 +920,63 @@ print(pd.Series(adv.feature_importances_, X_adv.columns).nlargest(5))   <span cl
       </div>
     </div>
 
-    <div class="speech">
-      <p>훈련 99%, 테스트 70%라면 <b>과적합</b>을 가장 먼저 의심하지만, 바로 규제를 늘리기 전에 세 가지를 확인하겠습니다.</p>
-      <p>첫째, 다수 클래스 비율과 혼동행렬로 70%가 <b>기준선</b>보다 나은지, 훈련 점수를 테스트와 같은 조건과 같은 전처리로 쟀는지 봅니다. 둘째, 훈련 데이터로 <b>교차 검증</b>을 해서 CV 점수가 테스트처럼 낮으면 과적합, CV는 높은데 테스트만 낮으면 누수나 분포 차이로 봅니다. 셋째, 예측 시점에 알 수 없는 특징이나 out-of-fold 없이 만든 타깃 인코딩을 찾고, <b>적대적 검증</b>으로 훈련과 테스트가 구분되는지 확인합니다.</p>
-      <p>과적합이면 모델 복잡도를 줄이고 드롭아웃·가중치 감쇠·조기 종료, 데이터 증강을 적용하고, 누수나 분포 변화면 특징과 분할 방식을 고칩니다. 판단은 끝까지 검증 데이터로 하고, 테스트는 마지막에만 씁니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 누수가 점수를 움직이는 방향을 구분해야 한다</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">훈련 데이터와 테스트 데이터가 중복되지 않았는가? … 전체 데이터에 스케일링이나 결측치 처리를 먼저 적용한 뒤 데이터를 나눴다면 데이터 누수가 발생할 수 있습니다. (테스트 70%의 원인 후보로 제시)</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>점검 항목 자체는 맞지만, 이 두 가지는 <b>테스트 점수를 부풀리는 방향</b>으로 작용합니다. 테스트 정보가 훈련에 섞이면 테스트가 실제보다 좋아 보이므로 "테스트가 낮다"는 증상의 원인이 될 수 없고, 오히려 실제 격차가 70%보다 더 클 수 있다는 경고입니다.</p>
+          <p>이 증상과 맞는 것은 <b>훈련 점수만 부풀리는 누수</b>입니다.</p>
+          <ul>
+            <li>예측 시점 이후에 생기는 특징 (실험 4의 해지 상담 기록)</li>
+            <li>행 자신의 정답이 들어간 타깃 인코딩 (out-of-fold 없이 계산)</li>
+            <li>정답과 거의 일대일인 ID성 특징</li>
+          </ul>
+          <p>반대로 테스트 점수를 낮추는 측정 오류는 테스트에 따로 <code>fit_transform</code>을 한 경우처럼 <b>전처리가 서로 다른 경우</b>입니다.</p>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m1"></div>
     </div>
+
   </section>
 
   <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
+
     <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>은행에서 대출 승인 여부를 예측하는 모델을 만들고 있어요. 법적으로 왜 거절되었는지를 고객에게 설명할 수 있어야 해요. 단일 결정 트리와 랜덤 포레스트나 그레이디언트 부스팅 중 어떤 모델을 선택할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>둘 중에서는 <mark>깊이를 제한한 단일 결정 트리</mark>다. 모델 자체가 규칙이라 거절 경로를 그대로 보여 줄 수 있기 때문이다.</p>
-      <p>다만 트리는 재학습할 때마다 분할 기준값이 움직여 같은 고객의 결정이 뒤바뀌기 쉽고, 위험 순위를 거칠게만 매긴다. 그래서 실무에서는 다음을 함께 검토한다.</p>
-      <ul>
-        <li><mark>로지스틱 점수표나 단조 제약을 건 부스팅</mark>처럼 처음부터 해석 가능한 모델</li>
-        <li>앙상블에 SHAP을 붙인다면, <b>사유가 모델을 충실히 반영하는지 검증</b></li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>둘 중에서는 <b>깊이를 제한한 단일 결정 트리</b>를 고릅니다. 모델 자체가 if-then 규칙이라 거절 경로가 곧 설명이 되고, 앙상블에 붙인 SHAP은 출력의 분해일 뿐 결정 규칙이 아니기 때문입니다.</p>
+      <p>다만 트리는 위험 등급이 거칠고 <mark>재학습마다 분할 기준이 움직여</mark> 같은 고객의 결정과 사유가 바뀔 수 있으므로, 로지스틱 점수표나 단조 제약 부스팅도 함께 비교합니다.</p>
+      <p>최종 선택은 탐지 성능, 시간에 따른 안정성, 집단별 공정성, 재학습 후 사유 변화로 검증합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
+    <div class="block">
+      <h3><span class="badge b-core">대표 표</span> 후보 모델 비교</h3>
+      <div class="tbl"><table style="min-width:860px" aria-label="후보 모델 비교">
+        <thead><tr><th style="width:17%">모델</th><th style="width:23%">설명 방식</th><th style="width:21%">장점</th><th style="width:21%">약점</th><th>거절 사유의 일관성</th></tr></thead>
+        <tbody>
+          <tr><td><b>깊이 제한 결정 트리</b></td><td>모델 자체가 규칙. 도착한 리프까지의 경로</td><td>설명이 모델과 정확히 일치한다. 그림 한 장으로 감사 가능</td><td>정확도가 낮고, 리프 수만큼의 거친 위험 등급만 낸다. 재학습 때 구조가 크게 바뀔 수 있다</td><td>한 모델 안에서는 완전히 일관적. 모델 버전 사이에서는 불안정</td></tr>
+          <tr><td><b>로지스틱 점수표</b><br><span class="muted" style="font-size:12.5px">구간화 + 로지스틱 회귀</span></td><td>특징별 점수의 합. 감점이 큰 항목이 사유</td><td>신용평가에서 오래 쓰인 방식. 순위 성능이 안정적이고 사유가 바로 나온다</td><td>비선형·상호작용은 구간화나 파생 변수로 사람이 넣어야 한다</td><td>계수가 연속적으로 변해 재학습에도 비교적 안정적</td></tr>
+          <tr><td><b>단조 제약 GBDT · EBM</b></td><td>제약을 건 부스팅, 특징별 형태 함수의 합(EBM)</td><td>앙상블에 가까운 성능과 해석 가능성. "부채가 늘면 위험이 줄지 않는다"를 보장</td><td>설정과 검증이 더 필요하다. 상호작용 항은 해석이 어려워진다</td><td>제약 덕분에 사유 방향이 뒤집히지 않는다</td></tr>
+          <tr><td><b>랜덤 포레스트 · GBM + SHAP</b></td><td>사후 설명. 예측을 특징별 기여로 분해</td><td>보통 정확도가 가장 높다</td><td>설명은 결정 규칙이 아니라 출력의 분해다. 배경 데이터와 특징 간 상관에 따라 값이 바뀐다</td><td>이유 코드 체계와 충실도·안정성 검증이 필요</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-loan">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 5</span> 한 신청자의 거절 사유를 두 모델로 만들어 보기 <span class="tag-ex">예시 데이터 · 가상의 대출 신청자 3,000명, 특징 4개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>신청자, 거절 기준 부도 확률, 트리 최대 깊이, 학습 데이터 다시 뽑기</dd><dt>관찰할 결과</dt><dd>두 모델의 부도 확률 · 승인 여부 · 거절 사유, 반사실 설명, 재학습 후 결정과 사유 1순위가 바뀐 비율</dd><dt>해석 범위</dt><dd>특징 4개짜리 가상 신청자 데이터입니다. 실제 신용평가의 사유 통지 기준이나 법적 판단을 대신하지 않습니다</dd></dl>
           <p>이 페이지에서 같은 데이터로 두 모델을 학습합니다.</p>
           <ul>
             <li><b>로지스틱 점수표</b>: IRLS로 적합</li>
@@ -1008,44 +1020,7 @@ print(pd.Series(adv.feature_importances_, X_adv.columns).nlargest(5))   <span cl
       <p class="insight" id="lnMsg" aria-live="polite"></p>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 후보 모델 비교</h3>
-      <div class="tbl"><table style="min-width:860px" aria-label="후보 모델 비교">
-        <thead><tr><th style="width:17%">모델</th><th style="width:23%">설명 방식</th><th style="width:21%">장점</th><th style="width:21%">약점</th><th>거절 사유의 일관성</th></tr></thead>
-        <tbody>
-          <tr><td><b>깊이 제한 결정 트리</b></td><td>모델 자체가 규칙. 도착한 리프까지의 경로</td><td>설명이 모델과 정확히 일치한다. 그림 한 장으로 감사 가능</td><td>정확도가 낮고, 리프 수만큼의 거친 위험 등급만 낸다. 재학습 때 구조가 크게 바뀔 수 있다</td><td>한 모델 안에서는 완전히 일관적. 모델 버전 사이에서는 불안정</td></tr>
-          <tr><td><b>로지스틱 점수표</b><br><span class="muted" style="font-size:12.5px">구간화 + 로지스틱 회귀</span></td><td>특징별 점수의 합. 감점이 큰 항목이 사유</td><td>신용평가에서 오래 쓰인 방식. 순위 성능이 안정적이고 사유가 바로 나온다</td><td>비선형·상호작용은 구간화나 파생 변수로 사람이 넣어야 한다</td><td>계수가 연속적으로 변해 재학습에도 비교적 안정적</td></tr>
-          <tr><td><b>단조 제약 GBDT · EBM</b></td><td>제약을 건 부스팅, 특징별 형태 함수의 합(EBM)</td><td>앙상블에 가까운 성능과 해석 가능성. "부채가 늘면 위험이 줄지 않는다"를 보장</td><td>설정과 검증이 더 필요하다. 상호작용 항은 해석이 어려워진다</td><td>제약 덕분에 사유 방향이 뒤집히지 않는다</td></tr>
-          <tr><td><b>랜덤 포레스트 · GBM + SHAP</b></td><td>사후 설명. 예측을 특징별 기여로 분해</td><td>보통 정확도가 가장 높다</td><td>설명은 결정 규칙이 아니라 출력의 분해다. 배경 데이터와 특징 간 상관에 따라 값이 바뀐다</td><td>이유 코드 체계와 충실도·안정성 검증이 필요</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="cardstack">
-      <div class="card add"><div class="k">보충 · 경로 ≠ 거절 사유</div><h4>위험한 쪽으로 간 조건만 사유다</h4>
-        <p>트리 경로에는 "연체 0회 이하"처럼 신청자에게 <b>유리했던</b> 조건도 들어 있습니다. 거절 사유는 각 분할에서 부도율이 높은 쪽으로 간 조건만 골라야 하고, 실험 5의 트리 사유가 그렇게 만든 것입니다.</p>
-        <p>또 사유를 두 종류로 나눠 알려 주는 것이 좋습니다.</p>
-        <ul>
-          <li><b>당장 바꿀 수 없는 사유</b>: 연체 기록</li>
-          <li><b>고객이 행동할 수 있는 사유</b>: 부채 비율 (반사실 설명)</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 재학습 불안정성</div><h4>트리의 약점이 결정에 그대로 나온다</h4>
-        <p>위클리 3 실험 1에서 본 것처럼, 트리는 데이터가 조금만 바뀌어도 분할 기준값과 위쪽 분할이 바뀝니다. 같은 고객이 모델 버전에 따라 승인과 거절을 오가거나 "DTI 45% 초과", "DTI 57% 초과"처럼 다른 기준을 들으면 감사와 민원 대응이 어렵습니다.</p>
-        <p>실험 5의 "다시 뽑기"로 점수표와 비교해 보세요. 모델을 바꿀 때는 <b>결정과 사유가 바뀐 고객 비율</b>을 출시 기준에 넣습니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 공정성 점검</div><h4>보호 특성을 빼는 것만으로는 부족하다</h4>
-        <p>작성 답안대로 우편번호처럼 보호 특성을 간접적으로 드러내는 <b>대리 변수</b>가 있을 수 있습니다. 그래서 다음을 함께 봅니다.</p>
-        <ul>
-          <li>집단별 승인율</li>
-          <li>같은 위험 수준에서의 승인율 차이</li>
-          <li>집단별 오류율 (실제로 갚을 고객을 거절한 비율)</li>
-        </ul>
-        <p>공정성 지표들은 동시에 모두 만족시킬 수 없으므로, 어떤 기준을 쓸지 업무·법무와 미리 정합니다.</p>
-      </div>
-    </div>
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-add">보충</span> 설명 의무의 근거 (2026년 10월 기준 요약)</h3>
@@ -1082,17 +1057,37 @@ import shap
 sv = shap.TreeExplainer(gbm).shap_values(X_rejected)</pre>
     </div>
 
-    <div class="speech">
-      <p>설명 의무가 법적 조건이라면 둘 중에서는 <b>깊이를 제한한 단일 결정 트리</b>를 고르겠습니다. 모델 자체가 if-then 규칙이라, 고객이 어떤 조건 때문에 거절됐는지 모델과 정확히 일치하는 설명을 줄 수 있기 때문입니다.</p>
-      <p>랜덤 포레스트나 부스팅은 보통 더 정확하지만 수백 개 트리의 합이라, SHAP 같은 사후 설명은 출력의 분해일 뿐 결정 규칙이 아니고 사유의 충실도를 따로 검증해야 합니다.</p>
-      <p>다만 트리는 위험 등급이 거칠고 재학습 때마다 분할 기준이 움직여 같은 고객의 결정과 사유가 달라질 수 있습니다. 그래서 실무에서는 <b>로지스틱 점수표나 단조 제약을 건 부스팅</b>처럼 처음부터 해석 가능한 모델을 함께 비교하겠습니다.</p>
-      <p>최종 선택은 부도 탐지 성능, 시간에 따른 안정성, 집단별 공정성, 그리고 재학습 후 사유가 얼마나 바뀌는지까지 검증하고, 법무와 함께 사유 통지 체계를 확정한 뒤 하겠습니다.</p>
+    <div class="cardstack">
+      <div class="card add"><div class="k">보충 · 경로 ≠ 거절 사유</div><h4>위험한 쪽으로 간 조건만 사유다</h4>
+        <p>트리 경로에는 "연체 0회 이하"처럼 신청자에게 <b>유리했던</b> 조건도 들어 있습니다. 거절 사유는 각 분할에서 부도율이 높은 쪽으로 간 조건만 골라야 하고, 실험 5의 트리 사유가 그렇게 만든 것입니다.</p>
+        <p>또 사유를 두 종류로 나눠 알려 주는 것이 좋습니다.</p>
+        <ul>
+          <li><b>당장 바꿀 수 없는 사유</b>: 연체 기록</li>
+          <li><b>고객이 행동할 수 있는 사유</b>: 부채 비율 (반사실 설명)</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 재학습 불안정성</div><h4>트리의 약점이 결정에 그대로 나온다</h4>
+        <p>위클리 3 실험 1에서 본 것처럼, 트리는 데이터가 조금만 바뀌어도 분할 기준값과 위쪽 분할이 바뀝니다. 같은 고객이 모델 버전에 따라 승인과 거절을 오가거나 "DTI 45% 초과", "DTI 57% 초과"처럼 다른 기준을 들으면 감사와 민원 대응이 어렵습니다.</p>
+        <p>실험 5의 "다시 뽑기"로 점수표와 비교해 보세요. 모델을 바꿀 때는 <b>결정과 사유가 바뀐 고객 비율</b>을 출시 기준에 넣습니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 공정성 점검</div><h4>보호 특성을 빼는 것만으로는 부족하다</h4>
+        <p>작성 답안대로 우편번호처럼 보호 특성을 간접적으로 드러내는 <b>대리 변수</b>가 있을 수 있습니다. 그래서 다음을 함께 봅니다.</p>
+        <ul>
+          <li>집단별 승인율</li>
+          <li>같은 위험 수준에서의 승인율 차이</li>
+          <li>집단별 오류율 (실제로 갚을 고객을 거절한 비율)</li>
+        </ul>
+        <p>공정성 지표들은 동시에 모두 만족시킬 수 없으므로, 어떤 기준을 쓸지 업무·법무와 미리 정합니다.</p>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m2"></div>
     </div>
+
   </section>
 
   <!-- ===================== 총정리 ===================== -->

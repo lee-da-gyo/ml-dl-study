@@ -445,6 +445,11 @@ body.pres-on{overflow:hidden}
 @media print{.presline,[data-pres-open]{display:none}}
 /* 휴대폰 폭에서 그림 글자가 너무 작아지지 않게: 그림은 600px 아래로 줄이지 않고 그림 상자 안에서 가로로 넘긴다 */
 @media (max-width:640px){.fig .svgbox svg{min-width:600px}.fig{overscroll-behavior-x:contain}}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -462,7 +467,7 @@ body.pres-on{overflow:hidden}
     <div class="eyebrow">WEEKLY PAPER 13 · 자연어 처리: 텍스트를 벡터로 바꿀 때 사라지는 것</div>
     <h1>TF-IDF · 부정어 처리 · 단어 순서와 문맥 표현</h1>
     <p>서술형 질문 1문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 질문의 의도 → 원인과 분석 → 해결방안 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈 → 발표 준비</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검 → 발표 준비</b></p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
       <span><span class="badge b-add">보충</span> 기본 답변에 더하면 좋은 내용</span>
@@ -481,136 +486,30 @@ body.pres-on{overflow:hidden}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>'이 영화 정말 좋아요'와 '이 영화 정말 안 좋아요'를 TF-IDF로 벡터화하면 두 문장이 아주 비슷한 벡터가 돼요. 정반대 의미인데 왜 그럴까요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>TF-IDF는 <mark>Bag-of-Words(단어 가방)</mark>라 단어 <b>순서</b>와 수식 관계를 버리고 개수만 셉니다. 두 문장은 '이 · 영화 · 정말 · 좋아요'를 공유하고 <b>'안' 한 단어</b>만 다른데, sklearn 기본 <code>token_pattern</code>은 두 글자 이상만 남겨 그 '안'마저 버리므로 두 벡터는 <b>완전히 같아져 코사인 유사도가 <span data-fill="cos-d2">–</span></b>입니다.</p>
-      <ul>
-        <li><b>진단</b>: <code>build_analyzer()</code>로 '안'이 토큰으로 남는지부터 봅니다. 불용어 · 띄어쓰기 · 긴 부정은 원인 표에서 다룹니다.</li>
-        <li><b>대응</b>: 토큰화 · 불용어 수정 → <b>n-gram</b> · <b>NOT_ 결합</b> → <b>형태소 분석</b> → 감성 사전 · 임베딩 → <b>BERT</b> 순으로 비용을 올리고, <b>부정 대조쌍 정확도</b>로 확인합니다.</li>
-      </ul>
-    </div>
-
-    <div class="part">1 · 질문의 의도</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
-      <div class="grid">
-        <div class="card"><div class="k">역량 1 · 표현의 가정</div><h4>TF-IDF가 무엇을 담고 무엇을 버리는가</h4>
-          <p>Bag-of-Words는 순서와 단어 사이의 관계를 버린다는 점, 그래서 <b>단어가 거의 같은 두 문장</b>은 뜻이 반대여도 가깝다는 점을 설명할 수 있는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 2 · 전처리 디버깅</div><h4>정보가 실제로 어디서 사라지는가</h4>
-          <p>라이브러리 기본값(<code>token_pattern</code>, 불용어 목록), 한국어 띄어쓰기와 활용처럼 <b>부정어가 파이프라인 어디서 없어지는지</b> 짚어 낼 수 있는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 3 · 해결과 검증</div><h4>비용에 맞는 해결책을 고르고 확인하는가</h4>
-          <p>n-gram부터 BERT까지 <b>비용과 효과</b>를 비교하고, "해결됐다"를 <b>어떤 지표</b>로 판단할지 말할 수 있는지 봅니다.</p></div>
-      </div>
-      <div class="tbl"><table style="min-width:640px" aria-label="질문자가 확인하려는 역량">
-        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>겉으로 묻는 것</b></td><td>반대 뜻인데 왜 벡터가 비슷한가요?</td></tr>
-          <tr><td><b>실제로 묻는 것</b></td><td>표현 방식이 <b>순서와 부정의 범위</b>를 못 담는다는 구조적 한계와, 그 한 단어조차 <b>토큰화 단계에서 사라지는</b> 실무적 원인을 구분해 설명하고, 감성 분류에 맞는 표현을 고른 뒤 <b>검증</b>까지 할 수 있는가</td></tr>
-        </tbody>
-      </table></div>
-      <h4>흔히 빠지는 오답 방향</h4>
-      <ul>
-        <li><b>"TF-IDF는 의미를 몰라서요"에서 멈추기</b>: 틀린 말은 아니지만, 왜 하필 이 두 문장이 비슷한지(공유 단어 4개 대 다른 단어 1개)와 실제로 '안'이 사라지는 지점을 말하지 못합니다.</li>
-        <li><b>바로 "BERT를 쓰면 됩니다"</b>: 원인 진단 없이 가장 비싼 해결책으로 건너뜁니다. 토큰화 설정 한 줄로 고쳐지는 부분과 문맥 모델이 필요한 부분을 나누지 못합니다.</li>
-        <li><b>"'안'은 드문 단어라 IDF가 커서 오히려 구분될 것"</b>: 기본 설정에서는 '안'이 <b>아예 없고</b>, 남아 있어도 리뷰 말뭉치에서는 자주 나와 IDF가 작아집니다(실험 1).</li>
-      </ul>
-    </div>
-
-    <div class="part">2 · 원인과 분석</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> Bag-of-Words: 순서를 버리고 개수만 센다</h3>
-      <figure class="fig" id="fig-bow">
-        <div class="svgbox"><svg viewBox="0 0 680 224" role="img" aria-label="문장 A와 B, 그리고 B의 단어 순서를 섞은 B프라임을 단어별 개수 표로 바꾸면 B와 B프라임은 완전히 같은 행이 되고, A와 B는 안 한 칸만 다르다"><text x="20" y="53" font-size="13" font-weight="700">A</text><rect x="40" y="34" width="34" height="28" rx="6" class="box"/><text x="57" y="53" text-anchor="middle" font-size="13">이</text><rect x="80" y="34" width="46" height="28" rx="6" class="box"/><text x="103" y="53" text-anchor="middle" font-size="13">영화</text><rect x="132" y="34" width="46" height="28" rx="6" class="box"/><text x="155" y="53" text-anchor="middle" font-size="13">정말</text><rect x="184" y="34" width="58" height="28" rx="6" class="box"/><text x="213" y="53" text-anchor="middle" font-size="13">좋아요</text><text x="20" y="105" font-size="13" font-weight="700">B</text><rect x="40" y="86" width="34" height="28" rx="6" class="box"/><text x="57" y="105" text-anchor="middle" font-size="13">이</text><rect x="80" y="86" width="46" height="28" rx="6" class="box"/><text x="103" y="105" text-anchor="middle" font-size="13">영화</text><rect x="132" y="86" width="46" height="28" rx="6" class="box"/><text x="155" y="105" text-anchor="middle" font-size="13">정말</text><rect x="184" y="86" width="34" height="28" rx="6" class="boxf"/><text x="201" y="105" text-anchor="middle" font-size="13" font-weight="700">안</text><rect x="224" y="86" width="58" height="28" rx="6" class="box"/><text x="253" y="105" text-anchor="middle" font-size="13">좋아요</text><text x="14" y="157" font-size="13" font-weight="700">B′</text><rect x="40" y="138" width="58" height="28" rx="6" class="box"/><text x="69" y="157" text-anchor="middle" font-size="13">좋아요</text><rect x="104" y="138" width="34" height="28" rx="6" class="boxf"/><text x="121" y="157" text-anchor="middle" font-size="13" font-weight="700">안</text><rect x="144" y="138" width="34" height="28" rx="6" class="box"/><text x="161" y="157" text-anchor="middle" font-size="13">이</text><rect x="184" y="138" width="46" height="28" rx="6" class="box"/><text x="207" y="157" text-anchor="middle" font-size="13">정말</text><rect x="236" y="138" width="46" height="28" rx="6" class="box"/><text x="259" y="157" text-anchor="middle" font-size="13">영화</text><text x="40" y="192" font-size="11.5" class="mut">B′ = B의 단어 순서를 섞은 문장</text><text x="40" y="208" font-size="11.5" class="mut">(뜻이 망가져도 같은 단어 가방)</text><path class="arr" d="M296,100 L334,100"/><polygon class="ahp" points="332,95 332,105 340,100"/><text x="318" y="86" text-anchor="middle" font-size="11.5" class="mut">개수만</text><rect x="554" y="30" width="54" height="146" rx="4" class="r2"/><text x="371" y="50" text-anchor="middle" font-size="11.5" class="mut">문장</text><text x="419" y="50" text-anchor="middle" font-size="12.5" font-weight="700">이</text><text x="473" y="50" text-anchor="middle" font-size="12.5" font-weight="700">영화</text><text x="527" y="50" text-anchor="middle" font-size="12.5" font-weight="700">정말</text><text x="581" y="50" text-anchor="middle" font-size="12.5" font-weight="700" class="taf">안</text><text x="635" y="50" text-anchor="middle" font-size="12.5" font-weight="700">좋아요</text><line x1="350" y1="62" x2="664" y2="62" class="ax"/><text x="371" y="88" text-anchor="middle" font-size="13" font-weight="700">A</text><text x="419" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">0</text><text x="635" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="371" y="124" text-anchor="middle" font-size="13" font-weight="700">B</text><text x="419" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">1</text><text x="635" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="371" y="160" text-anchor="middle" font-size="13" font-weight="700">B′</text><text x="419" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">1</text><text x="635" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="507" y="198" text-anchor="middle" font-size="12" font-weight="700">B와 B′는 같은 행 · A와 B는 '안' 한 칸만 다르다</text><text x="507" y="214" text-anchor="middle" font-size="11.5" class="mut">한 글자 토큰을 남기도록 설정했을 때의 개수</text></svg></div>
-        <figcaption>TF-IDF는 이 개수 표의 각 칸에 <b>IDF(드물수록 큰 값)</b>를 곱하고 행마다 길이를 1로 맞춘 것입니다. 곱하는 값만 바뀔 뿐 <b>"순서를 버리고 개수만 센다"</b>는 가정은 그대로입니다. 그래서 단어 구성이 거의 같은 두 문장은 뜻과 관계없이 가깝습니다.</figcaption>
-      </figure>
-      <div class="formula left">tfidf(t, d) = tf(t, d) × idf(t)
-idf(t) = ln( (1 + n) / (1 + df(t)) ) + 1</div>
-      <p class="muted" style="font-size:13.5px">sklearn 1.9.0 기본값(<code>smooth_idf=True</code>) 기준입니다. 미션 10은 1.9.1인데, 1.9.1 변경 사항에는 <code>TfidfVectorizer</code> · <code>LogisticRegression</code> 관련 항목이 없어 기본값이 같습니다. 기본값은 버전마다 바뀔 수 있어 <code>build_analyzer()</code>로 실제 토큰을 찍어 봅니다. n은 문서 수, df(t)는 단어 t가 나온 문서 수이고, 계산한 뒤 행마다 L2 정규화(길이 1)를 합니다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>TF-IDF는 순서를 버리는 <mark>Bag-of-Words</mark>라 네 단어를 공유하고 '안'만 다른 두 문장은 원래 가깝고, sklearn 기본 <code>token_pattern</code>은 한 글자 '안'까지 버려 <b>두 벡터가 완전히 같아집니다</b>(코사인 <span data-fill="cos-d2">–</span>).</p>
+      <p><b>미션 10에서 제가 한다면</b> 부정어를 불용어에서 빼고 NOT_를 붙이는 감성용 토크나이저를 따로 만들고, 한국어는 형태소 분석으로 띄어쓰기와 긴 부정을 정리하겠습니다.</p>
+      <p>판정은 dev 대조쌍의 쌍 정확도 차이와 95% CI, 주제 분류 macro F1 회귀로 하고, test는 마지막에 한 번만 씁니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 기본 token_pattern은 한 글자 단어를 버린다</h3>
+      <h3><span class="badge b-core">대표 그림</span> 기본 token_pattern이 한 글자 '안'을 버려 두 벡터가 같아진다</h3>
       <figure class="fig" id="fig-pattern">
         <div class="svgbox"><svg viewBox="0 0 680 252" role="img" aria-label="sklearn TfidfVectorizer의 기본 token_pattern은 두 글자 이상인 단어만 통과시키므로 이와 안이 버려지고, 두 문장 모두 영화 정말 좋아요 세 토큰만 남아 같은 벡터가 된다"><text x="136" y="22" text-anchor="middle" font-size="13" font-weight="700">A · 이 영화 정말 좋아요</text><text x="491" y="22" text-anchor="middle" font-size="13" font-weight="700">B · 이 영화 정말 안 좋아요</text><rect x="30" y="34" width="34" height="28" rx="6" class="boxd"/><text x="47" y="53" text-anchor="middle" font-size="13" class="mut">이</text><rect x="70" y="34" width="46" height="28" rx="6" class="box"/><text x="93" y="53" text-anchor="middle" font-size="13">영화</text><rect x="122" y="34" width="46" height="28" rx="6" class="box"/><text x="145" y="53" text-anchor="middle" font-size="13">정말</text><rect x="174" y="34" width="58" height="28" rx="6" class="box"/><text x="203" y="53" text-anchor="middle" font-size="13">좋아요</text><rect x="370" y="34" width="34" height="28" rx="6" class="boxd"/><text x="387" y="53" text-anchor="middle" font-size="13" class="mut">이</text><rect x="410" y="34" width="46" height="28" rx="6" class="box"/><text x="433" y="53" text-anchor="middle" font-size="13">영화</text><rect x="462" y="34" width="46" height="28" rx="6" class="box"/><text x="485" y="53" text-anchor="middle" font-size="13">정말</text><rect x="514" y="34" width="34" height="28" rx="6" class="boxd"/><text x="531" y="53" text-anchor="middle" font-size="13" class="taf" font-weight="700">안</text><rect x="554" y="34" width="58" height="28" rx="6" class="box"/><text x="583" y="53" text-anchor="middle" font-size="13">좋아요</text><path class="arr" d="M47,62 L47,84"/><text x="47" y="80" text-anchor="middle" font-size="13" class="taf" font-weight="700">✗</text><path class="arr" d="M93,62 L93,86"/><path class="arr" d="M145,62 L145,86"/><path class="arr" d="M203,62 L203,86"/><path class="arr" d="M387,62 L387,84"/><text x="387" y="80" text-anchor="middle" font-size="13" class="taf" font-weight="700">✗</text><path class="arr" d="M433,62 L433,86"/><path class="arr" d="M485,62 L485,86"/><path class="arr" d="M531,62 L531,84"/><text x="531" y="80" text-anchor="middle" font-size="13" class="taf" font-weight="700">✗</text><path class="arr" d="M583,62 L583,86"/><rect x="20" y="88" width="640" height="36" rx="8" class="boxa"/><text x="340" y="104" text-anchor="middle" font-size="12.5" font-weight="700">기본 token_pattern = (?u)\b\w\w+\b</text><text x="340" y="119" text-anchor="middle" font-size="11.5" class="mut">글자(\w)가 두 개 이상 이어진 덩어리만 토큰으로 인정한다 → 한 글자 단어는 통과 못 함</text><path class="arr" d="M93,124 L93,148"/><path class="arr" d="M145,124 L145,148"/><path class="arr" d="M203,124 L203,148"/><path class="arr" d="M433,124 L433,148"/><path class="arr" d="M485,124 L485,148"/><path class="arr" d="M541,124 L541,148"/><rect x="70" y="150" width="46" height="28" rx="6" class="boxg"/><text x="93" y="169" text-anchor="middle" font-size="13">영화</text><rect x="122" y="150" width="46" height="28" rx="6" class="boxg"/><text x="145" y="169" text-anchor="middle" font-size="13">정말</text><rect x="174" y="150" width="58" height="28" rx="6" class="boxg"/><text x="203" y="169" text-anchor="middle" font-size="13">좋아요</text><rect x="410" y="150" width="46" height="28" rx="6" class="boxg"/><text x="433" y="169" text-anchor="middle" font-size="13">영화</text><rect x="462" y="150" width="46" height="28" rx="6" class="boxg"/><text x="485" y="169" text-anchor="middle" font-size="13">정말</text><rect x="512" y="150" width="58" height="28" rx="6" class="boxg"/><text x="541" y="169" text-anchor="middle" font-size="13">좋아요</text><path class="arr" d="M151,178 L240,206"/><path class="arr" d="M491,178 L440,206"/><rect x="190" y="206" width="300" height="38" rx="8" class="boxf"/><text x="340" y="223" text-anchor="middle" font-size="13" font-weight="700">벡터 A = 벡터 B</text><text x="340" y="239" text-anchor="middle" font-size="12" font-family="var(--f-mono)">코사인 유사도 <tspan data-fill="cos-d2">–</tspan></text></svg></div>
-        <figcaption>'이'는 관형사(이 영화), '안'은 부정 부사인데, 정규식은 품사를 모르고 <b>글자 수</b>만 봅니다. 영어 문장이라면 'I', 'a'가 같은 이유로 사라지고, "don't"는 기본 정규식이 작은따옴표에서 끊어 <code>don</code>만 남깁니다(<code>t</code>는 한 글자라 버림).</figcaption>
-      </figure>
-      <pre>from sklearn.feature_extraction.text import TfidfVectorizer
-# 기본값 token_pattern=r"(?u)\b\w\w+\b"
-vec = TfidfVectorizer()
-analyze = vec.build_analyzer()
-print(analyze("이 영화 정말 안 좋아요"))
-# ['영화', '정말', '좋아요']  ← '이' · '안'이 없다
-
-# 한 글자 단어도 토큰으로
-vec1 = TfidfVectorizer(token_pattern=r"(?u)\b\w+\b")
-print(vec1.build_analyzer()("이 영화 정말 안 좋아요"))
-# ['이', '영화', '정말', '안', '좋아요']</pre>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (가능성 높은 순서)</h3>
-      <div class="tbl"><table style="min-width:880px" aria-label="의심할 원인과 확인 방법">
-        <thead><tr><th style="width:5%">순위</th><th style="width:24%">원인</th><th style="width:28%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td><b>토큰화가 '안'을 버림</b><br>기본 <code>token_pattern</code>은 두 글자 이상만</td><td>두 벡터가 <b>완전히 같다</b>(코사인 1.000), 어휘에 '안'이 없다</td><td><code>vec.build_analyzer()(문장)</code> 출력, <code>"안" in vec.vocabulary_</code></td></tr>
-          <tr><td>2</td><td><b>불용어 목록에 부정어가 들어 있음</b></td><td>영어에서 not · no · never가 사라진다. 직접 만든 한국어 목록에 '안' · '못' · '않'이 섞여 있다</td><td><code>"not" in ENGLISH_STOP_WORDS</code>(sklearn), <code>"not" in stopwords.words("english")</code>(NLTK) → 둘 다 <code>True</code></td></tr>
-          <tr><td>3</td><td><b>표기 변이로 부정이 흩어짐</b><br>띄어쓰기 · 긴 부정 · 활용</td><td>'안좋아요'나 '좋지 않아요'가 '좋아요'와 겹치는 토큰이 없는 <b>별개 단어</b>가 된다</td><td>부정 표현별 분석 결과 비교, 어휘에 '안좋아요' · '않아요' 같은 덩어리가 따로 있는지</td></tr>
-          <tr><td>4</td><td><b>'안'이 남아도 비중이 작음</b><br>공유 단어가 다수, 리뷰 말뭉치에서 '안'은 흔함</td><td>코사인이 0.8~0.9대로 여전히 높다</td><td><code>vec.idf_</code>에서 '안'의 IDF, 벡터 제곱합에서 부정 특성이 차지하는 비중(실험 1)</td></tr>
-          <tr><td>5</td><td><b>Bag-of-Words 가정 자체</b><br>순서 · 수식 관계 · 부정 범위가 없음</td><td>단어 구성은 같고 순서만 다른 두 문장이 같은 벡터("안 좋은 게 아니라 정말 좋아요" ↔ "좋은 게 아니라 정말 안 좋아요")</td><td>실험 1의 네 번째 문장 쌍, 문장 안 단어 순서를 섞어도 벡터가 그대로인지(셔플 테스트)</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 미션 10 코드에서 원인 확인하기</h3>
-      <p>미션 10 노트북의 <code>tokenize()</code> · <code>STOP</code>(NLTK 영어 불용어) · TF-IDF 기준선 <code>tf_vec</code>으로 원인 1 · 2 · 5를 차례로 확인합니다.</p>
-      <pre># 원인 1 · 2: 부정어 하나만 다른 대조쌍이 같은 토큰이 되는지
-pairs = [("I like this movie.", "I don't like this movie."),
-         ("This movie is good.", "This movie is not good.")]
-for pos, neg in pairs:
-    a = [w for w in tokenize(pos) if w not in STOP]
-    b = [w for w in tokenize(neg) if w not in STOP]
-    print(a, b, a == b)
-# ['like', 'movie'] ['like', 'movie'] True
-# ['movie', 'good'] ['movie', 'good'] True
-
-# 원인 2 · 5: TF-IDF 어휘에 'not'이 들어간 특성이 있는지
-feats = tf_vec.get_feature_names_out()
-print([f for f in feats if "not" in f.split()])
-# 불용어를 지운 토큰으로 학습했다면 [] (바이그램 'not good'도 없음)</pre>
-      <div class="tbl"><table style="min-width:640px" aria-label="미션 10 코드에서 원인 확인하기">
-        <thead><tr><th style="width:36%">이렇게 나오면</th><th>미션에서 내릴 판단</th></tr></thead>
-        <tbody>
-          <tr><td>대조쌍의 토큰 목록이 같다(<code>True</code>)</td><td>원인 1 · 2(경로는 아래 미션 예시 1). 주제 분류는 그대로 두고, 감성 과제에 쓸 때만 전처리를 따로 만든다</td></tr>
-          <tr><td>어휘에 'not'이 든 특성이 없다</td><td>지금 1~2-gram 설정으로는 부정을 잡을 수 없다(예시 2)</td></tr>
-          <tr><td>셔플 테스트 하락이 0.0091~0.0156으로 작다</td><td>순서 결론은 주제 분류 · 불용어 제거본에 한정한다(예시 3)</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> '안'을 살려도 비슷한 이유: 공유 단어 다수 대 부정어 하나</h3>
-      <figure class="fig" id="fig-curve">
-        <div class="svgbox"><svg id="cosCurve" viewBox="0 0 680 270" role="img" aria-label="공유 단어 k개가 모두 가중치 1이고 B에만 부정어 하나가 가중치 w로 있을 때 코사인 유사도는 루트 k 나누기 k 더하기 w 제곱으로, w가 커져도 천천히 줄어든다. 공유 단어 4개일 때 코사인 0.5까지 내리려면 w가 3.46이어야 한다"></svg></div>
-        <figcaption>A와 B가 단어 k개를 가중치 1로 공유하고, B에만 '안'이 가중치 w로 있다고 하면 코사인은 <b>√(k / (k + w²))</b>입니다. 두 문장만으로 IDF를 계산하면 공유 단어의 IDF는 1, '안'의 IDF는 ln(3/2)+1이라 점의 위치가 그 값입니다. 공유 단어가 많을수록 곡선이 위로 올라가 부정어 하나로는 벡터를 멀리 떼어 놓지 못합니다.</figcaption>
+        <figcaption>'이'는 관형사, '안'은 부정 부사인데 정규식은 품사를 모르고 <b>글자 수</b>만 봅니다. 영어에서도 'I' · 'a'와 "don't"의 <code>t</code>가 같은 이유로 사라집니다.</figcaption>
       </figure>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 부정어 '안'이 파이프라인에서 사라지는 경로</h3>
-      <figure class="fig" id="fig-paths">
-        <div class="svgbox"><svg viewBox="0 0 680 318" role="img" aria-label="부정 표현이 처리 방식에 따라 버려지거나, 좋아요와 겹치지 않는 별개 토큰이 되거나, 남더라도 한 칸뿐인 경로를 여섯 줄로 정리한 그림"><text x="12" y="22" font-size="12" font-weight="700" class="mut">처리 방식</text><text x="252" y="22" font-size="12" font-weight="700" class="mut">B 문장이 바뀐 결과</text><text x="520" y="22" font-size="12" font-weight="700" class="mut">부정 정보</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><rect x="10" y="40" width="226" height="38" rx="8" class="boxa"/><text x="20" y="56" font-size="12.5" font-weight="700">sklearn 기본 token_pattern</text><text x="20" y="71" font-size="11" class="mut">두 글자 이상만 토큰</text><text x="252" y="64" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · 좋아요</text><rect x="512" y="44" width="150" height="30" rx="15" class="boxf"/><text x="587" y="64" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="86" width="226" height="38" rx="8" class="boxa"/><text x="20" y="102" font-size="12.5" font-weight="700">불용어 목록에 부정어</text><text x="20" y="117" font-size="11" class="mut">영어 not · no, 한국어 안 · 못 · 않</text><text x="252" y="110" font-size="12.5" font-family="var(--f-mono)">… really <tspan class="taf">✗not</tspan> good → really good</text><rect x="512" y="90" width="150" height="30" rx="15" class="boxf"/><text x="587" y="110" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="132" width="226" height="38" rx="8" class="boxa"/><text x="20" y="148" font-size="12.5" font-weight="700">형태소 분석 + 품사 필터</text><text x="20" y="163" font-size="11" class="mut">명사 · 용언만 남기기</text><text x="252" y="156" font-size="12.5" font-family="var(--f-mono)">영화 · 좋/VA <tspan class="taf">(✗안/MAG)</tspan></text><rect x="512" y="136" width="150" height="30" rx="15" class="boxf"/><text x="587" y="156" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="178" width="226" height="38" rx="8" class="boxa"/><text x="20" y="194" font-size="12.5" font-weight="700">띄어쓰기 "안좋아요"</text><text x="20" y="209" font-size="11" class="mut">공백 기준 토큰화</text><text x="252" y="202" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · <tspan class="taf">안좋아요</tspan></text><rect x="500" y="182" width="174" height="30" rx="15" class="stg"/><text x="587" y="202" text-anchor="middle" font-size="11.5" font-weight="700">'좋아요'와 겹치는 토큰 없음</text><rect x="10" y="224" width="226" height="38" rx="8" class="boxa"/><text x="20" y="240" font-size="12.5" font-weight="700">긴 부정 "좋지 않아요"</text><text x="20" y="255" font-size="11" class="mut">공백 기준 토큰화</text><text x="252" y="248" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · <tspan class="taf">좋지 · 않아요</tspan></text><rect x="500" y="228" width="174" height="30" rx="15" class="stg"/><text x="587" y="248" text-anchor="middle" font-size="11.5" font-weight="700">'좋아요'와 겹치는 토큰 없음</text><rect x="10" y="270" width="226" height="38" rx="8" class="boxg"/><text x="20" y="286" font-size="12.5" font-weight="700">한 글자 포함 · 형태소 분석</text><text x="20" y="301" font-size="11" class="mut">'안'을 토큰으로 남김</text><text x="252" y="294" font-size="12.5" font-family="var(--f-mono)">이 · 영화 · 정말 · <tspan class="taf">안</tspan> · 좋아요</text><rect x="512" y="274" width="150" height="30" rx="15" class="boxg"/><text x="587" y="294" text-anchor="middle" font-size="12" font-weight="700" class="tad">남음 · 하지만 한 칸</text></svg></div>
-        <figcaption>이 경우는 부정 정보는 남았지만 '좋아요'와 겹치는 토큰이 없어 <b>"좋아요의 부정"이라는 관계가 끊긴</b> 상태입니다. 다른 리뷰에서 배운 '좋아요'의 근거를 전혀 쓰지 못하고, 학습 데이터에서 그 덩어리를 따로 봐야만 뜻을 배웁니다. Kiwi 형태소 분석에서는 '안좋아요'와 '안 좋아요'는 모두 <code>안/MAG 좋/VA 어요/EF</code>로 나뉩니다.</figcaption>
-      </figure>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-tfidf">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 두 문장의 TF-IDF 코사인 유사도를 직접 계산하기: 토큰화 방식에 따라 '안'은 어떻게 되나 <span class="tag-ex">예시 문장 · 예시 리뷰 24개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>문장 쌍, 토큰화 방식, 단어 n-gram, 부정 표지 결합, 제거 규칙, IDF 말뭉치</dd><dt>관찰할 결과</dt><dd>두 문장의 코사인 유사도, B에만 있는 특성, B 벡터에서 부정 특성이 차지하는 비중, 특성별 IDF</dd><dt>해석 범위</dt><dd>예시 문장 2개(와 예시 리뷰 24개)로 IDF를 계산한 값이라 실제 말뭉치의 값과 다릅니다. 형태소 분석은 미리 분석해 둔 결과만 씁니다</dd></dl>
           <p>sklearn <code>TfidfVectorizer</code>의 기본 규칙(소문자화 → 토큰화 → 불용어 제거 → n-gram → 개수 × IDF → L2 정규화)을 그대로 따라 계산하며, 값은 sklearn 1.9.0과 소수 넷째 자리까지 같습니다.</p>
           <ul>
             <li><b>형태소 분석</b>은 브라우저에서 돌릴 수 없어 Kiwi(kiwipiepy 0.25.1)로 미리 분석한 결과를 씁니다(영어 문장 쌍에서는 고를 수 없음).</li>
@@ -639,7 +538,134 @@ print([f for f in feats if "not" in f.split()])
       <p class="insight" id="e1Msg" aria-live="polite">계산 중…</p>
     </div>
 
-    <div class="part">3 · 해결방안</div>
+    <div class="demo" id="demo-clf">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 2</span> 작은 감성 분류기를 학습해 부정 대조쌍 5쌍을 가르는지 보기 <span class="tag-ex">예시 리뷰 · 학습 24개 · 평가 10개</span></h3>
+        <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>특성 만드는 방식 8가지</dd><dt>관찰할 결과</dt><dd>쌍 정확도, 평가 문장 정확도, 애매(0.45~0.55) 개수, 문장별 긍정 확률</dd><dt>해석 범위</dt><dd>학습 24개 · 평가 5쌍의 예시라 신뢰구간을 낼 수 없어 방법 비교 판정에 쓰지 않습니다. 어떤 쌍에서 왜 틀리는지만 봅니다</dd></dl>
+          <p>예시 리뷰 24개(긍정 12 · 부정 12)로 <b>TF-IDF + 로지스틱 회귀</b>(L2, C=10, 절편은 규제 안 함)를 학습합니다. 확률은 sklearn <code>LogisticRegression(C=10)</code>과 소수 넷째 자리까지 같습니다.</p>
+          <ul>
+            <li>평가 문장은 <b>한 단어만 달라 뜻이 반대인 쌍</b> 5개입니다. 마지막 두 쌍은 긴 부정('싶지 않아요')과 붙여 쓴 '안좋아요'입니다.</li>
+            <li>긍정 확률이 0.45~0.55이면 <b>애매</b>로 셉니다. 학습 데이터에 없는 토큰만 있으면 근거가 없어 확률이 0.5 근처에 머뭅니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ctrls">
+        <span class="grp"><label for="e2Cfg">특성 만드는 방식</label><select id="e2Cfg"><option value="d2" selected>sklearn 기본 (두 글자 이상)</option><option value="d1">한 글자 단어 포함</option><option value="d1bi">한 글자 포함 + 바이그램</option><option value="d1not">한 글자 포함 + 부정 결합 (짧은 부정)</option><option value="d1not2">한 글자 포함 + 부정 결합 (짧은 + 긴 부정)</option><option value="char">문자 n-gram (char_wb 2~3)</option><option value="morph">형태소 분석</option><option value="morphnot2">형태소 분석 + 부정 결합 (짧은 + 긴 부정)</option></select></span>
+      </div>
+      <div class="stats">
+        <div class="stat em"><div class="k">쌍 정확도 (두 문장 모두 맞힘)</div><div class="v" id="e2Pair">–</div></div>
+        <div class="stat"><div class="k">평가 문장 정확도</div><div class="v" id="e2Acc">–</div></div>
+        <div class="stat"><div class="k">애매 (0.45~0.55)</div><div class="v" id="e2Mid">–</div></div>
+        <div class="stat"><div class="k">어휘 크기</div><div class="v" id="e2Voc">–</div></div>
+      </div>
+      <div id="e2Tbl"></div>
+      <p class="insight" id="e2Msg" aria-live="polite">계산 중…</p>
+      <details><summary style="cursor:pointer;font-size:13.5px;font-weight:600">학습에 쓴 예시 리뷰 24개 보기</summary><div id="e2Train" style="margin-top:10px"></div></details>
+    </div>
+
+    <div class="demo" id="demo-var">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 3</span> 같은 부정을 다르게 쓴 문장들: 표현 방식별 코사인 유사도 표 <span class="tag-ex">예시 문장 5개</span></h3>
+        <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>표현 방식 6가지</dd><dt>관찰할 결과</dt><dd>같은 부정을 다르게 쓴 문장끼리의 코사인과, 긍정 문장과의 코사인</dd><dt>해석 범위</dt><dd>예시 문장 5개로만 IDF를 계산한 값입니다. 유사도가 높다고 분류기가 같은 답을 낸다는 뜻은 아닙니다</dd></dl>
+          <p>'정말 좋아요'(긍정) 하나와, 같은 부정을 네 가지로 쓴 문장을 놓고 다섯 문장으로 TF-IDF를 계산해 모든 쌍의 코사인을 구합니다. 좋은 표현이라면 <b>부정 문장끼리는 가깝고</b>(색이 진하고), <b>긍정과는 멀어야</b> 합니다.</p>
+        </div>
+      </div>
+      <div class="ctrls">
+        <span class="grp"><label for="e3Cfg">표현 방식</label><select id="e3Cfg"><option value="d2" selected>sklearn 기본 (두 글자 이상)</option><option value="d1">한 글자 단어 포함</option><option value="d1bi">한 글자 포함 + 바이그램</option><option value="char">문자 n-gram (char_wb 2~3)</option><option value="morph">형태소 분석</option><option value="morphnot2">형태소 분석 + 부정 결합 (짧은 + 긴 부정)</option></select></span>
+      </div>
+      <div id="e3Tbl"></div>
+      <div class="stats">
+        <div class="stat ok"><div class="k">부정 표현 셋 사이 평균 (②③④)</div><div class="v" id="e3In">–</div></div>
+        <div class="stat warn"><div class="k">긍정 ①과 부정 ②③④ 평균</div><div class="v" id="e3Out">–</div></div>
+        <div class="stat"><div class="k">'별로예요' ⑤와 부정 ②③④ 평균</div><div class="v" id="e3Lex">–</div></div>
+      </div>
+      <p class="insight" id="e3Msg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
+      <div class="grid">
+        <div class="card"><div class="k">역량 1 · 표현의 가정</div><h4>TF-IDF가 무엇을 담고 무엇을 버리는가</h4>
+          <p>Bag-of-Words는 순서와 단어 사이의 관계를 버린다는 점, 그래서 <b>단어가 거의 같은 두 문장</b>은 뜻이 반대여도 가깝다는 점을 설명할 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 2 · 전처리 디버깅</div><h4>정보가 실제로 어디서 사라지는가</h4>
+          <p>라이브러리 기본값(<code>token_pattern</code>, 불용어 목록), 한국어 띄어쓰기와 활용처럼 <b>부정어가 파이프라인 어디서 없어지는지</b> 짚어 낼 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 3 · 해결과 검증</div><h4>비용에 맞는 해결책을 고르고 확인하는가</h4>
+          <p>n-gram부터 BERT까지 <b>비용과 효과</b>를 비교하고, "해결됐다"를 <b>어떤 지표</b>로 판단할지 말할 수 있는지 봅니다.</p></div>
+      </div>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문자가 확인하려는 역량">
+        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>겉으로 묻는 것</b></td><td>반대 뜻인데 왜 벡터가 비슷한가요?</td></tr>
+          <tr><td><b>실제로 묻는 것</b></td><td>표현 방식이 <b>순서와 부정의 범위</b>를 못 담는다는 구조적 한계와, 그 한 단어조차 <b>토큰화 단계에서 사라지는</b> 실무적 원인을 구분해 설명하고, 감성 분류에 맞는 표현을 고른 뒤 <b>검증</b>까지 할 수 있는가</td></tr>
+        </tbody>
+      </table></div>
+      <h4>흔히 빠지는 오답 방향</h4>
+      <ul>
+        <li><b>"TF-IDF는 의미를 몰라서요"에서 멈추기</b>: 틀린 말은 아니지만, 왜 하필 이 두 문장이 비슷한지(공유 단어 4개 대 다른 단어 1개)와 실제로 '안'이 사라지는 지점을 말하지 못합니다.</li>
+        <li><b>바로 "BERT를 쓰면 됩니다"</b>: 원인 진단 없이 가장 비싼 해결책으로 건너뜁니다. 토큰화 설정 한 줄로 고쳐지는 부분과 문맥 모델이 필요한 부분을 나누지 못합니다.</li>
+        <li><b>"'안'은 드문 단어라 IDF가 커서 오히려 구분될 것"</b>: 기본 설정에서는 '안'이 <b>아예 없고</b>, 남아 있어도 리뷰 말뭉치에서는 자주 나와 IDF가 작아집니다(실험 1).</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> Bag-of-Words: 순서를 버리고 개수만 센다</h3>
+      <figure class="fig" id="fig-bow">
+        <div class="svgbox"><svg viewBox="0 0 680 224" role="img" aria-label="문장 A와 B, 그리고 B의 단어 순서를 섞은 B프라임을 단어별 개수 표로 바꾸면 B와 B프라임은 완전히 같은 행이 되고, A와 B는 안 한 칸만 다르다"><text x="20" y="53" font-size="13" font-weight="700">A</text><rect x="40" y="34" width="34" height="28" rx="6" class="box"/><text x="57" y="53" text-anchor="middle" font-size="13">이</text><rect x="80" y="34" width="46" height="28" rx="6" class="box"/><text x="103" y="53" text-anchor="middle" font-size="13">영화</text><rect x="132" y="34" width="46" height="28" rx="6" class="box"/><text x="155" y="53" text-anchor="middle" font-size="13">정말</text><rect x="184" y="34" width="58" height="28" rx="6" class="box"/><text x="213" y="53" text-anchor="middle" font-size="13">좋아요</text><text x="20" y="105" font-size="13" font-weight="700">B</text><rect x="40" y="86" width="34" height="28" rx="6" class="box"/><text x="57" y="105" text-anchor="middle" font-size="13">이</text><rect x="80" y="86" width="46" height="28" rx="6" class="box"/><text x="103" y="105" text-anchor="middle" font-size="13">영화</text><rect x="132" y="86" width="46" height="28" rx="6" class="box"/><text x="155" y="105" text-anchor="middle" font-size="13">정말</text><rect x="184" y="86" width="34" height="28" rx="6" class="boxf"/><text x="201" y="105" text-anchor="middle" font-size="13" font-weight="700">안</text><rect x="224" y="86" width="58" height="28" rx="6" class="box"/><text x="253" y="105" text-anchor="middle" font-size="13">좋아요</text><text x="14" y="157" font-size="13" font-weight="700">B′</text><rect x="40" y="138" width="58" height="28" rx="6" class="box"/><text x="69" y="157" text-anchor="middle" font-size="13">좋아요</text><rect x="104" y="138" width="34" height="28" rx="6" class="boxf"/><text x="121" y="157" text-anchor="middle" font-size="13" font-weight="700">안</text><rect x="144" y="138" width="34" height="28" rx="6" class="box"/><text x="161" y="157" text-anchor="middle" font-size="13">이</text><rect x="184" y="138" width="46" height="28" rx="6" class="box"/><text x="207" y="157" text-anchor="middle" font-size="13">정말</text><rect x="236" y="138" width="46" height="28" rx="6" class="box"/><text x="259" y="157" text-anchor="middle" font-size="13">영화</text><text x="40" y="192" font-size="11.5" class="mut">B′ = B의 단어 순서를 섞은 문장</text><text x="40" y="208" font-size="11.5" class="mut">(뜻이 망가져도 같은 단어 가방)</text><path class="arr" d="M296,100 L334,100"/><polygon class="ahp" points="332,95 332,105 340,100"/><text x="318" y="86" text-anchor="middle" font-size="11.5" class="mut">개수만</text><rect x="554" y="30" width="54" height="146" rx="4" class="r2"/><text x="371" y="50" text-anchor="middle" font-size="11.5" class="mut">문장</text><text x="419" y="50" text-anchor="middle" font-size="12.5" font-weight="700">이</text><text x="473" y="50" text-anchor="middle" font-size="12.5" font-weight="700">영화</text><text x="527" y="50" text-anchor="middle" font-size="12.5" font-weight="700">정말</text><text x="581" y="50" text-anchor="middle" font-size="12.5" font-weight="700" class="taf">안</text><text x="635" y="50" text-anchor="middle" font-size="12.5" font-weight="700">좋아요</text><line x1="350" y1="62" x2="664" y2="62" class="ax"/><text x="371" y="88" text-anchor="middle" font-size="13" font-weight="700">A</text><text x="419" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">0</text><text x="635" y="88" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="371" y="124" text-anchor="middle" font-size="13" font-weight="700">B</text><text x="419" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">1</text><text x="635" y="124" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="371" y="160" text-anchor="middle" font-size="13" font-weight="700">B′</text><text x="419" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="473" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="527" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="581" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)" class="taf">1</text><text x="635" y="160" text-anchor="middle" font-size="13" font-family="var(--f-mono)">1</text><text x="507" y="198" text-anchor="middle" font-size="12" font-weight="700">B와 B′는 같은 행 · A와 B는 '안' 한 칸만 다르다</text><text x="507" y="214" text-anchor="middle" font-size="11.5" class="mut">한 글자 토큰을 남기도록 설정했을 때의 개수</text></svg></div>
+        <figcaption>TF-IDF는 이 개수 표의 각 칸에 <b>IDF(드물수록 큰 값)</b>를 곱하고 행마다 길이를 1로 맞춘 것입니다. 곱하는 값만 바뀔 뿐 <b>"순서를 버리고 개수만 센다"</b>는 가정은 그대로입니다. 그래서 단어 구성이 거의 같은 두 문장은 뜻과 관계없이 가깝습니다.</figcaption>
+      </figure>
+      <div class="formula left">tfidf(t, d) = tf(t, d) × idf(t)
+idf(t) = ln( (1 + n) / (1 + df(t)) ) + 1</div>
+      <p class="muted" style="font-size:13.5px">sklearn 1.9.0 기본값(<code>smooth_idf=True</code>) 기준입니다. 미션 10은 1.9.1인데, 1.9.1 변경 사항에는 <code>TfidfVectorizer</code> · <code>LogisticRegression</code> 관련 항목이 없어 기본값이 같습니다. 기본값은 버전마다 바뀔 수 있어 <code>build_analyzer()</code>로 실제 토큰을 찍어 봅니다. n은 문서 수, df(t)는 단어 t가 나온 문서 수이고, 계산한 뒤 행마다 L2 정규화(길이 1)를 합니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 토큰화 결과를 직접 찍어 확인하기</h3>
+      <pre>from sklearn.feature_extraction.text import TfidfVectorizer
+# 기본값 token_pattern=r"(?u)\b\w\w+\b"
+vec = TfidfVectorizer()
+analyze = vec.build_analyzer()
+print(analyze("이 영화 정말 안 좋아요"))
+# ['영화', '정말', '좋아요']  ← '이' · '안'이 없다
+
+# 한 글자 단어도 토큰으로
+vec1 = TfidfVectorizer(token_pattern=r"(?u)\b\w+\b")
+print(vec1.build_analyzer()("이 영화 정말 안 좋아요"))
+# ['이', '영화', '정말', '안', '좋아요']</pre>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (가능성 높은 순서)</h3>
+      <div class="tbl"><table style="min-width:880px" aria-label="의심할 원인과 확인 방법">
+        <thead><tr><th style="width:5%">순위</th><th style="width:24%">원인</th><th style="width:28%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>토큰화가 '안'을 버림</b><br>기본 <code>token_pattern</code>은 두 글자 이상만</td><td>두 벡터가 <b>완전히 같다</b>(코사인 1.000), 어휘에 '안'이 없다</td><td><code>vec.build_analyzer()(문장)</code> 출력, <code>"안" in vec.vocabulary_</code></td></tr>
+          <tr><td>2</td><td><b>불용어 목록에 부정어가 들어 있음</b></td><td>영어에서 not · no · never가 사라진다. 직접 만든 한국어 목록에 '안' · '못' · '않'이 섞여 있다</td><td><code>"not" in ENGLISH_STOP_WORDS</code>(sklearn), <code>"not" in stopwords.words("english")</code>(NLTK) → 둘 다 <code>True</code></td></tr>
+          <tr><td>3</td><td><b>표기 변이로 부정이 흩어짐</b><br>띄어쓰기 · 긴 부정 · 활용</td><td>'안좋아요'나 '좋지 않아요'가 '좋아요'와 겹치는 토큰이 없는 <b>별개 단어</b>가 된다</td><td>부정 표현별 분석 결과 비교, 어휘에 '안좋아요' · '않아요' 같은 덩어리가 따로 있는지</td></tr>
+          <tr><td>4</td><td><b>'안'이 남아도 비중이 작음</b><br>공유 단어가 다수, 리뷰 말뭉치에서 '안'은 흔함</td><td>코사인이 0.8~0.9대로 여전히 높다</td><td><code>vec.idf_</code>에서 '안'의 IDF, 벡터 제곱합에서 부정 특성이 차지하는 비중(실험 1)</td></tr>
+          <tr><td>5</td><td><b>Bag-of-Words 가정 자체</b><br>순서 · 수식 관계 · 부정 범위가 없음</td><td>단어 구성은 같고 순서만 다른 두 문장이 같은 벡터("안 좋은 게 아니라 정말 좋아요" ↔ "좋은 게 아니라 정말 안 좋아요")</td><td>실험 1의 네 번째 문장 쌍, 문장 안 단어 순서를 섞어도 벡터가 그대로인지(셔플 테스트)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> '안'을 살려도 비슷한 이유: 공유 단어 다수 대 부정어 하나</h3>
+      <figure class="fig" id="fig-curve">
+        <div class="svgbox"><svg id="cosCurve" viewBox="0 0 680 270" role="img" aria-label="공유 단어 k개가 모두 가중치 1이고 B에만 부정어 하나가 가중치 w로 있을 때 코사인 유사도는 루트 k 나누기 k 더하기 w 제곱으로, w가 커져도 천천히 줄어든다. 공유 단어 4개일 때 코사인 0.5까지 내리려면 w가 3.46이어야 한다"></svg></div>
+        <figcaption>A와 B가 단어 k개를 가중치 1로 공유하고, B에만 '안'이 가중치 w로 있다고 하면 코사인은 <b>√(k / (k + w²))</b>입니다. 두 문장만으로 IDF를 계산하면 공유 단어의 IDF는 1, '안'의 IDF는 ln(3/2)+1이라 점의 위치가 그 값입니다. 공유 단어가 많을수록 곡선이 위로 올라가 부정어 하나로는 벡터를 멀리 떼어 놓지 못합니다.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 부정어 '안'이 파이프라인에서 사라지는 경로</h3>
+      <figure class="fig" id="fig-paths">
+        <div class="svgbox"><svg viewBox="0 0 680 318" role="img" aria-label="부정 표현이 처리 방식에 따라 버려지거나, 좋아요와 겹치지 않는 별개 토큰이 되거나, 남더라도 한 칸뿐인 경로를 여섯 줄로 정리한 그림"><text x="12" y="22" font-size="12" font-weight="700" class="mut">처리 방식</text><text x="252" y="22" font-size="12" font-weight="700" class="mut">B 문장이 바뀐 결과</text><text x="520" y="22" font-size="12" font-weight="700" class="mut">부정 정보</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><rect x="10" y="40" width="226" height="38" rx="8" class="boxa"/><text x="20" y="56" font-size="12.5" font-weight="700">sklearn 기본 token_pattern</text><text x="20" y="71" font-size="11" class="mut">두 글자 이상만 토큰</text><text x="252" y="64" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · 좋아요</text><rect x="512" y="44" width="150" height="30" rx="15" class="boxf"/><text x="587" y="64" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="86" width="226" height="38" rx="8" class="boxa"/><text x="20" y="102" font-size="12.5" font-weight="700">불용어 목록에 부정어</text><text x="20" y="117" font-size="11" class="mut">영어 not · no, 한국어 안 · 못 · 않</text><text x="252" y="110" font-size="12.5" font-family="var(--f-mono)">… really <tspan class="taf">✗not</tspan> good → really good</text><rect x="512" y="90" width="150" height="30" rx="15" class="boxf"/><text x="587" y="110" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="132" width="226" height="38" rx="8" class="boxa"/><text x="20" y="148" font-size="12.5" font-weight="700">형태소 분석 + 품사 필터</text><text x="20" y="163" font-size="11" class="mut">명사 · 용언만 남기기</text><text x="252" y="156" font-size="12.5" font-family="var(--f-mono)">영화 · 좋/VA <tspan class="taf">(✗안/MAG)</tspan></text><rect x="512" y="136" width="150" height="30" rx="15" class="boxf"/><text x="587" y="156" text-anchor="middle" font-size="12" font-weight="700" class="taf">버려짐 → A와 같음</text><rect x="10" y="178" width="226" height="38" rx="8" class="boxa"/><text x="20" y="194" font-size="12.5" font-weight="700">띄어쓰기 "안좋아요"</text><text x="20" y="209" font-size="11" class="mut">공백 기준 토큰화</text><text x="252" y="202" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · <tspan class="taf">안좋아요</tspan></text><rect x="500" y="182" width="174" height="30" rx="15" class="stg"/><text x="587" y="202" text-anchor="middle" font-size="11.5" font-weight="700">'좋아요'와 겹치는 토큰 없음</text><rect x="10" y="224" width="226" height="38" rx="8" class="boxa"/><text x="20" y="240" font-size="12.5" font-weight="700">긴 부정 "좋지 않아요"</text><text x="20" y="255" font-size="11" class="mut">공백 기준 토큰화</text><text x="252" y="248" font-size="12.5" font-family="var(--f-mono)">영화 · 정말 · <tspan class="taf">좋지 · 않아요</tspan></text><rect x="500" y="228" width="174" height="30" rx="15" class="stg"/><text x="587" y="248" text-anchor="middle" font-size="11.5" font-weight="700">'좋아요'와 겹치는 토큰 없음</text><rect x="10" y="270" width="226" height="38" rx="8" class="boxg"/><text x="20" y="286" font-size="12.5" font-weight="700">한 글자 포함 · 형태소 분석</text><text x="20" y="301" font-size="11" class="mut">'안'을 토큰으로 남김</text><text x="252" y="294" font-size="12.5" font-family="var(--f-mono)">이 · 영화 · 정말 · <tspan class="taf">안</tspan> · 좋아요</text><rect x="512" y="274" width="150" height="30" rx="15" class="boxg"/><text x="587" y="294" text-anchor="middle" font-size="12" font-weight="700" class="tad">남음 · 하지만 한 칸</text></svg></div>
+        <figcaption>이 경우는 부정 정보는 남았지만 '좋아요'와 겹치는 토큰이 없어 <b>"좋아요의 부정"이라는 관계가 끊긴</b> 상태입니다. 다른 리뷰에서 배운 '좋아요'의 근거를 전혀 쓰지 못하고, 학습 데이터에서 그 덩어리를 따로 봐야만 뜻을 배웁니다. Kiwi 형태소 분석에서는 '안좋아요'와 '안 좋아요'는 모두 <code>안/MAG 좋/VA 어요/EF</code>로 나뉩니다.</figcaption>
+      </figure>
+    </div>
 
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 우선순위별 대응과 트레이드오프</h3>
@@ -703,6 +729,99 @@ def boot_diff(new, base, n_boot=2000, seed=0):  # 같은 dev 쌍에서 쌍별 0/
     </div>
 
     <div class="block">
+      <h3><span class="badge b-core">핵심</span> 문자 n-gram: 띄어쓰기가 달라도 조각이 겹친다</h3>
+      <figure class="fig" id="fig-char">
+        <div class="svgbox"><svg viewBox="0 0 680 238" role="img" aria-label="안좋아요, 안 좋아요, 좋아요를 문자 2그램과 3그램으로 나누면 좋아, 아요, 좋아요 같은 조각을 함께 갖는다. 안좋아요는 안 좋아요뿐 아니라 좋아요와도 조각이 많이 겹친다"><text x="12" y="22" font-size="12" font-weight="700" class="mut">단어 (앞뒤 공백 포함)</text><text x="200" y="22" font-size="12" font-weight="700" class="mut">char_wb 2~3그램 조각 (␣ = 공백)</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><text x="12" y="62" font-size="13" font-weight="700" class="taf">안좋아요</text><text x="12" y="78" font-size="11" class="mut" font-family="var(--f-mono)">"␣안좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="46" width="40" height="24" rx="5" class="boxf"/><text x="220" y="63" text-anchor="middle">␣안</text><rect x="244" y="46" width="40" height="24" rx="5" class="box"/><text x="264" y="63" text-anchor="middle">안좋</text><rect x="288" y="46" width="40" height="24" rx="5" class="boxg"/><text x="308" y="63" text-anchor="middle">좋아</text><rect x="332" y="46" width="40" height="24" rx="5" class="boxg"/><text x="352" y="63" text-anchor="middle">아요</text><rect x="376" y="46" width="40" height="24" rx="5" class="boxg"/><text x="396" y="63" text-anchor="middle">요␣</text><rect x="420" y="46" width="50" height="24" rx="5" class="box"/><text x="445" y="63" text-anchor="middle">␣안좋</text><rect x="474" y="46" width="50" height="24" rx="5" class="box"/><text x="499" y="63" text-anchor="middle">안좋아</text><rect x="528" y="46" width="50" height="24" rx="5" class="boxg"/><text x="553" y="63" text-anchor="middle">좋아요</text><rect x="582" y="46" width="50" height="24" rx="5" class="boxg"/><text x="607" y="63" text-anchor="middle">아요␣</text></g><text x="12" y="122" font-size="13" font-weight="700">안 좋아요</text><text x="12" y="138" font-size="11" class="mut" font-family="var(--f-mono)">"␣안␣" + "␣좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="106" width="40" height="24" rx="5" class="boxf"/><text x="220" y="123" text-anchor="middle">␣안</text><rect x="244" y="106" width="40" height="24" rx="5" class="box"/><text x="264" y="123" text-anchor="middle">안␣</text><rect x="288" y="106" width="50" height="24" rx="5" class="box"/><text x="313" y="123" text-anchor="middle">␣안␣</text><rect x="342" y="106" width="40" height="24" rx="5" class="box"/><text x="362" y="123" text-anchor="middle">␣좋</text><rect x="386" y="106" width="40" height="24" rx="5" class="boxg"/><text x="406" y="123" text-anchor="middle">좋아</text><rect x="430" y="106" width="40" height="24" rx="5" class="boxg"/><text x="450" y="123" text-anchor="middle">아요</text><rect x="474" y="106" width="40" height="24" rx="5" class="boxg"/><text x="494" y="123" text-anchor="middle">요␣</text><rect x="518" y="106" width="50" height="24" rx="5" class="box"/><text x="543" y="123" text-anchor="middle">␣좋아</text><rect x="572" y="106" width="50" height="24" rx="5" class="boxg"/><text x="597" y="123" text-anchor="middle">좋아요</text><rect x="626" y="106" width="44" height="24" rx="5" class="boxg"/><text x="648" y="123" text-anchor="middle">아요␣</text></g><text x="12" y="182" font-size="13" font-weight="700" class="tad">좋아요</text><text x="12" y="198" font-size="11" class="mut" font-family="var(--f-mono)">"␣좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="166" width="40" height="24" rx="5" class="box"/><text x="220" y="183" text-anchor="middle">␣좋</text><rect x="244" y="166" width="40" height="24" rx="5" class="boxg"/><text x="264" y="183" text-anchor="middle">좋아</text><rect x="288" y="166" width="40" height="24" rx="5" class="boxg"/><text x="308" y="183" text-anchor="middle">아요</text><rect x="332" y="166" width="40" height="24" rx="5" class="boxg"/><text x="352" y="183" text-anchor="middle">요␣</text><rect x="376" y="166" width="50" height="24" rx="5" class="box"/><text x="401" y="183" text-anchor="middle">␣좋아</text><rect x="430" y="166" width="50" height="24" rx="5" class="boxg"/><text x="455" y="183" text-anchor="middle">좋아요</text><rect x="484" y="166" width="50" height="24" rx="5" class="boxg"/><text x="509" y="183" text-anchor="middle">아요␣</text></g><text x="340" y="222" text-anchor="middle" font-size="12">초록 = 세 단어가 모두 가진 조각 5개 · 빨강 = '안좋아요'와 '안 좋아요'만 함께 가진 조각 '␣안'</text></svg></div>
+        <figcaption>'안좋아요'는 '안 좋아요'와 <b>6개</b>(초록 5개 + '␣안'), '좋아요'와 <b>5개</b> 조각을 공유합니다. 띄어쓰기 차이는 메워 주지만 '좋아요'와도 거의 같은 정도로 가까워집니다. 다섯 문장으로 TF-IDF를 계산하면 '정말 안좋아요'와 '정말 안 좋아요'의 코사인은 <span data-fill="c-anj-an">–</span>, '정말 좋아요'와는 <span data-fill="c-anj-jo">–</span>입니다(실험 3의 문자 n-gram).</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 정적 임베딩과 문맥 임베딩: '좋아요'의 벡터가 바뀌는가</h3>
+      <figure class="fig" id="fig-embed">
+        <div class="svgbox"><svg viewBox="0 0 680 292" role="img" aria-label="정적 임베딩은 좋아요의 벡터를 표에서 꺼내므로 앞에 안이 있어도 같은 벡터이고 문장 벡터를 평균하면 순서가 사라진다. BERT 같은 문맥 임베딩은 self-attention으로 좋아요가 안을 참고해 문장마다 다른 벡터를 만들고 CLS 벡터로 분류한다"><text x="165" y="20" text-anchor="middle" font-size="13.5" font-weight="700">정적 임베딩 (Word2Vec · GloVe)</text><text x="165" y="37" text-anchor="middle" font-size="11.5" class="mut">단어마다 벡터가 하나로 고정</text><rect x="20" y="52" width="290" height="64" rx="8" class="stg"/><text x="34" y="72" font-size="12" font-weight="700">임베딩 표</text><text x="34" y="92" font-size="12" font-family="var(--f-mono)">좋아요 → [0.8, 0.1, …]</text><text x="34" y="108" font-size="12" font-family="var(--f-mono)">안 &nbsp;&nbsp;&nbsp;→ [0.1, 0.3, …]</text><text x="20" y="144" font-size="12">"정말 좋아요"의 좋아요</text><rect x="196" y="130" width="90" height="20" rx="4" class="c0"/><text x="20" y="176" font-size="12">"정말 안 좋아요"의 좋아요</text><rect x="196" y="162" width="90" height="20" rx="4" class="c0"/><text x="292" y="176" font-size="12" class="mut">같다</text><path class="arr" d="M241,116 L241,128"/><rect x="20" y="198" width="290" height="40" rx="8" class="boxf"/><text x="165" y="215" text-anchor="middle" font-size="12" font-weight="700">문장 벡터 = 단어 벡터의 평균</text><text x="165" y="231" text-anchor="middle" font-size="11.5">→ 순서가 다시 사라진다 (가방에 담긴 벡터)</text><text x="165" y="262" text-anchor="middle" font-size="11.5" class="mut">good · bad는 앞뒤 문맥이 비슷해 벡터도 가깝다</text><text x="165" y="278" text-anchor="middle" font-size="11.5" class="mut">→ 감성 라벨로 다시 학습해야 반대 방향이 된다</text><line x1="340" y1="10" x2="340" y2="284" class="gl" stroke-dasharray="4 4"/><text x="510" y="20" text-anchor="middle" font-size="13.5" font-weight="700">문맥 임베딩 (BERT)</text><text x="510" y="37" text-anchor="middle" font-size="11.5" class="mut">같은 단어도 문장마다 벡터가 다르다</text><g font-size="12" text-anchor="middle"><rect x="356" y="236" width="44" height="26" rx="6" class="box"/><text x="378" y="253" font-family="var(--f-mono)" font-size="11">[CLS]</text><rect x="406" y="236" width="40" height="26" rx="6" class="box"/><text x="426" y="253">이</text><rect x="452" y="236" width="44" height="26" rx="6" class="box"/><text x="474" y="253">영화</text><rect x="502" y="236" width="44" height="26" rx="6" class="box"/><text x="524" y="253">정말</text><rect x="552" y="236" width="40" height="26" rx="6" class="boxf"/><text x="572" y="253" font-weight="700">안</text><rect x="598" y="236" width="64" height="26" rx="6" class="box"/><text x="630" y="253">좋아요</text></g><rect x="356" y="140" width="306" height="56" rx="10" class="boxa"/><text x="509" y="164" text-anchor="middle" font-size="12.5" font-weight="700">self-attention 층 × 12</text><text x="509" y="182" text-anchor="middle" font-size="11.5" class="mut">모든 토큰이 서로를 참고해 표현을 고친다</text><path class="arr" d="M378,236 L378,198"/><path class="arr" d="M426,236 L426,198"/><path class="arr" d="M474,236 L474,198"/><path class="arr" d="M524,236 L524,198"/><path class="arr" d="M572,236 L572,198"/><path class="arr" d="M630,236 L630,198"/><path d="M630,232 Q601,212 576,232" class="lv"/><polygon class="ahf" points="578,226 572,234 582,233"/><text x="604" y="222" text-anchor="middle" font-size="10.5" class="taf" font-weight="700">참고</text><path class="arr" d="M378,140 L378,100"/><rect x="356" y="64" width="116" height="34" rx="8" class="boxg"/><text x="414" y="86" text-anchor="middle" font-size="12" font-weight="700">[CLS] → 부정</text><path class="arr" d="M630,140 L630,100"/><rect x="530" y="64" width="132" height="34" rx="8" class="boxf"/><text x="596" y="80" text-anchor="middle" font-size="11.5" font-weight="700">좋아요′</text><text x="596" y="93" text-anchor="middle" font-size="10.5">'안'이 섞인 다른 벡터</text><text x="510" y="284" text-anchor="middle" font-size="11.5" class="mut">층 수 12는 BERT-base 기준</text></svg></div>
+        <figcaption>정적 임베딩은 '별로예요'와 '안 좋아요'처럼 <b>다른 단어를 가깝게</b> 놓는 데는 도움이 되지만, 단어 벡터는 문맥과 관계없이 하나라서 부정의 범위는 순서 모델(BiLSTM 등)이 따로 읽어야 합니다. BERT는 토큰마다 문장 전체를 참고한 벡터를 만들기 때문에 '좋아요'의 표현에 '안'이 섞이고, 미세조정하면 [CLS] 벡터로 감성을 분류합니다. 한국어 BERT는 WordPiece 같은 하위 단어 단위로 자르므로 '안'은 버려지지 않습니다.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 해결책 지도: 비용과 부정 처리 능력</h3>
+      <figure class="fig" id="fig-map">
+        <div class="svgbox"><svg viewBox="0 0 680 300" role="img" aria-label="가로축은 구현과 계산 비용, 세로축은 부정과 문맥 처리 능력인 정성적 지도. 왼쪽 아래에 토큰화 수정, 문자 n-gram, 그 위에 바이그램과 부정 표지 결합, 가운데에 형태소 분석과 감성 사전, 오른쪽 위에 임베딩과 BiLSTM, 가장 오른쪽 위에 BERT 미세조정"><line x1="70" y1="262" x2="660" y2="262" class="ax"/><line x1="70" y1="262" x2="70" y2="20" class="ax"/><polygon class="ahp" points="660,257 660,267 668,262"/><polygon class="ahp" points="65,20 75,20 70,12"/><text x="365" y="290" text-anchor="middle" font-size="12" font-weight="700">구현 · 계산 비용 →</text><text x="28" y="141" text-anchor="middle" font-size="12" font-weight="700" transform="rotate(-90 28 141)">부정 · 문맥 처리 능력 →</text><text x="76" y="278" font-size="11" class="mut">낮음</text><text x="654" y="278" text-anchor="end" font-size="11" class="mut">높음</text><circle cx="120" cy="226" r="7" class="c0"/><text x="132" y="230" font-size="12">① 토큰화 · 불용어 수정</text><circle cx="190" cy="196" r="7" class="c0"/><text x="202" y="200" font-size="12">④ 문자 n-gram</text><circle cx="150" cy="166" r="7" class="c0"/><text x="162" y="170" font-size="12">② 바이그램</text><circle cx="170" cy="142" r="7" class="c0"/><text x="182" y="146" font-size="12">③ 부정 표지 결합</text><circle cx="330" cy="150" r="7" class="c1"/><text x="342" y="154" font-size="12">⑤ 형태소 분석</text><circle cx="370" cy="186" r="7" class="c1"/><text x="382" y="190" font-size="12">⑥ 감성 사전</text><circle cx="470" cy="100" r="7" class="c1"/><text x="482" y="104" font-size="12">⑦ 임베딩 + BiLSTM</text><circle cx="600" cy="48" r="8" class="c2"/><text x="588" y="52" text-anchor="end" font-size="12" font-weight="700">⑧ BERT 미세조정</text><text x="560" y="240" text-anchor="end" font-size="11" class="mut">위치는 정성적 배치 (측정값 아님)</text></svg></div>
+        <figcaption>왼쪽 아래 방법은 <b>설정 몇 줄</b>로 적용하고 결과를 바로 해석할 수 있어 먼저 시도합니다. 실무에서는 TF-IDF + 선형 모델을 강한 기준선으로 두고, 부정 대조쌍 · 부정 부분집합에서 남는 오류를 보고 오른쪽으로 옮겨 갑니다. 번호는 우선순위 표와 같습니다.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block" id="mission">
+      <h3><span class="badge b-core">핵심</span> 미션에 대입해 보기: 미션 10 뉴스 분류 프로젝트</h3>
+      <p>미션 10은 20 Newsgroups 18,846건을 20개 주제로 분류하면서 NLTK 토큰화 · 불용어, gensim Word2Vec · FastText, GloVe, BiLSTM · BiGRU, TF-IDF 기준선을 비교했습니다. 이 과제의 전처리를 <b>감성 분류</b>로 그대로 옮기면 무엇이 깨지는지 세 가지로 대입해 봅니다.</p>
+
+      <h4>예시 1 · 미션 10의 정제 규칙은 "don't"를 흔적 없이 지운다</h4>
+      <figure class="fig" id="fig-mission">
+        <div class="svgbox"><svg viewBox="0 0 680 236" role="img" aria-label="미션 10의 정제 규칙을 거치면 I don't like this movie와 I like this movie가 모두 like movie 두 토큰이 된다"><text x="12" y="22" font-size="12" font-weight="700" class="mut">단계</text><text x="232" y="22" font-size="12" font-weight="700" class="taf">"I don't like this movie."</text><text x="470" y="22" font-size="12" font-weight="700" class="tad">"I like this movie."</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><text x="12" y="56" font-size="12" font-weight="700">① 소문자 · 영문자 외 → 공백</text><text x="12" y="71" font-size="10.5" class="mut" font-family="var(--f-mono)">re.sub(r"[^a-z\s]", " ")</text><text x="232" y="62" font-size="12.5" font-family="var(--f-mono)">i don t like this movie</text><text x="470" y="62" font-size="12.5" font-family="var(--f-mono)">i like this movie</text><text x="12" y="102" font-size="12" font-weight="700">② word_tokenize · 1글자 삭제</text><text x="232" y="108" font-size="12.5" font-family="var(--f-mono)"><tspan class="mut">✗i</tspan> don <tspan class="mut">✗t</tspan> like this movie</text><text x="470" y="108" font-size="12.5" font-family="var(--f-mono)"><tspan class="mut">✗i</tspan> like this movie</text><text x="12" y="148" font-size="12" font-weight="700">③ NLTK 불용어 제거</text><text x="12" y="163" font-size="10.5" class="mut">'don' · 'this' · 'not'이 목록에 있음</text><text x="232" y="154" font-size="12.5" font-family="var(--f-mono)"><tspan class="taf">✗don</tspan> like <tspan class="mut">✗this</tspan> movie</text><text x="470" y="154" font-size="12.5" font-family="var(--f-mono)">like <tspan class="mut">✗this</tspan> movie</text><rect x="222" y="180" width="200" height="40" rx="8" class="boxf"/><text x="322" y="205" text-anchor="middle" font-size="13" font-family="var(--f-mono)" font-weight="700">[like, movie]</text><rect x="460" y="180" width="200" height="40" rx="8" class="boxg"/><text x="560" y="205" text-anchor="middle" font-size="13" font-family="var(--f-mono)" font-weight="700">[like, movie]</text><text x="441" y="205" text-anchor="middle" font-size="15" font-weight="700">=</text><text x="12" y="205" font-size="12" font-weight="700">결과</text></svg></div>
+        <figcaption>미션 10 노트북의 <code>clean_text</code> · <code>tokenize</code>와 같은 규칙(영문자 외 문자를 공백으로, NLTK <code>word_tokenize</code> 뒤 한 글자 토큰 삭제, NLTK 영어 불용어 제거)을 적용한 결과입니다.</figcaption>
+      </figure>
+      <div class="tbl"><table style="min-width:600px" aria-label="예시 1 원인 해결 확인">
+        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>원인</b></td><td>작은따옴표가 공백이 되어 "don't" → "don t"로 갈라지고, 't'는 한 글자라 삭제, 'don'은 NLTK 불용어라 삭제됩니다. 'not' · 'no' · 'nor'도 NLTK와 sklearn 불용어 목록에 모두 들어 있습니다.</td></tr>
+          <tr><td><b>왜 미션에서는 괜찮았나</b></td><td>주제 분류에서는 불용어를 지우는 쪽이 검증 macro F1이 더 높았습니다(유지 − 제거 −0.0169, 95% CI [−0.0293, −0.0045], seed 5개 모두 제거가 우세). 부정어는 주제를 거의 바꾸지 않기 때문입니다. <b>과제가 바뀌면 같은 전처리가 정답에서 오답이 됩니다.</b></td></tr>
+          <tr><td><b>해결</b></td><td>감성용 <code>tokenize_sent</code>(아래 '미션 10 코드에서 실제로 바꾼다면')로 바꿉니다.</td></tr>
+          <tr><td><b>확인</b></td><td>미션 지표 표의 전처리 대조쌍 · 부정 보존율.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>예시 2 · 미션 10의 TF-IDF 바이그램은 불용어를 지운 뒤에 만들어진다</h4>
+      <div class="tbl"><table style="min-width:600px" aria-label="예시 2 원인 해결 확인">
+        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>상황</b></td><td>미션 10의 TF-IDF 최선 설정은 104개 후보 중 ComplementNB(α 0.1) + <b>1~2-gram</b>이었고(검증 macro F1 0.7350, test 0.7004. 설정은 검증 점수로 고르고 test는 마지막에 한 번 쟀습니다), 입력은 불용어를 지운 토큰열이었습니다.</td></tr>
+          <tr><td><b>원인</b></td><td>sklearn은 <b>불용어를 먼저 지우고 n-gram을 만듭니다</b>(<code>_word_ngrams</code>). "this movie is not good"은 'movie good'이 되어 바이그램 'not good'이 생길 수 없습니다. 바이그램이 부정을 잡아 준다는 기대가 이 순서 때문에 무너집니다.</td></tr>
+          <tr><td><b>해결</b></td><td>부정 결합을 <code>preprocessor</code> 단계에 넣어 불용어 제거보다 먼저 실행하거나, 부정어를 불용어 목록에서 뺍니다(실험 1의 영어 문장 쌍에서 '불용어 목록' + '부정 표지 결합'을 함께 골라 보세요).</td></tr>
+          <tr><td><b>확인</b></td><td><code>get_feature_names_out()</code>에 'not good' 또는 <code>NOT_good</code>가 있는지, 그 특성의 문서 빈도(df)가 0이 아닌지.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>예시 3 · "순서는 별로 중요하지 않다"는 미션 10 결론의 범위</h4>
+      <div class="tbl"><table style="min-width:600px" aria-label="예시 3 원인 해결 확인">
+        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>상황</b></td><td>미션 10에서 학습된 BiGRU에 단어 순서를 섞은 test 입력을 넣자 macro F1이 <b>0.0091~0.0156</b>만 떨어졌고, 순서를 보지 않는 Bag-of-embeddings(BoE)가 seed 평균에서 BiGRU보다 높았습니다.</td></tr>
+          <tr><td><b>원인</b></td><td>주제 분류는 "어떤 단어가 나왔나"가 대부분의 단서입니다. 또 입력이 <b>불용어를 지운 토큰열</b>이라 not · of 같은 기능어가 이미 빠져 있었습니다. 이 결론은 "주제 분류 · 기능어 없는 입력"에 한정됩니다.</td></tr>
+          <tr><td><b>해결</b></td><td>감성 분류로 옮길 때는 불용어를 지우지 않은 입력으로 BiLSTM · BiGRU를 다시 학습하고, BoE와 TF-IDF 기준선도 같은 입력으로 비교합니다. 문맥이 더 필요하면 BERT 미세조정으로 갑니다.</td></tr>
+          <tr><td><b>확인</b></td><td>셔플 테스트의 하락 폭이 주제 분류 때보다 커지는지, 부정 대조쌍 정확도에서 순서 모델이 BoE · TF-IDF를 앞서는지.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 미션 10 코드에서 원인 확인하기</h3>
+      <p>미션 10 노트북의 <code>tokenize()</code> · <code>STOP</code>(NLTK 영어 불용어) · TF-IDF 기준선 <code>tf_vec</code>으로 원인 1 · 2 · 5를 차례로 확인합니다.</p>
+      <pre># 원인 1 · 2: 부정어 하나만 다른 대조쌍이 같은 토큰이 되는지
+pairs = [("I like this movie.", "I don't like this movie."),
+         ("This movie is good.", "This movie is not good.")]
+for pos, neg in pairs:
+    a = [w for w in tokenize(pos) if w not in STOP]
+    b = [w for w in tokenize(neg) if w not in STOP]
+    print(a, b, a == b)
+# ['like', 'movie'] ['like', 'movie'] True
+# ['movie', 'good'] ['movie', 'good'] True
+
+# 원인 2 · 5: TF-IDF 어휘에 'not'이 들어간 특성이 있는지
+feats = tf_vec.get_feature_names_out()
+print([f for f in feats if "not" in f.split()])
+# 불용어를 지운 토큰으로 학습했다면 [] (바이그램 'not good'도 없음)</pre>
+      <div class="tbl"><table style="min-width:640px" aria-label="미션 10 코드에서 원인 확인하기">
+        <thead><tr><th style="width:36%">이렇게 나오면</th><th>미션에서 내릴 판단</th></tr></thead>
+        <tbody>
+          <tr><td>대조쌍의 토큰 목록이 같다(<code>True</code>)</td><td>원인 1 · 2(경로는 위 미션 예시 1). 주제 분류는 그대로 두고, 감성 과제에 쓸 때만 전처리를 따로 만든다</td></tr>
+          <tr><td>어휘에 'not'이 든 특성이 없다</td><td>지금 1~2-gram 설정으로는 부정을 잡을 수 없다(예시 2)</td></tr>
+          <tr><td>셔플 테스트 하락이 0.0091~0.0156으로 작다</td><td>순서 결론은 주제 분류 · 불용어 제거본에 한정한다(예시 3)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
       <h3><span class="badge b-core">핵심</span> 미션 10 코드에서 실제로 바꾼다면</h3>
       <p>미션 10 파이프라인을 감성 분류에 다시 쓴다면 원래 <code>tokenize()</code>는 그대로 두고 감성용 함수를 따로 만듭니다. 그래야 주제 분류 결과를 건드리지 않고 두 설정을 비교할 수 있습니다. 해결 표의 1번(불용어에서 부정어 제외)과 3번(부정 표지 결합)을 미션 코드에 넣은 모습입니다.</p>
       <pre>NEG = {"not", "no", "never", "nor"}
@@ -741,122 +860,6 @@ tf_vec_sent = TfidfVectorizer(tokenizer=tokenize_sent, lowercase=False,
       </table></div>
     </div>
 
-    <div class="demo" id="demo-clf">
-      <div class="demo-head">
-        <h3 class="t"><span class="badge b-lab">실험 2</span> 작은 감성 분류기를 학습해 부정 대조쌍 5쌍을 가르는지 보기 <span class="tag-ex">예시 리뷰 · 학습 24개 · 평가 10개</span></h3>
-        <div class="how">
-          <p>예시 리뷰 24개(긍정 12 · 부정 12)로 <b>TF-IDF + 로지스틱 회귀</b>(L2, C=10, 절편은 규제 안 함)를 학습합니다. 확률은 sklearn <code>LogisticRegression(C=10)</code>과 소수 넷째 자리까지 같습니다.</p>
-          <ul>
-            <li>평가 문장은 <b>한 단어만 달라 뜻이 반대인 쌍</b> 5개입니다. 마지막 두 쌍은 긴 부정('싶지 않아요')과 붙여 쓴 '안좋아요'입니다.</li>
-            <li>긍정 확률이 0.45~0.55이면 <b>애매</b>로 셉니다. 학습 데이터에 없는 토큰만 있으면 근거가 없어 확률이 0.5 근처에 머뭅니다.</li>
-            <li>5쌍으로는 CI를 낼 수 없어 <b>판정에 쓰지 않습니다</b>. 방법 사이의 순위보다 어떤 쌍에서 왜 틀리는지를 보세요. 판정은 위 기준대로 dev 쌍 수백 개로 합니다.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="ctrls">
-        <span class="grp"><label for="e2Cfg">특성 만드는 방식</label><select id="e2Cfg"><option value="d2" selected>sklearn 기본 (두 글자 이상)</option><option value="d1">한 글자 단어 포함</option><option value="d1bi">한 글자 포함 + 바이그램</option><option value="d1not">한 글자 포함 + 부정 결합 (짧은 부정)</option><option value="d1not2">한 글자 포함 + 부정 결합 (짧은 + 긴 부정)</option><option value="char">문자 n-gram (char_wb 2~3)</option><option value="morph">형태소 분석</option><option value="morphnot2">형태소 분석 + 부정 결합 (짧은 + 긴 부정)</option></select></span>
-      </div>
-      <div class="stats">
-        <div class="stat em"><div class="k">쌍 정확도 (두 문장 모두 맞힘)</div><div class="v" id="e2Pair">–</div></div>
-        <div class="stat"><div class="k">평가 문장 정확도</div><div class="v" id="e2Acc">–</div></div>
-        <div class="stat"><div class="k">애매 (0.45~0.55)</div><div class="v" id="e2Mid">–</div></div>
-        <div class="stat"><div class="k">어휘 크기</div><div class="v" id="e2Voc">–</div></div>
-      </div>
-      <div id="e2Tbl"></div>
-      <p class="insight" id="e2Msg" aria-live="polite">계산 중…</p>
-      <details><summary style="cursor:pointer;font-size:13.5px;font-weight:600">학습에 쓴 예시 리뷰 24개 보기</summary><div id="e2Train" style="margin-top:10px"></div></details>
-    </div>
-
-    <div class="part">4 · 그림·표·실험</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 문자 n-gram: 띄어쓰기가 달라도 조각이 겹친다</h3>
-      <figure class="fig" id="fig-char">
-        <div class="svgbox"><svg viewBox="0 0 680 238" role="img" aria-label="안좋아요, 안 좋아요, 좋아요를 문자 2그램과 3그램으로 나누면 좋아, 아요, 좋아요 같은 조각을 함께 갖는다. 안좋아요는 안 좋아요뿐 아니라 좋아요와도 조각이 많이 겹친다"><text x="12" y="22" font-size="12" font-weight="700" class="mut">단어 (앞뒤 공백 포함)</text><text x="200" y="22" font-size="12" font-weight="700" class="mut">char_wb 2~3그램 조각 (␣ = 공백)</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><text x="12" y="62" font-size="13" font-weight="700" class="taf">안좋아요</text><text x="12" y="78" font-size="11" class="mut" font-family="var(--f-mono)">"␣안좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="46" width="40" height="24" rx="5" class="boxf"/><text x="220" y="63" text-anchor="middle">␣안</text><rect x="244" y="46" width="40" height="24" rx="5" class="box"/><text x="264" y="63" text-anchor="middle">안좋</text><rect x="288" y="46" width="40" height="24" rx="5" class="boxg"/><text x="308" y="63" text-anchor="middle">좋아</text><rect x="332" y="46" width="40" height="24" rx="5" class="boxg"/><text x="352" y="63" text-anchor="middle">아요</text><rect x="376" y="46" width="40" height="24" rx="5" class="boxg"/><text x="396" y="63" text-anchor="middle">요␣</text><rect x="420" y="46" width="50" height="24" rx="5" class="box"/><text x="445" y="63" text-anchor="middle">␣안좋</text><rect x="474" y="46" width="50" height="24" rx="5" class="box"/><text x="499" y="63" text-anchor="middle">안좋아</text><rect x="528" y="46" width="50" height="24" rx="5" class="boxg"/><text x="553" y="63" text-anchor="middle">좋아요</text><rect x="582" y="46" width="50" height="24" rx="5" class="boxg"/><text x="607" y="63" text-anchor="middle">아요␣</text></g><text x="12" y="122" font-size="13" font-weight="700">안 좋아요</text><text x="12" y="138" font-size="11" class="mut" font-family="var(--f-mono)">"␣안␣" + "␣좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="106" width="40" height="24" rx="5" class="boxf"/><text x="220" y="123" text-anchor="middle">␣안</text><rect x="244" y="106" width="40" height="24" rx="5" class="box"/><text x="264" y="123" text-anchor="middle">안␣</text><rect x="288" y="106" width="50" height="24" rx="5" class="box"/><text x="313" y="123" text-anchor="middle">␣안␣</text><rect x="342" y="106" width="40" height="24" rx="5" class="box"/><text x="362" y="123" text-anchor="middle">␣좋</text><rect x="386" y="106" width="40" height="24" rx="5" class="boxg"/><text x="406" y="123" text-anchor="middle">좋아</text><rect x="430" y="106" width="40" height="24" rx="5" class="boxg"/><text x="450" y="123" text-anchor="middle">아요</text><rect x="474" y="106" width="40" height="24" rx="5" class="boxg"/><text x="494" y="123" text-anchor="middle">요␣</text><rect x="518" y="106" width="50" height="24" rx="5" class="box"/><text x="543" y="123" text-anchor="middle">␣좋아</text><rect x="572" y="106" width="50" height="24" rx="5" class="boxg"/><text x="597" y="123" text-anchor="middle">좋아요</text><rect x="626" y="106" width="44" height="24" rx="5" class="boxg"/><text x="648" y="123" text-anchor="middle">아요␣</text></g><text x="12" y="182" font-size="13" font-weight="700" class="tad">좋아요</text><text x="12" y="198" font-size="11" class="mut" font-family="var(--f-mono)">"␣좋아요␣"</text><g font-family="var(--f-mono)" font-size="12"><rect x="200" y="166" width="40" height="24" rx="5" class="box"/><text x="220" y="183" text-anchor="middle">␣좋</text><rect x="244" y="166" width="40" height="24" rx="5" class="boxg"/><text x="264" y="183" text-anchor="middle">좋아</text><rect x="288" y="166" width="40" height="24" rx="5" class="boxg"/><text x="308" y="183" text-anchor="middle">아요</text><rect x="332" y="166" width="40" height="24" rx="5" class="boxg"/><text x="352" y="183" text-anchor="middle">요␣</text><rect x="376" y="166" width="50" height="24" rx="5" class="box"/><text x="401" y="183" text-anchor="middle">␣좋아</text><rect x="430" y="166" width="50" height="24" rx="5" class="boxg"/><text x="455" y="183" text-anchor="middle">좋아요</text><rect x="484" y="166" width="50" height="24" rx="5" class="boxg"/><text x="509" y="183" text-anchor="middle">아요␣</text></g><text x="340" y="222" text-anchor="middle" font-size="12">초록 = 세 단어가 모두 가진 조각 5개 · 빨강 = '안좋아요'와 '안 좋아요'만 함께 가진 조각 '␣안'</text></svg></div>
-        <figcaption>'안좋아요'는 '안 좋아요'와 <b>6개</b>(초록 5개 + '␣안'), '좋아요'와 <b>5개</b> 조각을 공유합니다. 띄어쓰기 차이는 메워 주지만 '좋아요'와도 거의 같은 정도로 가까워집니다. 다섯 문장으로 TF-IDF를 계산하면 '정말 안좋아요'와 '정말 안 좋아요'의 코사인은 <span data-fill="c-anj-an">–</span>, '정말 좋아요'와는 <span data-fill="c-anj-jo">–</span>입니다(실험 3의 문자 n-gram).</figcaption>
-      </figure>
-    </div>
-
-    <div class="demo" id="demo-var">
-      <div class="demo-head">
-        <h3 class="t"><span class="badge b-lab">실험 3</span> 같은 부정을 다르게 쓴 문장들: 표현 방식별 코사인 유사도 표 <span class="tag-ex">예시 문장 5개</span></h3>
-        <div class="how">
-          <p>'정말 좋아요'(긍정) 하나와, 같은 부정을 네 가지로 쓴 문장을 놓고 다섯 문장으로 TF-IDF를 계산해 모든 쌍의 코사인을 구합니다. 좋은 표현이라면 <b>부정 문장끼리는 가깝고</b>(색이 진하고), <b>긍정과는 멀어야</b> 합니다.</p>
-        </div>
-      </div>
-      <div class="ctrls">
-        <span class="grp"><label for="e3Cfg">표현 방식</label><select id="e3Cfg"><option value="d2" selected>sklearn 기본 (두 글자 이상)</option><option value="d1">한 글자 단어 포함</option><option value="d1bi">한 글자 포함 + 바이그램</option><option value="char">문자 n-gram (char_wb 2~3)</option><option value="morph">형태소 분석</option><option value="morphnot2">형태소 분석 + 부정 결합 (짧은 + 긴 부정)</option></select></span>
-      </div>
-      <div id="e3Tbl"></div>
-      <div class="stats">
-        <div class="stat ok"><div class="k">부정 표현 셋 사이 평균 (②③④)</div><div class="v" id="e3In">–</div></div>
-        <div class="stat warn"><div class="k">긍정 ①과 부정 ②③④ 평균</div><div class="v" id="e3Out">–</div></div>
-        <div class="stat"><div class="k">'별로예요' ⑤와 부정 ②③④ 평균</div><div class="v" id="e3Lex">–</div></div>
-      </div>
-      <p class="insight" id="e3Msg" aria-live="polite">계산 중…</p>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 정적 임베딩과 문맥 임베딩: '좋아요'의 벡터가 바뀌는가</h3>
-      <figure class="fig" id="fig-embed">
-        <div class="svgbox"><svg viewBox="0 0 680 292" role="img" aria-label="정적 임베딩은 좋아요의 벡터를 표에서 꺼내므로 앞에 안이 있어도 같은 벡터이고 문장 벡터를 평균하면 순서가 사라진다. BERT 같은 문맥 임베딩은 self-attention으로 좋아요가 안을 참고해 문장마다 다른 벡터를 만들고 CLS 벡터로 분류한다"><text x="165" y="20" text-anchor="middle" font-size="13.5" font-weight="700">정적 임베딩 (Word2Vec · GloVe)</text><text x="165" y="37" text-anchor="middle" font-size="11.5" class="mut">단어마다 벡터가 하나로 고정</text><rect x="20" y="52" width="290" height="64" rx="8" class="stg"/><text x="34" y="72" font-size="12" font-weight="700">임베딩 표</text><text x="34" y="92" font-size="12" font-family="var(--f-mono)">좋아요 → [0.8, 0.1, …]</text><text x="34" y="108" font-size="12" font-family="var(--f-mono)">안 &nbsp;&nbsp;&nbsp;→ [0.1, 0.3, …]</text><text x="20" y="144" font-size="12">"정말 좋아요"의 좋아요</text><rect x="196" y="130" width="90" height="20" rx="4" class="c0"/><text x="20" y="176" font-size="12">"정말 안 좋아요"의 좋아요</text><rect x="196" y="162" width="90" height="20" rx="4" class="c0"/><text x="292" y="176" font-size="12" class="mut">같다</text><path class="arr" d="M241,116 L241,128"/><rect x="20" y="198" width="290" height="40" rx="8" class="boxf"/><text x="165" y="215" text-anchor="middle" font-size="12" font-weight="700">문장 벡터 = 단어 벡터의 평균</text><text x="165" y="231" text-anchor="middle" font-size="11.5">→ 순서가 다시 사라진다 (가방에 담긴 벡터)</text><text x="165" y="262" text-anchor="middle" font-size="11.5" class="mut">good · bad는 앞뒤 문맥이 비슷해 벡터도 가깝다</text><text x="165" y="278" text-anchor="middle" font-size="11.5" class="mut">→ 감성 라벨로 다시 학습해야 반대 방향이 된다</text><line x1="340" y1="10" x2="340" y2="284" class="gl" stroke-dasharray="4 4"/><text x="510" y="20" text-anchor="middle" font-size="13.5" font-weight="700">문맥 임베딩 (BERT)</text><text x="510" y="37" text-anchor="middle" font-size="11.5" class="mut">같은 단어도 문장마다 벡터가 다르다</text><g font-size="12" text-anchor="middle"><rect x="356" y="236" width="44" height="26" rx="6" class="box"/><text x="378" y="253" font-family="var(--f-mono)" font-size="11">[CLS]</text><rect x="406" y="236" width="40" height="26" rx="6" class="box"/><text x="426" y="253">이</text><rect x="452" y="236" width="44" height="26" rx="6" class="box"/><text x="474" y="253">영화</text><rect x="502" y="236" width="44" height="26" rx="6" class="box"/><text x="524" y="253">정말</text><rect x="552" y="236" width="40" height="26" rx="6" class="boxf"/><text x="572" y="253" font-weight="700">안</text><rect x="598" y="236" width="64" height="26" rx="6" class="box"/><text x="630" y="253">좋아요</text></g><rect x="356" y="140" width="306" height="56" rx="10" class="boxa"/><text x="509" y="164" text-anchor="middle" font-size="12.5" font-weight="700">self-attention 층 × 12</text><text x="509" y="182" text-anchor="middle" font-size="11.5" class="mut">모든 토큰이 서로를 참고해 표현을 고친다</text><path class="arr" d="M378,236 L378,198"/><path class="arr" d="M426,236 L426,198"/><path class="arr" d="M474,236 L474,198"/><path class="arr" d="M524,236 L524,198"/><path class="arr" d="M572,236 L572,198"/><path class="arr" d="M630,236 L630,198"/><path d="M630,232 Q601,212 576,232" class="lv"/><polygon class="ahf" points="578,226 572,234 582,233"/><text x="604" y="222" text-anchor="middle" font-size="10.5" class="taf" font-weight="700">참고</text><path class="arr" d="M378,140 L378,100"/><rect x="356" y="64" width="116" height="34" rx="8" class="boxg"/><text x="414" y="86" text-anchor="middle" font-size="12" font-weight="700">[CLS] → 부정</text><path class="arr" d="M630,140 L630,100"/><rect x="530" y="64" width="132" height="34" rx="8" class="boxf"/><text x="596" y="80" text-anchor="middle" font-size="11.5" font-weight="700">좋아요′</text><text x="596" y="93" text-anchor="middle" font-size="10.5">'안'이 섞인 다른 벡터</text><text x="510" y="284" text-anchor="middle" font-size="11.5" class="mut">층 수 12는 BERT-base 기준</text></svg></div>
-        <figcaption>정적 임베딩은 '별로예요'와 '안 좋아요'처럼 <b>다른 단어를 가깝게</b> 놓는 데는 도움이 되지만, 단어 벡터는 문맥과 관계없이 하나라서 부정의 범위는 순서 모델(BiLSTM 등)이 따로 읽어야 합니다. BERT는 토큰마다 문장 전체를 참고한 벡터를 만들기 때문에 '좋아요'의 표현에 '안'이 섞이고, 미세조정하면 [CLS] 벡터로 감성을 분류합니다. 한국어 BERT는 WordPiece 같은 하위 단어 단위로 자르므로 '안'은 버려지지 않습니다.</figcaption>
-      </figure>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 해결책 지도: 비용과 부정 처리 능력</h3>
-      <figure class="fig" id="fig-map">
-        <div class="svgbox"><svg viewBox="0 0 680 300" role="img" aria-label="가로축은 구현과 계산 비용, 세로축은 부정과 문맥 처리 능력인 정성적 지도. 왼쪽 아래에 토큰화 수정, 문자 n-gram, 그 위에 바이그램과 부정 표지 결합, 가운데에 형태소 분석과 감성 사전, 오른쪽 위에 임베딩과 BiLSTM, 가장 오른쪽 위에 BERT 미세조정"><line x1="70" y1="262" x2="660" y2="262" class="ax"/><line x1="70" y1="262" x2="70" y2="20" class="ax"/><polygon class="ahp" points="660,257 660,267 668,262"/><polygon class="ahp" points="65,20 75,20 70,12"/><text x="365" y="290" text-anchor="middle" font-size="12" font-weight="700">구현 · 계산 비용 →</text><text x="28" y="141" text-anchor="middle" font-size="12" font-weight="700" transform="rotate(-90 28 141)">부정 · 문맥 처리 능력 →</text><text x="76" y="278" font-size="11" class="mut">낮음</text><text x="654" y="278" text-anchor="end" font-size="11" class="mut">높음</text><circle cx="120" cy="226" r="7" class="c0"/><text x="132" y="230" font-size="12">① 토큰화 · 불용어 수정</text><circle cx="190" cy="196" r="7" class="c0"/><text x="202" y="200" font-size="12">④ 문자 n-gram</text><circle cx="150" cy="166" r="7" class="c0"/><text x="162" y="170" font-size="12">② 바이그램</text><circle cx="170" cy="142" r="7" class="c0"/><text x="182" y="146" font-size="12">③ 부정 표지 결합</text><circle cx="330" cy="150" r="7" class="c1"/><text x="342" y="154" font-size="12">⑤ 형태소 분석</text><circle cx="370" cy="186" r="7" class="c1"/><text x="382" y="190" font-size="12">⑥ 감성 사전</text><circle cx="470" cy="100" r="7" class="c1"/><text x="482" y="104" font-size="12">⑦ 임베딩 + BiLSTM</text><circle cx="600" cy="48" r="8" class="c2"/><text x="588" y="52" text-anchor="end" font-size="12" font-weight="700">⑧ BERT 미세조정</text><text x="560" y="240" text-anchor="end" font-size="11" class="mut">위치는 정성적 배치 (측정값 아님)</text></svg></div>
-        <figcaption>왼쪽 아래 방법은 <b>설정 몇 줄</b>로 적용하고 결과를 바로 해석할 수 있어 먼저 시도합니다. 실무에서는 TF-IDF + 선형 모델을 강한 기준선으로 두고, 부정 대조쌍 · 부정 부분집합에서 남는 오류를 보고 오른쪽으로 옮겨 갑니다. 번호는 우선순위 표와 같습니다.</figcaption>
-      </figure>
-    </div>
-
-    <!-- 미션 10 -->
-    <div class="block" id="mission">
-      <h3><span class="badge b-core">핵심</span> 미션에 대입해 보기: 미션 10 뉴스 분류 프로젝트</h3>
-      <p>미션 10은 20 Newsgroups 18,846건을 20개 주제로 분류하면서 NLTK 토큰화 · 불용어, gensim Word2Vec · FastText, GloVe, BiLSTM · BiGRU, TF-IDF 기준선을 비교했습니다. 이 과제의 전처리를 <b>감성 분류</b>로 그대로 옮기면 무엇이 깨지는지 세 가지로 대입해 봅니다.</p>
-
-      <h4>예시 1 · 미션 10의 정제 규칙은 "don't"를 흔적 없이 지운다</h4>
-      <figure class="fig" id="fig-mission">
-        <div class="svgbox"><svg viewBox="0 0 680 236" role="img" aria-label="미션 10의 정제 규칙을 거치면 I don't like this movie와 I like this movie가 모두 like movie 두 토큰이 된다"><text x="12" y="22" font-size="12" font-weight="700" class="mut">단계</text><text x="232" y="22" font-size="12" font-weight="700" class="taf">"I don't like this movie."</text><text x="470" y="22" font-size="12" font-weight="700" class="tad">"I like this movie."</text><line x1="10" y1="32" x2="670" y2="32" class="ax"/><text x="12" y="56" font-size="12" font-weight="700">① 소문자 · 영문자 외 → 공백</text><text x="12" y="71" font-size="10.5" class="mut" font-family="var(--f-mono)">re.sub(r"[^a-z\s]", " ")</text><text x="232" y="62" font-size="12.5" font-family="var(--f-mono)">i don t like this movie</text><text x="470" y="62" font-size="12.5" font-family="var(--f-mono)">i like this movie</text><text x="12" y="102" font-size="12" font-weight="700">② word_tokenize · 1글자 삭제</text><text x="232" y="108" font-size="12.5" font-family="var(--f-mono)"><tspan class="mut">✗i</tspan> don <tspan class="mut">✗t</tspan> like this movie</text><text x="470" y="108" font-size="12.5" font-family="var(--f-mono)"><tspan class="mut">✗i</tspan> like this movie</text><text x="12" y="148" font-size="12" font-weight="700">③ NLTK 불용어 제거</text><text x="12" y="163" font-size="10.5" class="mut">'don' · 'this' · 'not'이 목록에 있음</text><text x="232" y="154" font-size="12.5" font-family="var(--f-mono)"><tspan class="taf">✗don</tspan> like <tspan class="mut">✗this</tspan> movie</text><text x="470" y="154" font-size="12.5" font-family="var(--f-mono)">like <tspan class="mut">✗this</tspan> movie</text><rect x="222" y="180" width="200" height="40" rx="8" class="boxf"/><text x="322" y="205" text-anchor="middle" font-size="13" font-family="var(--f-mono)" font-weight="700">[like, movie]</text><rect x="460" y="180" width="200" height="40" rx="8" class="boxg"/><text x="560" y="205" text-anchor="middle" font-size="13" font-family="var(--f-mono)" font-weight="700">[like, movie]</text><text x="441" y="205" text-anchor="middle" font-size="15" font-weight="700">=</text><text x="12" y="205" font-size="12" font-weight="700">결과</text></svg></div>
-        <figcaption>미션 10 노트북의 <code>clean_text</code> · <code>tokenize</code>와 같은 규칙(영문자 외 문자를 공백으로, NLTK <code>word_tokenize</code> 뒤 한 글자 토큰 삭제, NLTK 영어 불용어 제거)을 적용한 결과입니다.</figcaption>
-      </figure>
-      <div class="tbl"><table style="min-width:600px" aria-label="예시 1 원인 해결 확인">
-        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>원인</b></td><td>작은따옴표가 공백이 되어 "don't" → "don t"로 갈라지고, 't'는 한 글자라 삭제, 'don'은 NLTK 불용어라 삭제됩니다. 'not' · 'no' · 'nor'도 NLTK와 sklearn 불용어 목록에 모두 들어 있습니다.</td></tr>
-          <tr><td><b>왜 미션에서는 괜찮았나</b></td><td>주제 분류에서는 불용어를 지우는 쪽이 검증 macro F1이 더 높았습니다(유지 − 제거 −0.0169, 95% CI [−0.0293, −0.0045], seed 5개 모두 제거가 우세). 부정어는 주제를 거의 바꾸지 않기 때문입니다. <b>과제가 바뀌면 같은 전처리가 정답에서 오답이 됩니다.</b></td></tr>
-          <tr><td><b>해결</b></td><td>감성용 <code>tokenize_sent</code>(3 · 해결방안의 미션 코드)로 바꿉니다.</td></tr>
-          <tr><td><b>확인</b></td><td>미션 지표 표의 전처리 대조쌍 · 부정 보존율.</td></tr>
-        </tbody>
-      </table></div>
-
-      <h4>예시 2 · 미션 10의 TF-IDF 바이그램은 불용어를 지운 뒤에 만들어진다</h4>
-      <div class="tbl"><table style="min-width:600px" aria-label="예시 2 원인 해결 확인">
-        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>상황</b></td><td>미션 10의 TF-IDF 최선 설정은 104개 후보 중 ComplementNB(α 0.1) + <b>1~2-gram</b>이었고(검증 macro F1 0.7350, test 0.7004. 설정은 검증 점수로 고르고 test는 마지막에 한 번 쟀습니다), 입력은 불용어를 지운 토큰열이었습니다.</td></tr>
-          <tr><td><b>원인</b></td><td>sklearn은 <b>불용어를 먼저 지우고 n-gram을 만듭니다</b>(<code>_word_ngrams</code>). "this movie is not good"은 'movie good'이 되어 바이그램 'not good'이 생길 수 없습니다. 바이그램이 부정을 잡아 준다는 기대가 이 순서 때문에 무너집니다.</td></tr>
-          <tr><td><b>해결</b></td><td>부정 결합을 <code>preprocessor</code> 단계에 넣어 불용어 제거보다 먼저 실행하거나, 부정어를 불용어 목록에서 뺍니다(실험 1의 영어 문장 쌍에서 '불용어 목록' + '부정 표지 결합'을 함께 골라 보세요).</td></tr>
-          <tr><td><b>확인</b></td><td><code>get_feature_names_out()</code>에 'not good' 또는 <code>NOT_good</code>가 있는지, 그 특성의 문서 빈도(df)가 0이 아닌지.</td></tr>
-        </tbody>
-      </table></div>
-
-      <h4>예시 3 · "순서는 별로 중요하지 않다"는 미션 10 결론의 범위</h4>
-      <div class="tbl"><table style="min-width:600px" aria-label="예시 3 원인 해결 확인">
-        <thead><tr><th style="width:12%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>상황</b></td><td>미션 10에서 학습된 BiGRU에 단어 순서를 섞은 test 입력을 넣자 macro F1이 <b>0.0091~0.0156</b>만 떨어졌고, 순서를 보지 않는 Bag-of-embeddings(BoE)가 seed 평균에서 BiGRU보다 높았습니다.</td></tr>
-          <tr><td><b>원인</b></td><td>주제 분류는 "어떤 단어가 나왔나"가 대부분의 단서입니다. 또 입력이 <b>불용어를 지운 토큰열</b>이라 not · of 같은 기능어가 이미 빠져 있었습니다. 이 결론은 "주제 분류 · 기능어 없는 입력"에 한정됩니다.</td></tr>
-          <tr><td><b>해결</b></td><td>감성 분류로 옮길 때는 불용어를 지우지 않은 입력으로 BiLSTM · BiGRU를 다시 학습하고, BoE와 TF-IDF 기준선도 같은 입력으로 비교합니다. 문맥이 더 필요하면 BERT 미세조정으로 갑니다.</td></tr>
-          <tr><td><b>확인</b></td><td>셔플 테스트의 하락 폭이 주제 분류 때보다 커지는지, 부정 대조쌍 정확도에서 순서 모델이 BoE · TF-IDF를 앞서는지.</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
-    <div class="part">5 · 핵심 정리와 보충</div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 유사도와 분류는 다르다</div><h4>비슷한 벡터라도 분류기는 가를 수 있다, 단 그 특성이 남아 있을 때만</h4>
         <p>코사인 유사도는 <b>모든 특성을 똑같이</b> 보고 겹침을 잽니다. 반면 지도 학습 분류기는 라벨을 보고 특성마다 가중치를 배우므로, '안' 한 칸이 남아 있으면 그 칸에 큰 음수 가중치를 줄 수 있습니다(실험 2의 '한 글자 포함').</p>
@@ -872,11 +875,7 @@ tf_vec_sent = TfidfVectorizer(tokenizer=tokenize_sent, lowercase=False,
         <p>한계가 드러나는 곳은 감성 · 자연어 추론처럼 <b>부정 · 순서 · 수식 관계</b>가 답을 바꾸는 과제입니다. 공개 데이터로 확인하려면 네이버 영화 리뷰 말뭉치(NSMC, 20만 건)에서 부정어가 있는 리뷰만 따로 모아 오류율을 비교해 보면 됩니다.</p></div>
     </div>
 
-    <div class="speech">
-      <p>TF-IDF는 순서를 버리는 Bag-of-Words라 네 단어를 공유한 두 문장이 원래 가깝고, sklearn 기본 <code>token_pattern</code>이 한 글자 '안'까지 버려 <b>두 벡터가 완전히 같아집니다</b>.</p>
-      <p><b>미션 10에서 제가 한다면</b> 불용어에서 부정어를 빼고 not 다음 단어에 NOT_를 붙인 감성용 토크나이저를 따로 만들고, 한국어는 형태소 분석으로 띄어쓰기와 긴 부정을 정리하겠습니다.</p>
-      <p>판정은 dev 대조쌍의 쌍 정확도 차이와 95% CI, 주제 분류 macro F1 회귀로 하고, test는 마지막에 한 번만 씁니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>

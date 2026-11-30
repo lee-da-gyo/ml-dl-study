@@ -42,6 +42,14 @@ a.item:hover,a.item:focus-visible{border-color:var(--accent);outline:none}
 .tags span{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px}
 .date{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
 @media (max-width:520px){a.item{grid-template-columns:auto minmax(0,1fr)}.date{grid-column:2}}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.paths{grid-template-columns:1fr}}
+.path{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.path h3{margin:0;font-size:15.5px}
+.path p{margin:0;font-size:13.5px;color:var(--muted)}
+.path ul{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.path a{color:var(--accent);font-weight:600;text-decoration:none}
+.path a:hover,.path a:focus-visible{text-decoration:underline;outline:none}
 footer{font-size:13px;color:var(--muted)}
 footer a{color:var(--accent)}
 </style>
@@ -53,6 +61,26 @@ footer a{color:var(--accent)}
     <h1>ML·DL 스터디 노트</h1>
     <p>주차별 위클리 페이퍼를 그림, 직접 조작하는 실험, 퀴즈로 정리합니다.</p>
   </header>
+
+  <section aria-labelledby="paths-h">
+    <h2 id="paths-h">어디서부터 볼까요</h2>
+    <div class="paths">
+      <div class="path">
+        <h3>01편부터 차례로</h3>
+        <p>선형대수 · 데이터 전처리에서 시작해 CNN · 객체 탐지 · 생성 모델을 거쳐 NLP · LLM 미세조정까지 순서대로 이어집니다.</p>
+        <ul><li><a href="위클리%20페이퍼/위클리%20페이퍼%201.%20선형대수%20·%20EDA%20·%20데이터%20전처리.html">01 선형대수 · EDA · 데이터 전처리부터 시작</a></li></ul>
+      </div>
+      <div class="path">
+        <h3>대표 사례 세 가지</h3>
+        <p>원인을 가르고, 직접 조작해 확인하고, 해결을 지표로 판단하는 흐름이 잘 드러나는 질문입니다.</p>
+        <ul>
+          <li><a href="위클리%20페이퍼/위클리%20페이퍼%208.%20YOLO%20·%20mAP%20·%20새%20이미지%20성능%20저하%20·%20소규모%20의료%20이미지.html#m1">08 새 이미지에서 성능이 떨어질 때 원인 진단</a></li>
+          <li><a href="위클리%20페이퍼/위클리%20페이퍼%2011.%20GAN%20모드%20붕괴%20·%20원인%20·%20대응%20·%20평가%20지표.html">11 GAN 모드 붕괴의 원인 · 대응 · 평가 지표</a></li>
+          <li><a href="위클리%20페이퍼/위클리%20페이퍼%2015.%20LLM%20인용%20환각%20·%20프롬프트%20·%20LoRA%20·%20QLoRA.html#q2">15 GPU가 부족할 때 7B 모델 미세조정과 메모리 계산</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <section>
     <h2>위클리 페이퍼 <span>15 / 18편</span></h2>

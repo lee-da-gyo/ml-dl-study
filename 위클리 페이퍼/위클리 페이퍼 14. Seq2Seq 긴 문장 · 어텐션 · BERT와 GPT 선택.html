@@ -427,6 +427,11 @@ body.pres-on{overflow:hidden}
 .refs{margin:0;padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
 .block>ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .speech::before{content:"30초 답변"}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -444,7 +449,7 @@ body.pres-on{overflow:hidden}
     <div class="eyebrow">WEEKLY PAPER 14 · 자연어 처리: 번역 모델의 긴 문장 문제와 사전학습 모델 선택</div>
     <h1>Seq2Seq 긴 문장 · 어텐션 · BERT와 GPT 선택</h1>
     <p>서술형 질문 2문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 질문의 의도 → 원인과 분석 → 해결방안 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈 → 발표 준비</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검 → 발표 준비</b></p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
       <span><span class="badge b-add">보충</span> 기본 답변에 더하면 좋은 내용</span>
@@ -464,97 +469,24 @@ body.pres-on{overflow:hidden}
   <!-- ===================== 질문 1 ===================== -->
   <section class="q" id="m1">
     <div class="qhead"><div class="qnum iv">질문 1</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>Seq2Seq 모델로 한영 번역기를 만들었는데, 10단어 이하 짧은 문장은 번역이 잘 되지만 30단어가 넘는 긴 문장은 뒤로 갈수록 번역 품질이 눈에 띄게 떨어집니다. 어떤 원인을 의심할 건가요? 어떻게 해결할 건가요?</h2></div></div>
-
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>어텐션 없는 Seq2Seq는 원문 전체를 <mark>고정 크기 벡터 하나</mark>로 요약해 디코더에 넘깁니다. 문장이 길수록 이 벡터가 담아야 할 정보가 늘어나는 <b>병목</b>이 첫 번째 용의자이지만, 같은 증상이 데이터 분포 · 잘림 · 디코딩 설정에서도 나오므로 먼저 가릅니다.</p>
-      <ul>
-        <li><b>진단</b>: dev 세트의 원문 길이 구간별 BLEU · chrF와 출력 길이 비율</li>
-        <li><b>대응</b>: 길이 정규화 → max_len · 버킷팅 · 서브워드 → 어텐션 · Transformer</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>가장 먼저 원문 전체를 고정 크기 벡터 하나로 요약하는 <mark>압축 병목</mark>을 의심합니다. 다만 같은 증상은 학습 길이 분포 · 잘림 · 디코딩 설정 · 오류 누적에서도 나옵니다.</p>
+      <p>그래서 dev 세트를 원문 길이 구간으로 나눠 <b>BLEU · chrF와 출력 길이 비율</b>로 원인을 가르고, 길이 정규화 → 버킷팅 · 서브워드 → 어텐션 · Transformer 순서로 고칩니다.</p>
+      <p>미션 11에서도 어텐션 디코더의 BLEU는 Seq2Seq의 1.38배(1–10토큰)에서 2.69배(31–36토큰)로, 문장이 길수록 차이가 커졌습니다.</p>
     </div>
-
-    <div class="part">1 · 질문의 의도</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
-      <div class="grid">
-        <div class="card"><div class="k">역량 1 · 구조 이해</div><h4>정보가 어디를 거쳐 흐르는가</h4>
-          <p>원문 정보가 <b>벡터 하나</b>를 거쳐야만 디코더에 닿는 구조가 왜 긴 문장에서 병목이 되는지, 어텐션이 그 길을 어떻게 바꾸는지 설명할 수 있는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 2 · 진단 순서</div><h4>증상을 원인별로 가르는가</h4>
-          <p>"Transformer로 바꾸면 된다"로 바로 가지 않고, 길이 구간별 지표와 길이 비율로 병목 · 데이터 · 디코딩 문제를 <b>구분하는 실험</b>을 말할 수 있는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 3 · 트레이드오프</div><h4>해결책의 대가를 아는가</h4>
-          <p>어텐션의 추가 계산, Transformer의 메모리 · 데이터 요구, 길이 정규화의 튜닝 부담처럼 <b>무엇을 내주고 무엇을 얻는지</b>와 해결 확인 지표까지 말하는지 봅니다.</p></div>
-      </div>
-      <div class="tbl"><table style="min-width:640px" aria-label="질문 1 겉으로 묻는 것과 실제로 묻는 것">
-        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>겉으로 묻는 것</b></td><td>긴 문장이 왜 안 되고, 어떻게 고치나요?</td></tr>
-          <tr><td><b>실제로 묻는 것</b></td><td>"고정 길이 벡터 병목"이라는 <b>구조적 원인</b>을 알고, 같은 증상을 내는 다른 원인과 <b>실험으로 구분</b>할 수 있으며, 해결 후 <b>어떤 지표가 어떻게 바뀌어야</b> 하는지 아는가</td></tr>
-        </tbody>
-      </table></div>
-      <h4>흔히 빠지는 오답 방향</h4>
-      <ul>
-        <li><b>해결책부터 나열</b>: "어텐션, Transformer, 빔 서치"를 늘어놓고, 무엇을 보고 그 원인이라고 판단했는지는 말하지 않는다.</li>
-        <li><b>기울기 소실 하나로 설명</b>: LSTM은 게이트로 기울기 소실을 크게 줄였지만, 정보가 <b>한 벡터를 통과해야 한다</b>는 구조 문제는 그대로다. 둘은 다른 원인이다.</li>
-        <li><b>전체 평균 BLEU만 비교</b>: 테스트 문장 대부분이 짧으면 긴 문장이 무너져도 평균은 거의 안 변한다. <b>길이 구간별로</b> 나눠 봐야 증상이 보인다.</li>
-      </ul>
-    </div>
-
-    <div class="part">2 · 원인과 분석</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 왜 병목인가: 원문 전체가 벡터 하나를 지나야 한다</h3>
+      <h3><span class="badge b-core">대표 그림</span> 원문 전체가 벡터 하나를 지나야 한다</h3>
       <figure class="fig" id="fig-bn">
         <div class="svgbox"><svg viewBox="0 0 680 250" role="img" aria-label="어텐션 없는 Seq2Seq: 인코더가 원문 단어를 하나씩 읽어 마지막 상태 c 하나만 디코더에 넘기고, 디코더는 c에서 시작해 자기가 만든 단어를 입력으로 받으며 번역을 이어 간다. 원문 길이와 무관하게 c의 크기가 같은 압축 병목과, 자기 예측을 입력으로 받는 데서 오는 오류 누적은 서로 다른 문제다"><text x="160" y="22" text-anchor="middle" font-size="13.5" font-weight="700">인코더: 읽을 때마다 상태를 갱신한다</text><text x="540" y="22" text-anchor="middle" font-size="13.5" font-weight="700">디코더: c 하나로 끝까지 생성</text><rect x="18" y="110" width="50" height="36" rx="8" class="boxa"/><text x="43" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">h₁</text><text x="43" y="180" text-anchor="middle" font-size="12">나는</text><line x1="43" y1="166" x2="43" y2="151" class="arr"/><path class="ahp" d="M43,147 l-4,7 h8z"/><line x1="68" y1="128" x2="77" y2="128" class="arr"/><path class="ahp" d="M80,128 l-7,-4 v8z"/><rect x="80" y="110" width="50" height="36" rx="8" class="boxa"/><text x="105" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">h₂</text><text x="105" y="180" text-anchor="middle" font-size="12">어제</text><line x1="105" y1="166" x2="105" y2="151" class="arr"/><path class="ahp" d="M105,147 l-4,7 h8z"/><line x1="130" y1="128" x2="139" y2="128" class="arr"/><path class="ahp" d="M142,128 l-7,-4 v8z"/><rect x="142" y="110" width="50" height="36" rx="8" class="boxa"/><text x="167" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">h₃</text><text x="167" y="180" text-anchor="middle" font-size="12">빌린</text><line x1="167" y1="166" x2="167" y2="151" class="arr"/><path class="ahp" d="M167,147 l-4,7 h8z"/><line x1="192" y1="128" x2="201" y2="128" class="arr"/><path class="ahp" d="M204,128 l-7,-4 v8z"/><rect x="204" y="110" width="50" height="36" rx="8" class="boxa"/><text x="229" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">⋯</text><text x="229" y="180" text-anchor="middle" font-size="12">⋯</text><line x1="229" y1="166" x2="229" y2="151" class="arr"/><path class="ahp" d="M229,147 l-4,7 h8z"/><line x1="254" y1="128" x2="263" y2="128" class="arr"/><path class="ahp" d="M266,128 l-7,-4 v8z"/><rect x="266" y="110" width="50" height="36" rx="8" class="boxa"/><text x="291" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">hₙ</text><text x="291" y="180" text-anchor="middle" font-size="12">읽었다</text><line x1="291" y1="166" x2="291" y2="151" class="arr"/><path class="ahp" d="M291,147 l-4,7 h8z"/><line x1="316" y1="128" x2="331" y2="128" class="arr"/><path class="ahp" d="M335,128 l-7,-4 v8z"/><rect x="336" y="94" width="46" height="68" rx="8" class="boxf"/><text x="359" y="125" text-anchor="middle" font-size="16" font-weight="700" font-family="var(--f-mono)">c</text><text x="359" y="144" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">d차원</text><text x="359" y="80" text-anchor="middle" font-size="11.5" class="taf" font-weight="700">병목</text><line x1="382" y1="128" x2="397" y2="128" class="arr"/><path class="ahp" d="M401,128 l-7,-4 v8z"/><rect x="404" y="110" width="44" height="36" rx="8" class="boxg"/><text x="426" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">s₁</text><line x1="426" y1="110" x2="426" y2="99" class="arr"/><path class="ahp" d="M426,95 l-4,7 h8z"/><text x="426" y="86" text-anchor="middle" font-size="12" font-family="var(--f-mono)">I</text><text x="426" y="180" text-anchor="middle" font-size="11" font-family="var(--f-mono)" class="mut">⟨bos⟩</text><line x1="426" y1="166" x2="426" y2="151" class="arr"/><path class="ahp" d="M426,147 l-4,7 h8z"/><line x1="448" y1="128" x2="453" y2="128" class="arr"/><path class="ahp" d="M458,128 l-7,-4 v8z"/><rect x="458" y="110" width="44" height="36" rx="8" class="boxg"/><text x="480" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">s₂</text><line x1="480" y1="110" x2="480" y2="99" class="arr"/><path class="ahp" d="M480,95 l-4,7 h8z"/><text x="480" y="86" text-anchor="middle" font-size="12" font-family="var(--f-mono)">read</text><text x="480" y="180" text-anchor="middle" font-size="11" font-family="var(--f-mono)" class="mut">I</text><line x1="480" y1="166" x2="480" y2="151" class="arr"/><path class="ahp" d="M480,147 l-4,7 h8z"/><line x1="502" y1="128" x2="507" y2="128" class="arr"/><path class="ahp" d="M512,128 l-7,-4 v8z"/><rect x="512" y="110" width="44" height="36" rx="8" class="boxg"/><text x="534" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">s₃</text><line x1="534" y1="110" x2="534" y2="99" class="arr"/><path class="ahp" d="M534,95 l-4,7 h8z"/><text x="534" y="86" text-anchor="middle" font-size="12" font-family="var(--f-mono)">the</text><text x="534" y="180" text-anchor="middle" font-size="11" font-family="var(--f-mono)" class="mut">read</text><line x1="534" y1="166" x2="534" y2="151" class="arr"/><path class="ahp" d="M534,147 l-4,7 h8z"/><line x1="556" y1="128" x2="561" y2="128" class="arr"/><path class="ahp" d="M566,128 l-7,-4 v8z"/><rect x="566" y="110" width="44" height="36" rx="8" class="boxg"/><text x="588" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">⋯</text><line x1="588" y1="110" x2="588" y2="99" class="arr"/><path class="ahp" d="M588,95 l-4,7 h8z"/><text x="588" y="86" text-anchor="middle" font-size="12" font-family="var(--f-mono)">⋯</text><text x="588" y="180" text-anchor="middle" font-size="11" font-family="var(--f-mono)" class="mut">⋯</text><line x1="588" y1="166" x2="588" y2="151" class="arr"/><path class="ahp" d="M588,147 l-4,7 h8z"/><line x1="610" y1="128" x2="615" y2="128" class="arr"/><path class="ahp" d="M620,128 l-7,-4 v8z"/><rect x="620" y="110" width="44" height="36" rx="8" class="boxg"/><text x="642" y="133" text-anchor="middle" font-size="13" font-family="var(--f-mono)">sₘ</text><line x1="642" y1="110" x2="642" y2="99" class="arr"/><path class="ahp" d="M642,95 l-4,7 h8z"/><text x="642" y="86" text-anchor="middle" font-size="12" font-family="var(--f-mono)">yesterday</text><text x="642" y="180" text-anchor="middle" font-size="11" font-family="var(--f-mono)" class="mut">borrowed</text><line x1="642" y1="166" x2="642" y2="151" class="arr"/><path class="ahp" d="M642,147 l-4,7 h8z"/><text x="20" y="212" font-size="11.5" class="taf">(가) 압축 병목: 원문이 5단어든 50단어든 c는 같은 크기의 벡터 하나</text><text x="20" y="232" font-size="11.5" class="mut">(나) 오류 누적: 디코더는 직전 자기 예측을 입력으로 받아, 틀리면 다음 단계에 영향을 줄 수 있음</text><text x="536" y="62" text-anchor="middle" font-size="11.5" class="mut">아래 회색 = 직전에 자기가 만든 단어를 입력으로</text></svg></div>
-        <figcaption>인코더는 원문을 읽으며 은닉 상태를 갱신하고, 마지막 상태 <b>c</b>를 디코더에 넘깁니다. 여기에는 서로 다른 두 문제가 겹칩니다. <b>(가) 압축 병목</b>: 원문이 길어도 c의 크기(예: 1,000차원)는 같습니다. <b>(나) 오류 누적</b>: 디코더는 직전에 자기가 만든 단어를 입력으로 받으므로, 한 번 틀리면 다음 단계에 영향을 줄 수 있습니다. c를 첫 상태로만 주는 구조(Sutskever 외 2014)도, 매 단계 입력으로 주는 구조(Cho 외 2014)도 있지만, 어느 쪽이든 원문 정보가 고정 크기 벡터 하나를 지난다는 점은 같습니다.</figcaption>
+        <figcaption>원문 전체가 고정 크기 벡터 c 하나를 지나 디코더로 갑니다. 원문이 길어도 c의 크기는 같아 압축 병목이 생기고, 디코더가 자기 예측을 입력으로 받는 데서 오는 오류 누적은 별개의 문제입니다.</figcaption>
       </figure>
-      <p>Bahdanau 외(2014)는 이 구조를 "원문에 필요한 정보를 <b>고정 길이 벡터</b> 하나로 압축해야 하는" 한계로 지목했습니다. 특히 <b>학습 데이터보다 긴 문장</b>에서 어려워진다고 했고, 같은 해 Cho 외(2014b)가 기본 인코더-디코더의 성능이 입력 문장이 길어질수록 빠르게 떨어진다는 것을 이미 보였다고 정리했습니다.</p>
     </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 근거: Bahdanau 외(2014)의 길이별 결과</h3>
-      <figure class="fig" id="fig-bleu">
-        <div class="svgbox"><svg viewBox="0 0 680 290" role="img" aria-label="Bahdanau 외 2014 표 1의 BLEU. 전체 문장 기준 RNNencdec-30 13.93, RNNsearch-30 21.50, RNNencdec-50 17.82, RNNsearch-50 26.75, 더 오래 학습한 RNNsearch-50 28.45, Moses 33.30. 모르는 단어가 없는 문장 기준은 각각 24.19, 31.44, 26.71, 34.16, 36.15, 35.63"><line x1="52" y1="230.0" x2="670" y2="230.0" class="gl"/><text x="44" y="234.0" text-anchor="end" font-size="11" class="mut">0</text><line x1="52" y1="182.5" x2="670" y2="182.5" class="gl"/><text x="44" y="186.5" text-anchor="end" font-size="11" class="mut">10</text><line x1="52" y1="135.0" x2="670" y2="135.0" class="gl"/><text x="44" y="139.0" text-anchor="end" font-size="11" class="mut">20</text><line x1="52" y1="87.5" x2="670" y2="87.5" class="gl"/><text x="44" y="91.5" text-anchor="end" font-size="11" class="mut">30</text><line x1="52" y1="40.0" x2="670" y2="40.0" class="gl"/><text x="44" y="44.0" text-anchor="end" font-size="11" class="mut">40</text><text x="14" y="135" font-size="11.5" class="mut" transform="rotate(-90 14 135)" text-anchor="middle">BLEU</text><rect x="73.5" y="163.8" width="29" height="66.2" rx="3" class="barm" fill-opacity="1"/><text x="88.0" y="158.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">13.93</text><rect x="104.5" y="115.1" width="29" height="114.9" rx="3" class="barm" fill-opacity=".45"/><text x="119.0" y="110.1" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">24.19</text><text x="103.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNencdec-30</text><rect x="176.5" y="127.9" width="29" height="102.1" rx="3" class="barp" fill-opacity="1"/><text x="191.0" y="122.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">21.50</text><rect x="207.5" y="80.7" width="29" height="149.3" rx="3" class="barp" fill-opacity=".45"/><text x="222.0" y="75.7" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">31.44</text><text x="206.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-30</text><rect x="279.5" y="145.4" width="29" height="84.6" rx="3" class="barm" fill-opacity="1"/><text x="294.0" y="140.4" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">17.82</text><rect x="310.5" y="103.1" width="29" height="126.9" rx="3" class="barm" fill-opacity=".45"/><text x="325.0" y="98.1" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">26.71</text><text x="309.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNencdec-50</text><rect x="382.5" y="102.9" width="29" height="127.1" rx="3" class="barp" fill-opacity="1"/><text x="397.0" y="97.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">26.75</text><rect x="413.5" y="67.7" width="29" height="162.3" rx="3" class="barp" fill-opacity=".45"/><text x="428.0" y="62.7" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">34.16</text><text x="412.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-50</text><rect x="485.5" y="94.9" width="29" height="135.1" rx="3" class="barp" fill-opacity="1"/><text x="500.0" y="89.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">28.45</text><rect x="516.5" y="58.3" width="29" height="171.7" rx="3" class="barp" fill-opacity=".45"/><text x="531.0" y="53.3" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">36.15</text><text x="515.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-50★</text><text x="515.5" y="263" text-anchor="middle" font-size="10.5" class="mut">더 오래 학습</text><rect x="588.5" y="71.8" width="29" height="158.2" rx="3" class="cg" fill-opacity="1"/><text x="603.0" y="66.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">33.30</text><rect x="619.5" y="60.8" width="29" height="169.2" rx="3" class="cg" fill-opacity=".45"/><text x="634.0" y="55.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">35.63</text><text x="618.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">Moses</text><text x="618.5" y="263" text-anchor="middle" font-size="10.5" class="mut">구문 기반 SMT</text><rect x="58" y="10" width="14" height="11" rx="2" class="barm"/><text x="77" y="20" font-size="11.5">어텐션 없음 (RNNencdec)</text><rect x="248" y="10" width="14" height="11" rx="2" class="barp"/><text x="267" y="20" font-size="11.5">어텐션 (RNNsearch)</text><rect x="408" y="10" width="14" height="11" rx="2" class="cg" fill-opacity="1"/><text x="427" y="20" font-size="11.5">진한 막대 = 전체 · 옅은 막대 = 모르는 단어 없는 문장</text></svg></div>
-        <figcaption>WMT'14 영어→프랑스어, 테스트 3,003문장(news-test-2014)의 BLEU입니다(논문 표 1). 모델 이름 끝 숫자는 <b>학습에 쓴 문장의 최대 길이</b>(30단어 · 50단어)입니다. 두 모델 모두 은닉 상태 1,000차원이고, RNNsearch는 정방향 · 역방향 RNN 인코더와 어텐션을 씁니다. 아래 결과는 이 데이터 · 모델 · 어휘(30,000단어) · BLEU 조건에서 관찰된 것입니다.</figcaption>
-      </figure>
-      <ul>
-        <li><b>길이별 그림(논문 그림 2)</b>: 가로축 문장 길이, 세로축 BLEU. 이 실험에서 어텐션이 없는 RNNencdec는 문장이 길어질수록 BLEU가 <b>급격히</b> 떨어지고, RNNsearch-50은 <b>50단어 이상에서도 떨어지지 않았습니다.</b></li>
-        <li><b>학습 길이보다 구조</b>: 30단어까지로만 학습한 RNNsearch-30(21.50)이 50단어까지로 학습한 RNNencdec-50(17.82)보다 높습니다. 긴 문장을 더 보여 주는 것보다 정보 통로를 바꾸는 효과가 컸다는 뜻입니다.</li>
-        <li><b>질문과 같은 증상</b>: 논문 부록의 긴 문장 예시에서 RNNencdec-50은 <b>약 30단어를 생성한 뒤부터</b> 원문 뜻에서 벗어났고, 그 뒤로 닫는 따옴표를 빠뜨리는 기본적인 실수까지 했습니다. 같은 문장을 RNNsearch-50은 끝까지 바르게 번역했습니다.</li>
-      </ul>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (가능성 높은 순서)</h3>
-      <div class="tbl"><table style="min-width:900px" aria-label="질문 1 의심할 원인과 확인 방법">
-        <thead><tr><th style="width:5%">순위</th><th style="width:21%">원인</th><th style="width:31%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td><b>고정 길이 context vector 병목</b><br>원문 전체가 벡터 하나를 통과</td><td>길이가 늘수록 품질이 <b>점점</b> 떨어지고, 원문 뒷부분이나 세부 내용(수식어 · 숫자 · 고유명사)이 번역에서 빠진다</td><td><b>원문 길이 구간별 BLEU · chrF</b>(1~10, 11~20, 21~30, 31~40, 41+). 같은 데이터에 <b>어텐션만 추가한 모델</b>과 나란히 보면, 병목이 원인일 때 긴 구간에서 격차가 벌어진다(실험 1)</td></tr>
-          <tr><td>2</td><td><b>장기 의존성 · 기울기 소실</b><br>먼 위치의 정보가 학습 · 전달되지 않음</td><td>원문 <b>앞쪽</b> 정보(주어 · 시제 · 부정)가 번역에 반영되지 않는다. 한국어 문장 끝 동사가 영어에서는 앞에 와야 하는 어순 차이가 특히 어렵다</td><td>원문 위치별 누락률, <b>원문을 뒤집어 넣는 실험</b>(앞쪽 정확도가 오르면 거리 문제), 시간 단계별 기울기 크기</td></tr>
-          <tr><td>3</td><td><b>exposure bias (teacher forcing)</b><br>학습 때는 정답, 추론 때는 자기 예측을 입력</td><td>teacher forcing 검증 손실은 낮은데 실제 번역은 나쁘다. 한 단어가 틀린 뒤로 <b>연쇄적으로</b> 무너지고 반복 · 엉뚱한 말이 나온다</td><td>정답 앞부분 k토큰을 넣어 준 뒤 나머지를 생성하는 <b>prefix forcing</b>에서 k를 늘릴수록 뒷부분 BLEU · chrF가 회복되는지, 출력을 참조와 정렬한 뒤 <b>첫 오류 이후의 오류율</b>이 높아지는지. 같은 위치의 토큰 정확도를 그대로 비교하면 어순 · 길이 차이가 섞인다</td></tr>
-          <tr><td>4</td><td><b>학습 데이터의 길이 분포 편향</b></td><td>학습 데이터 대부분이 짧고, <b>특정 길이 이후로</b> 품질이 절벽처럼 떨어진다</td><td>학습 · 테스트 쌍의 길이 히스토그램, 구간별 학습 표본 수. 품질이 꺾이는 길이와 학습 데이터가 끝나는 길이가 겹치는지</td></tr>
-          <tr><td>5</td><td><b>max_len 잘림과 패딩</b></td><td>원문 마지막 절이 <b>통째로</b> 빠지거나 번역이 특정 토큰 수에서 딱 끊긴다. 같은 문장에 패딩만 더해도 결과가 바뀐다</td><td>학습 · 추론 단계별 잘린 문장 비율(<b>서브워드 토큰 수</b> 기준), 출력 길이 분포가 최대 생성 길이에 몰리는지, 패딩을 더 붙였을 때 출력이 그대로인지(마스크 확인)</td></tr>
-          <tr><td>6</td><td><b>디코딩 설정</b><br>greedy · 길이 정규화 없는 beam</td><td>번역이 참조보다 <b>짧다</b>. 문장 끝(EOS)이 너무 일찍 나오고, beam을 키울수록 오히려 짧아진다. greedy에서는 반복이 생긴다</td><td><b>출력 길이 ÷ 참조 길이</b>(BLEU의 brevity penalty), beam 크기 · 길이 정규화 α를 바꾼 구간별 BLEU(실험 2)</td></tr>
-          <tr><td>7</td><td><b>어휘 밖 단어 (UNK)</b></td><td>긴 문장일수록 드문 단어가 많아 <code>&lt;unk&gt;</code>가 늘고 그 주변이 함께 무너진다</td><td>구간별 UNK 비율. Bahdanau 외의 표 1에서도 모르는 단어가 없는 문장만 보면 BLEU가 크게 오른다</td></tr>
-        </tbody>
-      </table></div>
-      <h4>증상으로 원인 가르기</h4>
-      <div class="tbl"><table style="min-width:640px" aria-label="질문 1 증상으로 원인 가르기">
-        <thead><tr><th style="width:52%">이 증상이면</th><th>먼저 볼 원인</th></tr></thead>
-        <tbody>
-          <tr><td>길이에 따라 <b>완만하게</b> 떨어지고, 어텐션 모델과의 격차가 긴 구간에서 커진다</td><td>원인 1 (병목) · 2 (장기 의존성)</td></tr>
-          <tr><td>원문을 뒤집어 넣으면 <b>번역 앞부분만</b> 좋아진다</td><td>원인 2 (거리) — 병목은 남아 있다(실험 1)</td></tr>
-          <tr><td>특정 길이에서 <b>절벽</b>처럼 떨어진다</td><td>원인 4 (데이터 분포) · 5 (잘림)</td></tr>
-          <tr><td>출력이 참조보다 <b>짧고</b> EOS가 일찍 나온다</td><td>원인 5 (최대 생성 길이) · 6 (디코딩)</td></tr>
-          <tr><td>한 번 틀린 뒤 연쇄적으로 무너지고, 정답 앞부분을 넣어 주면 회복된다</td><td>원인 3 (exposure bias)</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
+    <div class="part">직접 조작하는 실험</div>
     <div class="demo" id="demo-bn">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 벡터 하나에 문장 담기 vs 어텐션: 길이에 따라 단어를 얼마나 되살리나 <span class="tag-ex">장난감 선형 RNN · 무작위 단어 벡터 100개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>벡터 차원 d, 기억 유지율 a, 어텐션 집중도 p, 위치별로 볼 길이 n, 원문 뒤집기</dd><dt>관찰할 결과</dt><dd>길이별 평균 복원 정확도, 번역문 앞 1/3 · 뒤 1/3의 정확도, 어텐션과의 차이</dd><dt>해석 범위</dt><dd>학습하지 않는 선형 장난감 모형이라 정보가 섞이는 구조만 보여 주며, 숫자를 실제 BLEU와 비교하지 않습니다</dd></dl>
           <p>단어 100개에 무작위 벡터를 주고, 인코더가 <code>h ← a·R(h) + e(단어)</code>로 문장을 읽습니다(R은 위치를 구별하는 회전, a는 기억 유지율). <b>고정 벡터</b> 모델의 디코더는 마지막 상태 c 하나에서 시작해, 매 단계 자기가 낸 단어를 다시 더하며 t번째 원문 단어를 꺼냅니다. <b>어텐션</b> 모델은 단계마다 단어별 표현을 가중합해(정답 위치에 집중도 p, 나머지는 양옆에) 꺼냅니다.</p>
           <ul>
             <li>고정 벡터 쪽 디코더가 <b>몇 번째 단어를 꺼낼 차례인지 정확히 안다</b>고 가정했습니다. 실제 모델보다 고정 벡터에 유리한 설정이라, 여기서 무너지면 실제로는 더 어렵습니다.</li>
@@ -583,31 +515,11 @@ body.pres-on{overflow:hidden}
       </div>
       <p class="insight" id="bnMsg">계산 중…</p>
     </div>
-
-    <div class="part">3 · 해결방안</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 우선순위별 대응과 대가</h3>
-      <p>재학습 없이 확인할 수 있는 것부터 적용합니다. 1~2번은 원인 5 · 6 · 7을 먼저 걸러 내는 단계이고, 원인 1 · 2가 확인되면 3~4번으로 구조를 바꿉니다.</p>
-      <div class="tbl"><table style="min-width:920px" aria-label="질문 1 우선순위별 대응과 대가">
-        <thead><tr><th style="width:5%">순위</th><th style="width:22%">방안</th><th style="width:10%">막는 원인</th><th style="width:33%">어떻게</th><th>대가 · 부작용</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td><b>디코딩 점검</b><br>beam search 길이 정규화</td><td>6 · 5</td><td>점수를 log P(Y|X) ÷ lp(Y)로 바꾼다(GNMT의 lp, 아래 식). 최대 생성 길이는 고정값 대신 <b>원문 길이의 배수</b>로 둔다</td><td>재학습이 필요 없어 가장 싸다. 대신 α를 검증 세트에서 튜닝해야 하고, 너무 크면 긴 후보를 과하게 밀어 준다. 구조 문제(1 · 2)는 못 고친다</td></tr>
-          <tr><td>2</td><td><b>데이터 처리</b><br>max_len 재설정 · 길이 버킷팅 · 서브워드</td><td>5 · 4 · 7</td><td>max_len을 <b>서브워드 기준</b> 길이 분포(예: 99% 분위수)로 다시 잡고, 비슷한 길이끼리 배치를 만들며, BPE · SentencePiece로 UNK를 없앤다. 긴 문장이 부족하면 짧은 쌍을 이어 붙여 긴 학습 쌍을 만든다</td><td>서브워드는 시퀀스를 더 길게 만들어 메모리 · 시간이 는다(한국어는 어절보다 토큰 수가 크게 늘어난다). 버킷팅은 배치 구성이 덜 무작위해지므로 버킷 순서를 섞어야 한다</td></tr>
-          <tr><td>3</td><td><b>어텐션 + 양방향 인코더</b><br>Bahdanau(가산) · Luong(곱셈)</td><td>1 · 2</td><td>디코더가 단계마다 원문 <b>모든 위치</b>의 표현을 가중합해 꺼낸다. 양방향 인코더로 각 위치 표현이 앞뒤 문맥을 함께 담게 한다</td><td>디코더 단계마다 원문 길이 n만큼 점수를 계산해 연산이 O(n·m)으로 는다(m은 출력 길이). 어텐션 가중치를 저장할 메모리가 더 든다</td></tr>
-          <tr><td>4</td><td><b>Transformer</b></td><td>1 · 2 · (3)</td><td>RNN 없이 셀프 어텐션으로 모든 위치를 한 단계에 연결한다. 학습이 위치마다 병렬이라 빠르다</td><td>셀프 어텐션 메모리가 길이의 제곱으로 는다. 데이터 · 학습률 워밍업 같은 튜닝이 더 필요하고, <b>학습 때 보지 못한 길이</b>에서는 위치 표현이 약해질 수 있어 원인 4는 여전히 확인해야 한다</td></tr>
-          <tr><td>5</td><td><b>scheduled sampling</b> · 시퀀스 수준 학습</td><td>3</td><td>학습 중 일정 확률로 정답 대신 <b>모델 자신의 예측</b>을 다음 입력으로 넣고, 그 확률을 점점 키운다(Bengio 외 2015)</td><td>학습이 느리고 불안정해질 수 있다. Transformer에서는 위치별 병렬 학습의 장점이 일부 사라진다. 효과는 데이터 · 과제에 따라 달라 반드시 검증 지표로 확인한다</td></tr>
-          <tr><td>–</td><td><b>원문 뒤집기</b> (어텐션 없는 모델의 임시 처방)</td><td>2</td><td>원문만 거꾸로 넣어 대응하는 초기 단어 사이의 시간 거리를 줄여 학습을 돕는다. Sutskever 외(2014)에서 테스트 BLEU 25.9 → 30.6이었고, 긴 문장에서의 개선도 보고됐다</td><td>원문 정보가 고정 표현 하나를 지나는 구조는 남는다(실험 1의 "원문 뒤집어 넣기"로 위치별 변화를 볼 수 있다)</td></tr>
-        </tbody>
-      </table></div>
-      <div class="formula">score(Y) = log P(Y|X) ÷ lp(Y),&nbsp;&nbsp; lp(Y) = (5 + |Y|)<sup>α</sup> ÷ (5 + 1)<sup>α</sup>&nbsp;&nbsp;&nbsp;<span class="fn" style="font-family:var(--f-body)">← Wu 외 2016 (GNMT). α = 0이면 순수 확률</span></div>
-      <p>로그 확률은 토큰마다 음수를 더하므로 <b>길수록 점수가 낮아집니다.</b> 길이 정규화가 없으면 beam search는 중간에 문장을 끝내 버린 짧은 후보를 고르기 쉽습니다. Koehn &amp; Knowles(2017)는 어텐션 NMT도 서브워드 80개 이상인 아주 긴 문장에서 품질이 크게 떨어졌고, 그 원인이 <b>너무 짧은 출력</b>(참조 대비 길이 비율 0.859, 구문 기반 SMT는 1.024)이었다고 보고했습니다. 같은 논문은 beam을 넓히면 오히려 품질이 나빠지는 경우가 많다는 점도 보였습니다.</p>
-    </div>
-
     <div class="demo" id="demo-beam">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> beam search가 긴 문장의 뒷부분을 잘라 먹는 이유: 길이 정규화 α 바꿔 보기 <span class="tag-ex">예시 확률 · 참조 30토큰</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>맞는 토큰의 평균 확률 q, 절 끝에서 문장을 끝낼 확률 ε, 길이 정규화 α</dd><dt>관찰할 결과</dt><dd>순수 로그 확률과 길이 정규화가 고르는 후보 길이, 고른 번역의 BP</dd><dt>해석 범위</dt><dd>후보 여섯 개를 beam이 모두 찾았다고 가정한 예시 확률이며, 실제 α는 dev 세트에서 고릅니다</dd></dl>
           <p>참조 번역이 30토큰이고, 원문에 <b>절이 끝나는 자리</b>가 8 · 15 · 22번째 토큰에 있다고 합시다. 모델은 맞는 다음 토큰에 평균 확률 q를 주고, 절이 끝나는 자리에서는 작은 확률 ε로 문장을 끝내 버릴 수 있습니다. 30번째에서 끝낼 확률은 0.9, 30토큰을 넘겨 쓸데없는 말을 덧붙이는 후보(34 · 40토큰)도 함께 놓았습니다.</p>
           <ul>
             <li>beam이 이 후보 여섯 개를 모두 찾았다고 보고, 각 후보의 점수를 <b>순수 로그 확률</b>과 <b>GNMT 길이 정규화</b>로 계산해 가장 높은 것을 고릅니다.</li>
@@ -633,7 +545,91 @@ body.pres-on{overflow:hidden}
       <div id="bmTbl"></div>
       <p class="insight" id="bmMsg">계산 중…</p>
     </div>
-
+    <div class="part">꼬리질문 · 확장</div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
+      <div class="grid">
+        <div class="card"><div class="k">역량 1 · 구조 이해</div><h4>정보가 어디를 거쳐 흐르는가</h4>
+          <p>원문 정보가 <b>벡터 하나</b>를 거쳐야만 디코더에 닿는 구조가 왜 긴 문장에서 병목이 되는지, 어텐션이 그 길을 어떻게 바꾸는지 설명할 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 2 · 진단 순서</div><h4>증상을 원인별로 가르는가</h4>
+          <p>"Transformer로 바꾸면 된다"로 바로 가지 않고, 길이 구간별 지표와 길이 비율로 병목 · 데이터 · 디코딩 문제를 <b>구분하는 실험</b>을 말할 수 있는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 3 · 트레이드오프</div><h4>해결책의 대가를 아는가</h4>
+          <p>어텐션의 추가 계산, Transformer의 메모리 · 데이터 요구, 길이 정규화의 튜닝 부담처럼 <b>무엇을 내주고 무엇을 얻는지</b>와 해결 확인 지표까지 말하는지 봅니다.</p></div>
+      </div>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문 1 겉으로 묻는 것과 실제로 묻는 것">
+        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>겉으로 묻는 것</b></td><td>긴 문장이 왜 안 되고, 어떻게 고치나요?</td></tr>
+          <tr><td><b>실제로 묻는 것</b></td><td>"고정 길이 벡터 병목"이라는 <b>구조적 원인</b>을 알고, 같은 증상을 내는 다른 원인과 <b>실험으로 구분</b>할 수 있으며, 해결 후 <b>어떤 지표가 어떻게 바뀌어야</b> 하는지 아는가</td></tr>
+        </tbody>
+      </table></div>
+      <h4>흔히 빠지는 오답 방향</h4>
+      <ul>
+        <li><b>해결책부터 나열</b>: "어텐션, Transformer, 빔 서치"를 늘어놓고, 무엇을 보고 그 원인이라고 판단했는지는 말하지 않는다.</li>
+        <li><b>기울기 소실 하나로 설명</b>: LSTM은 게이트로 기울기 소실을 크게 줄였지만, 정보가 <b>한 벡터를 통과해야 한다</b>는 구조 문제는 그대로다. 둘은 다른 원인이다.</li>
+        <li><b>전체 평균 BLEU만 비교</b>: 테스트 문장 대부분이 짧으면 긴 문장이 무너져도 평균은 거의 안 변한다. <b>길이 구간별로</b> 나눠 봐야 증상이 보인다.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 고정 길이 벡터 병목의 근거</h3>
+      <p>c를 첫 상태로만 주는 구조(Sutskever 외 2014)도, 매 단계 입력으로 주는 구조(Cho 외 2014)도 있지만, 어느 쪽이든 원문 정보가 고정 크기 벡터 하나를 지난다는 점은 같습니다.</p>
+      <p>Bahdanau 외(2014)는 이 구조를 "원문에 필요한 정보를 <b>고정 길이 벡터</b> 하나로 압축해야 하는" 한계로 지목했습니다. 특히 <b>학습 데이터보다 긴 문장</b>에서 어려워진다고 했고, 같은 해 Cho 외(2014b)가 기본 인코더-디코더의 성능이 입력 문장이 길어질수록 빠르게 떨어진다는 것을 이미 보였다고 정리했습니다.</p>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 근거: Bahdanau 외(2014)의 길이별 결과</h3>
+      <figure class="fig" id="fig-bleu">
+        <div class="svgbox"><svg viewBox="0 0 680 290" role="img" aria-label="Bahdanau 외 2014 표 1의 BLEU. 전체 문장 기준 RNNencdec-30 13.93, RNNsearch-30 21.50, RNNencdec-50 17.82, RNNsearch-50 26.75, 더 오래 학습한 RNNsearch-50 28.45, Moses 33.30. 모르는 단어가 없는 문장 기준은 각각 24.19, 31.44, 26.71, 34.16, 36.15, 35.63"><line x1="52" y1="230.0" x2="670" y2="230.0" class="gl"/><text x="44" y="234.0" text-anchor="end" font-size="11" class="mut">0</text><line x1="52" y1="182.5" x2="670" y2="182.5" class="gl"/><text x="44" y="186.5" text-anchor="end" font-size="11" class="mut">10</text><line x1="52" y1="135.0" x2="670" y2="135.0" class="gl"/><text x="44" y="139.0" text-anchor="end" font-size="11" class="mut">20</text><line x1="52" y1="87.5" x2="670" y2="87.5" class="gl"/><text x="44" y="91.5" text-anchor="end" font-size="11" class="mut">30</text><line x1="52" y1="40.0" x2="670" y2="40.0" class="gl"/><text x="44" y="44.0" text-anchor="end" font-size="11" class="mut">40</text><text x="14" y="135" font-size="11.5" class="mut" transform="rotate(-90 14 135)" text-anchor="middle">BLEU</text><rect x="73.5" y="163.8" width="29" height="66.2" rx="3" class="barm" fill-opacity="1"/><text x="88.0" y="158.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">13.93</text><rect x="104.5" y="115.1" width="29" height="114.9" rx="3" class="barm" fill-opacity=".45"/><text x="119.0" y="110.1" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">24.19</text><text x="103.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNencdec-30</text><rect x="176.5" y="127.9" width="29" height="102.1" rx="3" class="barp" fill-opacity="1"/><text x="191.0" y="122.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">21.50</text><rect x="207.5" y="80.7" width="29" height="149.3" rx="3" class="barp" fill-opacity=".45"/><text x="222.0" y="75.7" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">31.44</text><text x="206.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-30</text><rect x="279.5" y="145.4" width="29" height="84.6" rx="3" class="barm" fill-opacity="1"/><text x="294.0" y="140.4" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">17.82</text><rect x="310.5" y="103.1" width="29" height="126.9" rx="3" class="barm" fill-opacity=".45"/><text x="325.0" y="98.1" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">26.71</text><text x="309.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNencdec-50</text><rect x="382.5" y="102.9" width="29" height="127.1" rx="3" class="barp" fill-opacity="1"/><text x="397.0" y="97.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">26.75</text><rect x="413.5" y="67.7" width="29" height="162.3" rx="3" class="barp" fill-opacity=".45"/><text x="428.0" y="62.7" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">34.16</text><text x="412.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-50</text><rect x="485.5" y="94.9" width="29" height="135.1" rx="3" class="barp" fill-opacity="1"/><text x="500.0" y="89.9" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">28.45</text><rect x="516.5" y="58.3" width="29" height="171.7" rx="3" class="barp" fill-opacity=".45"/><text x="531.0" y="53.3" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">36.15</text><text x="515.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">RNNsearch-50★</text><text x="515.5" y="263" text-anchor="middle" font-size="10.5" class="mut">더 오래 학습</text><rect x="588.5" y="71.8" width="29" height="158.2" rx="3" class="cg" fill-opacity="1"/><text x="603.0" y="66.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">33.30</text><rect x="619.5" y="60.8" width="29" height="169.2" rx="3" class="cg" fill-opacity=".45"/><text x="634.0" y="55.8" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)">35.63</text><text x="618.5" y="248" text-anchor="middle" font-size="11.5" font-weight="700">Moses</text><text x="618.5" y="263" text-anchor="middle" font-size="10.5" class="mut">구문 기반 SMT</text><rect x="58" y="10" width="14" height="11" rx="2" class="barm"/><text x="77" y="20" font-size="11.5">어텐션 없음 (RNNencdec)</text><rect x="248" y="10" width="14" height="11" rx="2" class="barp"/><text x="267" y="20" font-size="11.5">어텐션 (RNNsearch)</text><rect x="408" y="10" width="14" height="11" rx="2" class="cg" fill-opacity="1"/><text x="427" y="20" font-size="11.5">진한 막대 = 전체 · 옅은 막대 = 모르는 단어 없는 문장</text></svg></div>
+        <figcaption>WMT'14 영어→프랑스어, 테스트 3,003문장(news-test-2014)의 BLEU입니다(논문 표 1). 모델 이름 끝 숫자는 <b>학습에 쓴 문장의 최대 길이</b>(30단어 · 50단어)입니다. 두 모델 모두 은닉 상태 1,000차원이고, RNNsearch는 정방향 · 역방향 RNN 인코더와 어텐션을 씁니다. 아래 결과는 이 데이터 · 모델 · 어휘(30,000단어) · BLEU 조건에서 관찰된 것입니다.</figcaption>
+      </figure>
+      <ul>
+        <li><b>길이별 그림(논문 그림 2)</b>: 가로축 문장 길이, 세로축 BLEU. 이 실험에서 어텐션이 없는 RNNencdec는 문장이 길어질수록 BLEU가 <b>급격히</b> 떨어지고, RNNsearch-50은 <b>50단어 이상에서도 떨어지지 않았습니다.</b></li>
+        <li><b>학습 길이보다 구조</b>: 30단어까지로만 학습한 RNNsearch-30(21.50)이 50단어까지로 학습한 RNNencdec-50(17.82)보다 높습니다. 긴 문장을 더 보여 주는 것보다 정보 통로를 바꾸는 효과가 컸다는 뜻입니다.</li>
+        <li><b>질문과 같은 증상</b>: 논문 부록의 긴 문장 예시에서 RNNencdec-50은 <b>약 30단어를 생성한 뒤부터</b> 원문 뜻에서 벗어났고, 그 뒤로 닫는 따옴표를 빠뜨리는 기본적인 실수까지 했습니다. 같은 문장을 RNNsearch-50은 끝까지 바르게 번역했습니다.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 의심할 원인과 확인 방법 (가능성 높은 순서)</h3>
+      <div class="tbl"><table style="min-width:900px" aria-label="질문 1 의심할 원인과 확인 방법">
+        <thead><tr><th style="width:5%">순위</th><th style="width:21%">원인</th><th style="width:31%">이런 증상이면 의심</th><th>무엇을 보면 확인되나</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>고정 길이 context vector 병목</b><br>원문 전체가 벡터 하나를 통과</td><td>길이가 늘수록 품질이 <b>점점</b> 떨어지고, 원문 뒷부분이나 세부 내용(수식어 · 숫자 · 고유명사)이 번역에서 빠진다</td><td><b>원문 길이 구간별 BLEU · chrF</b>(1~10, 11~20, 21~30, 31~40, 41+). 같은 데이터에 <b>어텐션만 추가한 모델</b>과 나란히 보면, 병목이 원인일 때 긴 구간에서 격차가 벌어진다(실험 1)</td></tr>
+          <tr><td>2</td><td><b>장기 의존성 · 기울기 소실</b><br>먼 위치의 정보가 학습 · 전달되지 않음</td><td>원문 <b>앞쪽</b> 정보(주어 · 시제 · 부정)가 번역에 반영되지 않는다. 한국어 문장 끝 동사가 영어에서는 앞에 와야 하는 어순 차이가 특히 어렵다</td><td>원문 위치별 누락률, <b>원문을 뒤집어 넣는 실험</b>(앞쪽 정확도가 오르면 거리 문제), 시간 단계별 기울기 크기</td></tr>
+          <tr><td>3</td><td><b>exposure bias (teacher forcing)</b><br>학습 때는 정답, 추론 때는 자기 예측을 입력</td><td>teacher forcing 검증 손실은 낮은데 실제 번역은 나쁘다. 한 단어가 틀린 뒤로 <b>연쇄적으로</b> 무너지고 반복 · 엉뚱한 말이 나온다</td><td>정답 앞부분 k토큰을 넣어 준 뒤 나머지를 생성하는 <b>prefix forcing</b>에서 k를 늘릴수록 뒷부분 BLEU · chrF가 회복되는지, 출력을 참조와 정렬한 뒤 <b>첫 오류 이후의 오류율</b>이 높아지는지. 같은 위치의 토큰 정확도를 그대로 비교하면 어순 · 길이 차이가 섞인다</td></tr>
+          <tr><td>4</td><td><b>학습 데이터의 길이 분포 편향</b></td><td>학습 데이터 대부분이 짧고, <b>특정 길이 이후로</b> 품질이 절벽처럼 떨어진다</td><td>학습 · 테스트 쌍의 길이 히스토그램, 구간별 학습 표본 수. 품질이 꺾이는 길이와 학습 데이터가 끝나는 길이가 겹치는지</td></tr>
+          <tr><td>5</td><td><b>max_len 잘림과 패딩</b></td><td>원문 마지막 절이 <b>통째로</b> 빠지거나 번역이 특정 토큰 수에서 딱 끊긴다. 같은 문장에 패딩만 더해도 결과가 바뀐다</td><td>학습 · 추론 단계별 잘린 문장 비율(<b>서브워드 토큰 수</b> 기준), 출력 길이 분포가 최대 생성 길이에 몰리는지, 패딩을 더 붙였을 때 출력이 그대로인지(마스크 확인)</td></tr>
+          <tr><td>6</td><td><b>디코딩 설정</b><br>greedy · 길이 정규화 없는 beam</td><td>번역이 참조보다 <b>짧다</b>. 문장 끝(EOS)이 너무 일찍 나오고, beam을 키울수록 오히려 짧아진다. greedy에서는 반복이 생긴다</td><td><b>출력 길이 ÷ 참조 길이</b>(BLEU의 brevity penalty), beam 크기 · 길이 정규화 α를 바꾼 구간별 BLEU(실험 2)</td></tr>
+          <tr><td>7</td><td><b>어휘 밖 단어 (UNK)</b></td><td>긴 문장일수록 드문 단어가 많아 <code>&lt;unk&gt;</code>가 늘고 그 주변이 함께 무너진다</td><td>구간별 UNK 비율. Bahdanau 외의 표 1에서도 모르는 단어가 없는 문장만 보면 BLEU가 크게 오른다</td></tr>
+        </tbody>
+      </table></div>
+      <h4>증상으로 원인 가르기</h4>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문 1 증상으로 원인 가르기">
+        <thead><tr><th style="width:52%">이 증상이면</th><th>먼저 볼 원인</th></tr></thead>
+        <tbody>
+          <tr><td>길이에 따라 <b>완만하게</b> 떨어지고, 어텐션 모델과의 격차가 긴 구간에서 커진다</td><td>원인 1 (병목) · 2 (장기 의존성)</td></tr>
+          <tr><td>원문을 뒤집어 넣으면 <b>번역 앞부분만</b> 좋아진다</td><td>원인 2 (거리) — 병목은 남아 있다(실험 1)</td></tr>
+          <tr><td>특정 길이에서 <b>절벽</b>처럼 떨어진다</td><td>원인 4 (데이터 분포) · 5 (잘림)</td></tr>
+          <tr><td>출력이 참조보다 <b>짧고</b> EOS가 일찍 나온다</td><td>원인 5 (최대 생성 길이) · 6 (디코딩)</td></tr>
+          <tr><td>한 번 틀린 뒤 연쇄적으로 무너지고, 정답 앞부분을 넣어 주면 회복된다</td><td>원인 3 (exposure bias)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 우선순위별 대응과 대가</h3>
+      <p>재학습 없이 확인할 수 있는 것부터 적용합니다. 1~2번은 원인 5 · 6 · 7을 먼저 걸러 내는 단계이고, 원인 1 · 2가 확인되면 3~4번으로 구조를 바꿉니다.</p>
+      <div class="tbl"><table style="min-width:920px" aria-label="질문 1 우선순위별 대응과 대가">
+        <thead><tr><th style="width:5%">순위</th><th style="width:22%">방안</th><th style="width:10%">막는 원인</th><th style="width:33%">어떻게</th><th>대가 · 부작용</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>디코딩 점검</b><br>beam search 길이 정규화</td><td>6 · 5</td><td>점수를 log P(Y|X) ÷ lp(Y)로 바꾼다(GNMT의 lp, 아래 식). 최대 생성 길이는 고정값 대신 <b>원문 길이의 배수</b>로 둔다</td><td>재학습이 필요 없어 가장 싸다. 대신 α를 검증 세트에서 튜닝해야 하고, 너무 크면 긴 후보를 과하게 밀어 준다. 구조 문제(1 · 2)는 못 고친다</td></tr>
+          <tr><td>2</td><td><b>데이터 처리</b><br>max_len 재설정 · 길이 버킷팅 · 서브워드</td><td>5 · 4 · 7</td><td>max_len을 <b>서브워드 기준</b> 길이 분포(예: 99% 분위수)로 다시 잡고, 비슷한 길이끼리 배치를 만들며, BPE · SentencePiece로 UNK를 없앤다. 긴 문장이 부족하면 짧은 쌍을 이어 붙여 긴 학습 쌍을 만든다</td><td>서브워드는 시퀀스를 더 길게 만들어 메모리 · 시간이 는다(한국어는 어절보다 토큰 수가 크게 늘어난다). 버킷팅은 배치 구성이 덜 무작위해지므로 버킷 순서를 섞어야 한다</td></tr>
+          <tr><td>3</td><td><b>어텐션 + 양방향 인코더</b><br>Bahdanau(가산) · Luong(곱셈)</td><td>1 · 2</td><td>디코더가 단계마다 원문 <b>모든 위치</b>의 표현을 가중합해 꺼낸다. 양방향 인코더로 각 위치 표현이 앞뒤 문맥을 함께 담게 한다</td><td>디코더 단계마다 원문 길이 n만큼 점수를 계산해 연산이 O(n·m)으로 는다(m은 출력 길이). 어텐션 가중치를 저장할 메모리가 더 든다</td></tr>
+          <tr><td>4</td><td><b>Transformer</b></td><td>1 · 2 · (3)</td><td>RNN 없이 셀프 어텐션으로 모든 위치를 한 단계에 연결한다. 학습이 위치마다 병렬이라 빠르다</td><td>셀프 어텐션 메모리가 길이의 제곱으로 는다. 데이터 · 학습률 워밍업 같은 튜닝이 더 필요하고, <b>학습 때 보지 못한 길이</b>에서는 위치 표현이 약해질 수 있어 원인 4는 여전히 확인해야 한다</td></tr>
+          <tr><td>5</td><td><b>scheduled sampling</b> · 시퀀스 수준 학습</td><td>3</td><td>학습 중 일정 확률로 정답 대신 <b>모델 자신의 예측</b>을 다음 입력으로 넣고, 그 확률을 점점 키운다(Bengio 외 2015)</td><td>학습이 느리고 불안정해질 수 있다. Transformer에서는 위치별 병렬 학습의 장점이 일부 사라진다. 효과는 데이터 · 과제에 따라 달라 반드시 검증 지표로 확인한다</td></tr>
+          <tr><td>–</td><td><b>원문 뒤집기</b> (어텐션 없는 모델의 임시 처방)</td><td>2</td><td>원문만 거꾸로 넣어 대응하는 초기 단어 사이의 시간 거리를 줄여 학습을 돕는다. Sutskever 외(2014)에서 테스트 BLEU 25.9 → 30.6이었고, 긴 문장에서의 개선도 보고됐다</td><td>원문 정보가 고정 표현 하나를 지나는 구조는 남는다(실험 1의 "원문 뒤집어 넣기"로 위치별 변화를 볼 수 있다)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula">score(Y) = log P(Y|X) ÷ lp(Y),&nbsp;&nbsp; lp(Y) = (5 + |Y|)<sup>α</sup> ÷ (5 + 1)<sup>α</sup>&nbsp;&nbsp;&nbsp;<span class="fn" style="font-family:var(--f-body)">← Wu 외 2016 (GNMT). α = 0이면 순수 확률</span></div>
+      <p>로그 확률은 토큰마다 음수를 더하므로 <b>길수록 점수가 낮아집니다.</b> 길이 정규화가 없으면 beam search는 중간에 문장을 끝내 버린 짧은 후보를 고르기 쉽습니다. Koehn &amp; Knowles(2017)는 어텐션 NMT도 서브워드 80개 이상인 아주 긴 문장에서 품질이 크게 떨어졌고, 그 원인이 <b>너무 짧은 출력</b>(참조 대비 길이 비율 0.859, 구문 기반 SMT는 1.024)이었다고 보고했습니다. 같은 논문은 beam을 넓히면 오히려 품질이 나빠지는 경우가 많다는 점도 보였습니다.</p>
+    </div>
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 해결됐는지 확인하는 방법</h3>
       <div class="tbl"><table style="min-width:760px" aria-label="질문 1 해결됐는지 확인하는 방법">
@@ -648,9 +644,6 @@ body.pres-on{overflow:hidden}
         </tbody>
       </table></div>
     </div>
-
-    <div class="part">4 · 그림·표·실험</div>
-
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 어텐션은 정보의 길을 어떻게 바꾸나</h3>
       <figure class="fig" id="fig-att">
@@ -668,7 +661,6 @@ body.pres-on{overflow:hidden}
       </table></div>
       <p>Transformer는 이 생각을 끝까지 밀어붙여 RNN을 없애고, 원문 · 번역문 안에서도 모든 위치끼리 바로 어텐션합니다(셀프 어텐션). Luong 외의 곱셈 점수는 행렬곱 하나로 계산돼 빠르고, Transformer의 scaled dot-product 어텐션도 이 계열입니다.</p>
     </div>
-
     <div class="block">
       <h3><span class="badge b-core">핵심</span> exposure bias: 학습 때와 추론 때 입력이 다르다</h3>
       <figure class="fig" id="fig-eb">
@@ -676,7 +668,6 @@ body.pres-on{overflow:hidden}
         <figcaption>teacher forcing은 매 단계 <b>정답 단어</b>를 다음 입력으로 넣어 학습을 빠르고 안정적으로 만듭니다. 그런데 추론 때는 정답이 없어 <b>자기가 낸 단어</b>를 넣습니다. 한 번 틀린 단어(빨강)는 학습 때 본 적 없는 입력이 되어 다음 단계를 흔들고, 문장이 길수록 그런 기회가 많아집니다. Ranzato 외(2016)가 이 차이를 exposure bias라고 불렀습니다.</figcaption>
       </figure>
     </div>
-
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 패딩과 길이 버킷팅</h3>
       <figure class="fig" id="fig-pad">
@@ -684,10 +675,38 @@ body.pres-on{overflow:hidden}
         <figcaption>배치 안에서는 가장 긴 문장 길이까지 <b>패딩</b>을 채웁니다. 길이가 섞인 배치는 계산 대부분이 패딩에 쓰이고, 마스크를 빠뜨리면 모델이 패딩까지 "읽어" 긴 문장과 짧은 문장의 표현이 달라집니다. 비슷한 길이끼리 묶는 <b>버킷팅</b>은 패딩을 줄여 같은 시간에 긴 문장을 더 많이 학습하게 합니다.</figcaption>
       </figure>
     </div>
+    <div class="block" id="mission11">
+      <h3><span class="badge b-core">핵심</span> 미션 11에서 내가 실제로 한다면: 한영 번역 미션에서 원인별로 확인하기</h3>
+      <p>미션 11은 AI Hub 일상생활 · 구어체 한-영 말뭉치로 GRU Seq2Seq, Bahdanau · Luong 어텐션 디코더, Transformer를 <b>같은 데이터(30만 쌍) · 같은 학습 예산(20에폭)</b>으로 비교한 번역 미션입니다. 아래 수치는 제출 노트북에서 잰 값이고, 설정 선택은 dev 세트로, 분석은 test 5,000문장(sacreBLEU, 그리디, seed 42)으로 했습니다.</p>
+      <h4>원문 길이 구간별 BLEU (test, seed 42, 그리디)</h4>
+      <div class="tbl"><table class="num" style="min-width:640px" aria-label="원문 길이 구간별 BLEU (test, seed 42, 그리디)">
+        <thead><tr><th>원문 SPM 토큰 수 (문장 수)</th><th>Seq2Seq</th><th>Bahdanau</th><th>Transformer</th><th>Bahdanau ÷ Seq2Seq [95% CI]</th></tr></thead>
+        <tbody>
+          <tr><td>1–10 (2,154)</td><td>21.91</td><td>30.26</td><td>40.79</td><td>1.38 [1.32, 1.45]</td></tr>
+          <tr><td>11–20 (2,298)</td><td>15.10</td><td>27.49</td><td>39.34</td><td>1.82 [1.75, 1.90]</td></tr>
+          <tr><td>21–30 (451)</td><td>8.08</td><td>19.05</td><td>30.61</td><td>2.36 [2.11, 2.65]</td></tr>
+          <tr><td>31–36 (64)</td><td>4.94</td><td>13.28</td><td>19.30</td><td>2.69 [2.04, 3.75]</td></tr>
+          <tr><td>37+ 학습 길이 밖 (33)</td><td>4.80</td><td>6.76</td><td>13.98</td><td>1.41 [0.89, 2.97]</td></tr>
+        </tbody>
+      </table></div>
+      <p>어텐션의 이점은 <b>비율로 보면</b> 긴 문장에서 커집니다. seed 43 · 44에서도 같은 순서였습니다. 절대 차이는 11–20 구간이 가장 커서 "길수록 차이가 커진다"는 비율 기준으로만 말할 수 있고, 37토큰 이상은 33문장뿐이라 판단을 보류합니다.</p>
+      <h4>원인별 확인과 결과</h4>
+      <div class="tbl"><table style="min-width:900px" aria-label="원인별 확인과 결과">
+        <thead><tr><th style="width:13%">원인</th><th style="width:28%">미션 11에서 확인한 방법</th><th style="width:22%">바꾼 설정</th><th>결과 (실측)</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 압축 병목</b></td><td>같은 길이 구간 안에서 Seq2Seq와 어텐션 디코더의 BLEU 비율</td><td>Bahdanau · Luong 어텐션 디코더, Transformer</td><td>holdout BLEU(seed 3개 평균) Seq2Seq 15.73 → Bahdanau 25.26 → Transformer 35.63. 구간별 비율은 위 표</td></tr>
+          <tr><td><b>4 · 5 길이 분포 · 잘림</b></td><td>학습 쌍의 SPM 토큰 수 99% 분위수 36 → MAX_LENGTH 38. 학습 길이 밖 33문장 중 27문장은 입력이 잘림</td><td>잘린 27문장을 자르지 않고 다시 디코딩</td><td>BLEU Bahdanau 5.12 → 8.80, Transformer 10.84 → 10.43. 긴 문장의 낮은 점수는 잘림보다 <b>학습에서 본 적 없는 길이</b> 쪽이 더 큰 이유로 보이며, 27문장뿐이라 방향만 봅니다</td></tr>
+          <tr><td><b>6 디코딩 설정</b></td><td>그리디와 빔 5의 출력/참조 길이 · BP · n-gram 정밀도</td><td>빔 5 + 길이 정규화(α = 0.6), α는 dev에서 탐색</td><td>재학습 없이 Bahdanau +3.01, Transformer +1.36. Bahdanau는 길이 비율 0.984 → 0.951, BP 0.984 → 0.949로 짧아졌지만 정밀도 상승이 더 컸습니다. dev에서 α를 키우면 Transformer 길이 비율 0.966 → 1.002(α 1.4)</td></tr>
+          <tr><td><b>3 오류 누적</b></td><td>teacher forcing 비율을 바꿔 학습</td><td>1.0 → 0.5로 처음부터 고정(점차 줄이는 scheduled sampling은 아님)</td><td>Bahdanau BLEU −3.16 [−3.66, −2.67]. 고정 0.5는 오히려 나빴습니다</td></tr>
+        </tbody>
+      </table></div>
+      <p>출력 오류도 같은 순서였습니다. 출력이 정답의 60% 미만인 누락 의심 문장은 Seq2Seq 4.3% · Luong 3.5% · Bahdanau 3.2% · Transformer 2.2%이고, 같은 2-gram이 두 번 이상 나온 반복은 16.4% · 14.8% · 9.2% · 4.0%였습니다.</p>
+      <p><b>내가 다시 한다면</b> 이 순서로 닫겠습니다. ① 원문 길이 구간별 BLEU와 chrF, ② 구간별 출력/참조 길이 비율, ③ 같은 구간에서 어텐션 유무 비교. 노트북에는 구간별 chrF와 구간별 길이 비율이 없으므로 이 둘은 <span class="tag-ex">실행하지 않은 제안</span>이고, 같은 구간 경계로 추가해 dev에서 먼저 확인한 뒤 test로 한 번 비교합니다.</p>
+    </div>
 
     <div class="block" id="mission1">
-      <h3><span class="badge b-core">핵심</span> 미션 10에서 내가 실제로 한다면: 원인별로 코드에서 확인하고 바꾸기</h3>
-      <p>미션 10은 번역이 아니라 분류지만, <code>TextRNN</code>은 Seq2Seq의 <b>인코더와 같은 구조</b>(2층 양방향 LSTM/GRU)입니다. 문서 전체를 마지막 은닉 상태로 요약하는 <code>pool="last"</code>는 바로 고정 길이 context vector입니다. 그래서 질문 1의 원인 대부분을 미션 코드에서 그대로 점검할 수 있습니다.</p>
+      <h3><span class="badge b-add">보충</span> 보조 사례: 미션 10 분류 모델에서 같은 원인 점검하기</h3>
+      <p>미션 10의 <code>TextRNN</code>은 Seq2Seq 인코더와 같은 2층 양방향 RNN이고, 문서를 마지막 은닉 상태로 요약하는 <code>pool="last"</code>는 고정 길이 표현입니다. 번역은 아니지만 같은 원인을 분류 코드에서 점검할 수 있습니다.</p>
       <div class="tbl"><table style="min-width:980px" aria-label="미션 10에서 원인별로 확인하고 바꾸기">
         <thead><tr><th style="width:13%">원인</th><th style="width:25%">미션 코드에서 확인</th><th style="width:24%">바꾸는 코드 · 설정</th><th style="width:19%">확인 지표</th><th>미션 실측</th></tr></thead>
         <tbody>
@@ -740,11 +759,7 @@ for name, d in by_len.groupby("bin", observed=False):
           <tr><td>300+</td><td>322</td><td>0.848</td><td>0.832</td><td>0.817</td></tr>
         </tbody>
       </table></div>
-      <p>분류에서는 단서가 많은 <b>긴 문서가 더 쉬웠습니다.</b> 번역은 반대로 긴 문장일수록 만들어야 할 출력이 많아 어렵습니다. 그래도 판단 방법은 같습니다. 전체 평균 하나 대신 이 표를 먼저 만들고, 문서 수가 적은 구간은 표준오차와 함께 읽습니다.</p>
     </div>
-
-    <div class="part">5 · 핵심 정리와 보충</div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 병목은 "항상 실패"가 아니다</div><h4>Sutskever 외(2014)의 LSTM은 긴 문장에서도 버텼다</h4>
         <p>같은 해 Sutskever 외는 어텐션 없이 4층 LSTM으로 WMT'14 영어→프랑스어 34.81 BLEU(5개 앙상블)를 얻었고, 긴 문장에서도 크게 어려움이 없었다고 보고했습니다. 비결로 꼽은 것이 <b>원문 뒤집기</b>였습니다. 원문을 뒤집으면 첫 단어끼리의 거리가 가까워져 학습이 쉬워진다는 설명입니다.</p>
@@ -766,104 +781,34 @@ for name, d in by_len.groupby("bin", observed=False):
         <p>어텐션 가중치를 원문 × 번역문 행렬로 그리면, 긴 문장 뒷부분에서 어텐션이 <b>한곳에 머물거나(반복) 원문 일부를 건너뛰는지(누락)</b>가 보입니다. GNMT의 coverage penalty가 바로 "어텐션을 한 번도 받지 못한 원문 단어"에 벌점을 주는 장치입니다. 다만 가중치가 크다고 그 단어가 결정의 원인이라고 단정하지는 않습니다.</p>
       </div>
     </div>
-
-    <div class="speech">
-      <p>이 질문은 원인을 어떻게 가르는지를 봅니다. 가장 먼저 원문 전체가 벡터 하나를 지나는 <b>고정 길이 context vector 병목</b>을 의심합니다.</p>
-      <p>dev 세트의 <b>원문 길이 구간별 BLEU · chrF와 출력 길이 비율</b>로 병목 · 잘림 · beam 설정을 가르고, 길이 정규화 → 버킷팅 → 어텐션 순서로 고치겠습니다.</p>
-      <p>미션에서 내가 실제로 한다면 <code>pool="last"</code>를 <b>어텐션 풀링</b>으로 바꿔 길이 구간별 macro F1을 seed 5개로 비교하고, test는 마지막에 한 번만 보겠습니다.</p>
-    </div>
-
+    <div class="part">자가 점검</div>
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m1"></div>
     </div>
-  </section>
+</section>
 
   <!-- ===================== 질문 2 ===================== -->
   <section class="q" id="m2">
     <div class="qhead"><div class="qnum iv">질문 2</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>고객 리뷰가 긍정인지 부정인지 분류하는 작업과, 챗봇처럼 사용자 질문에 이어질 답변을 생성하는 작업을 각각 처리해야 합니다. BERT와 GPT 중 어떤 모델을 선택할 건가요? 이유를 설명해 주세요.</h2></div></div>
-
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>라벨이 충분하고 대량 · 저지연이 필요한 리뷰 분류는 <mark>BERT 계열 인코더 파인튜닝</mark>, 자유로운 답변을 만드는 챗봇은 <mark>GPT 계열 디코더</mark>가 기본 선택입니다. 사전학습 목표(양방향 빈칸 맞히기와 다음 토큰 예측)가 다르기 때문이며, 라벨이 거의 없거나 처리량이 적으면 GPT 프롬프트 분류가 더 나은 출발점일 수 있습니다.</p>
-      <ul>
-        <li><b>판단 기준</b>: 출력 형태, 라벨 수, 처리량 · 지연 · 비용, 언어(한국어면 KLUE-RoBERTa · KoBERT)</li>
-        <li><b>확인</b>: 같은 test 리뷰로 macro F1 · 부정 recall · 1,000건당 비용 · p95 지연</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>라벨이 충분하고 대량 · 저지연이 필요한 리뷰 분류는 <mark>BERT 계열 인코더 파인튜닝</mark>, 자유로운 답변을 만드는 챗봇은 <mark>GPT 계열 디코더</mark>가 기본 선택입니다.</p>
+      <p>양방향 빈칸 맞히기와 다음 토큰 예측이라는 사전학습 목표가 다르기 때문이며, 라벨이 거의 없거나 처리량이 적으면 GPT 프롬프트 분류가 출발점일 수 있습니다.</p>
+      <p>선택은 같은 test 리뷰의 macro F1 · 부정 리뷰 recall과 1,000건당 비용 · p95 지연으로 확인합니다.</p>
     </div>
-
-    <div class="part">1 · 질문의 의도</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
-      <div class="grid">
-        <div class="card"><div class="k">역량 1 · 구조와 목표의 연결</div><h4>왜 그 모델이 그 작업에 맞는가</h4>
-          <p>"BERT는 분류, GPT는 생성"이라는 암기가 아니라 <b>어텐션 마스크와 사전학습 목표</b>가 어떤 능력을 만드는지로 설명하는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 2 · 제약 조건 판단</div><h4>데이터 · 비용 · 지연을 넣어 고르는가</h4>
-          <p>라벨 수, 하루 처리량, 응답 시간, 외부 API로 데이터를 보낼 수 있는지 같은 <b>조건이 바뀌면 답이 바뀐다</b>는 점을 아는지 봅니다.</p></div>
-        <div class="card"><div class="k">역량 3 · 검증 계획</div><h4>고른 뒤 무엇으로 확인하나</h4>
-          <p>같은 리뷰 데이터에서 어떤 지표로 두 방식을 비교하고, 기준선(TF-IDF 등)과 견주는지 봅니다.</p></div>
-      </div>
-      <div class="tbl"><table style="min-width:640px" aria-label="질문 2 겉으로 묻는 것과 실제로 묻는 것">
-        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td><b>겉으로 묻는 것</b></td><td>BERT와 GPT 중 무엇을 고르나요?</td></tr>
-          <tr><td><b>실제로 묻는 것</b></td><td>인코더 · 디코더의 <b>학습 방식 차이</b>가 작업 적합성을 어떻게 정하는지, "GPT로도 분류할 수 있다"는 사실과 그 <b>대가</b>, 그리고 한국어 · 비용 같은 실무 조건까지 넣어 결정하는가</td></tr>
-        </tbody>
-      </table></div>
-      <h4>흔히 빠지는 오답 방향</h4>
-      <ul>
-        <li><b>최신 · 큰 모델이 답</b>: "GPT가 더 크고 최신이니 둘 다 GPT"라고만 말하고, 대량 분류에서의 비용 · 지연을 따지지 않는다.</li>
-        <li><b>불가능하다고 단정</b>: "BERT는 생성을 못 하고 GPT는 분류를 못 한다." 전자는 대체로 맞지만(왼쪽에서 오른쪽으로 이어 쓰는 학습을 하지 않았다), 후자는 틀리다.</li>
-        <li><b>한국어 조건 무시</b>: 영어 BERT-base를 그대로 한국어 리뷰에 쓰면 어휘가 맞지 않는다.</li>
-      </ul>
-    </div>
-
-    <div class="part">2 · 원인과 분석</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 차이의 원인: 어텐션 마스크와 사전학습 목표</h3>
+      <h3><span class="badge b-core">대표 그림</span> 마스크와 사전학습 목표가 다르다</h3>
       <figure class="fig" id="fig-mask">
         <div class="svgbox"><svg viewBox="0 0 680 330" role="img" aria-label="BERT는 모든 토큰이 문장 전체를 양쪽으로 볼 수 있어 어텐션 행렬이 모두 채워지고, 가려진 토큰을 양쪽 문맥으로 맞힌다. GPT는 각 토큰이 자기와 왼쪽 토큰만 볼 수 있어 아래 삼각형만 채워지고, 다음 토큰을 맞힌다"><text x="182" y="22" text-anchor="middle" font-size="13.5" font-weight="700">BERT · 인코더 (양방향)</text><text x="182" y="39" text-anchor="middle" font-size="11.5" class="mut">모든 칸을 본다 → 빈칸 맞히기 (MLM)</text><text x="74" y="99" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">[CLS]</text><text x="97" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">1</text><rect x="81" y="79" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="79" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="79" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="79" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="79" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="79" width="32" height="32" rx="4" class="boxa"/><text x="74" y="133" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">배송</text><text x="131" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">2</text><rect x="81" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="113" width="32" height="32" rx="4" class="boxa"/><text x="74" y="167" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">[MASK]</text><text x="165" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">3</text><rect x="81" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="147" width="32" height="32" rx="4" class="boxa"/><text x="74" y="201" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">빨라</text><text x="199" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">4</text><rect x="81" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="181" width="32" height="32" rx="4" class="boxa"/><text x="74" y="235" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">요</text><text x="233" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">5</text><rect x="81" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="215" width="32" height="32" rx="4" class="boxa"/><text x="74" y="269" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">[SEP]</text><text x="267" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">6</text><rect x="81" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="115" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="149" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="183" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="217" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="251" y="249" width="32" height="32" rx="4" class="boxa"/><text x="532" y="22" text-anchor="middle" font-size="13.5" font-weight="700">GPT · 디코더 (왼쪽만)</text><text x="532" y="39" text-anchor="middle" font-size="11.5" class="mut">자기와 왼쪽만 본다 → 다음 토큰 맞히기</text><text x="424" y="99" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">배송</text><text x="447" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">1</text><rect x="431" y="79" width="32" height="32" rx="4" class="boxa"/><circle cx="447" cy="95" r="4" class="c0"/><rect x="465" y="79" width="32" height="32" rx="4" class="trunc"/><rect x="499" y="79" width="32" height="32" rx="4" class="trunc"/><rect x="533" y="79" width="32" height="32" rx="4" class="trunc"/><rect x="567" y="79" width="32" height="32" rx="4" class="trunc"/><rect x="601" y="79" width="32" height="32" rx="4" class="trunc"/><text x="424" y="133" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">이</text><text x="481" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">2</text><rect x="431" y="113" width="32" height="32" rx="4" class="boxa"/><rect x="465" y="113" width="32" height="32" rx="4" class="boxa"/><circle cx="481" cy="129" r="4" class="c0"/><rect x="499" y="113" width="32" height="32" rx="4" class="trunc"/><rect x="533" y="113" width="32" height="32" rx="4" class="trunc"/><rect x="567" y="113" width="32" height="32" rx="4" class="trunc"/><rect x="601" y="113" width="32" height="32" rx="4" class="trunc"/><text x="424" y="167" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">정말</text><text x="515" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">3</text><rect x="431" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="465" y="147" width="32" height="32" rx="4" class="boxa"/><rect x="499" y="147" width="32" height="32" rx="4" class="boxa"/><circle cx="515" cy="163" r="4" class="c0"/><rect x="533" y="147" width="32" height="32" rx="4" class="trunc"/><rect x="567" y="147" width="32" height="32" rx="4" class="trunc"/><rect x="601" y="147" width="32" height="32" rx="4" class="trunc"/><text x="424" y="201" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">빨라</text><text x="549" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">4</text><rect x="431" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="465" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="499" y="181" width="32" height="32" rx="4" class="boxa"/><rect x="533" y="181" width="32" height="32" rx="4" class="boxa"/><circle cx="549" cy="197" r="4" class="c0"/><rect x="567" y="181" width="32" height="32" rx="4" class="trunc"/><rect x="601" y="181" width="32" height="32" rx="4" class="trunc"/><text x="424" y="235" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">요</text><text x="583" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">5</text><rect x="431" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="465" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="499" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="533" y="215" width="32" height="32" rx="4" class="boxa"/><rect x="567" y="215" width="32" height="32" rx="4" class="boxa"/><circle cx="583" cy="231" r="4" class="c0"/><rect x="601" y="215" width="32" height="32" rx="4" class="trunc"/><text x="424" y="269" text-anchor="end" font-size="11.5" font-family="var(--f-mono)">!</text><text x="617" y="70" text-anchor="middle" font-size="10.5" font-family="var(--f-mono)" class="mut">6</text><rect x="431" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="465" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="499" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="533" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="567" y="249" width="32" height="32" rx="4" class="boxa"/><rect x="601" y="249" width="32" height="32" rx="4" class="boxa"/><circle cx="617" cy="265" r="4" class="c0"/><text x="182" y="306" text-anchor="middle" font-size="11.5">행 = 지금 표현을 만드는 토큰 · 열 = 볼 수 있는 토큰</text><text x="182" y="324" text-anchor="middle" font-size="11.5" class="taf">[MASK] 자리는 "배송"과 "빨라요"를 함께 보고 "이"를 맞힌다</text><text x="532" y="306" text-anchor="middle" font-size="11.5">점선 칸 = 미래 토큰이라 가림 (인과 마스크)</text><text x="532" y="324" text-anchor="middle" font-size="11.5" class="taf">"정말"까지만 보고 다음 토큰 "빨라"를 맞힌다</text></svg></div>
         <figcaption>같은 Transformer 블록이라도 <b>어떤 토큰을 볼 수 있게 하느냐(마스크)</b>와 <b>무엇을 맞히게 하느냐(목표)</b>가 다르면 다른 능력이 생깁니다. 토큰 분할은 설명용 <span class="tag-ex">예시</span>이며, 실제 분할은 토크나이저마다 다릅니다.</figcaption>
       </figure>
-      <ul>
-        <li><b>BERT (Devlin 외 2019)</b>: 입력 토큰의 <b>15%</b>를 골라 그중 80%는 <code>[MASK]</code>, 10%는 무작위 토큰, 10%는 그대로 두고 원래 토큰을 맞히는 <b>MLM</b>과, 두 문장이 이어지는지 맞히는 NSP로 사전학습했습니다. 모든 위치가 양쪽 문맥을 보므로 <b>문장 전체를 이해한 표현</b>이 남습니다. BERT-base는 12층 · 768차원 · 110M, BERT-large는 24층 · 1,024차원 · 340M 파라미터입니다.</li>
-        <li><b>GPT (Radford 외 2018 이후)</b>: <b>인과 마스크</b>로 왼쪽만 보고 다음 토큰을 맞힙니다. 학습 목표가 곧 생성 절차라서 답변을 한 토큰씩 이어 쓰는 데 바로 맞습니다. GPT-3(Brown 외 2020, 175B)는 가중치를 바꾸지 않고 프롬프트에 지시문과 예시만 넣는 zero-shot · one-shot · few-shot 사용을 보였습니다.</li>
-      </ul>
     </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 분류는 한 번, 생성은 토큰 수만큼</h3>
-      <figure class="fig" id="fig-cls">
-        <div class="svgbox"><svg viewBox="0 0 680 270" role="img" aria-label="BERT 분류는 CLS 토큰의 마지막 벡터 C에 분류층 하나를 붙여 전방 계산 한 번으로 긍정 부정 확률을 낸다. GPT 생성은 다음 토큰 하나를 만든 뒤 그 토큰을 입력 끝에 붙여 다시 계산하므로 답변 토큰 수만큼 반복한다"><text x="165" y="20" text-anchor="middle" font-size="13.5" font-weight="700">BERT 분류: 전방 계산 한 번</text><text x="515" y="20" text-anchor="middle" font-size="13.5" font-weight="700">GPT 생성: 토큰 수만큼 반복</text><line x1="340" y1="34" x2="340" y2="262" class="gl" stroke-dasharray="4 4"/><rect x="24" y="216" width="64" height="26" rx="6" class="box"/><text x="56" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">[CLS]</text><line x1="56" y1="216" x2="56" y2="198" class="arr"/><path class="ahp" d="M56,194 l-4,7 h8z"/><rect x="96" y="216" width="64" height="26" rx="6" class="box"/><text x="128" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">배송</text><line x1="128" y1="216" x2="128" y2="198" class="arr"/><path class="ahp" d="M128,194 l-4,7 h8z"/><rect x="168" y="216" width="64" height="26" rx="6" class="box"/><text x="200" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">빨라요</text><line x1="200" y1="216" x2="200" y2="198" class="arr"/><path class="ahp" d="M200,194 l-4,7 h8z"/><rect x="240" y="216" width="64" height="26" rx="6" class="box"/><text x="272" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">[SEP]</text><line x1="272" y1="216" x2="272" y2="198" class="arr"/><path class="ahp" d="M272,194 l-4,7 h8z"/><rect x="20" y="124" width="296" height="68" rx="10" class="boxa"/><text x="168" y="155" text-anchor="middle" font-size="12.5" font-weight="700">인코더 12층 (양방향)</text><text x="168" y="173" text-anchor="middle" font-size="11" class="mut">모든 토큰이 서로를 본다</text><line x1="56" y1="124" x2="56" y2="110" class="arr"/><path class="ahp" d="M56,106 l-4,7 h8z"/><rect x="24" y="78" width="64" height="26" rx="6" class="boxg"/><text x="56" y="95" text-anchor="middle" font-size="12" font-family="var(--f-mono)" font-weight="700">C</text><path d="M88,91 C100,91 100,56 112,56" fill="none" class="arr"/><path class="ahp" d="M116,56 l-7,-4 v8z"/><rect x="116" y="40" width="108" height="32" rx="6" class="boxg"/><text x="170" y="61" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">W · softmax</text><line x1="224" y1="56" x2="236" y2="56" class="arr"/><path class="ahp" d="M240,56 l-7,-4 v8z"/><text x="246" y="52" font-size="12" font-family="var(--f-mono)" class="tad" font-weight="700">긍정 0.97</text><text x="246" y="68" font-size="12" font-family="var(--f-mono)" class="mut">부정 0.03</text><text x="168" y="262" text-anchor="middle" font-size="11" class="mut">확률 값은 설명용 예시</text><rect x="374" y="216" width="64" height="26" rx="6" class="box"/><text x="406" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">배송</text><line x1="406" y1="216" x2="406" y2="198" class="arr"/><path class="ahp" d="M406,194 l-4,7 h8z"/><rect x="446" y="216" width="64" height="26" rx="6" class="box"/><text x="478" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">언제</text><line x1="478" y1="216" x2="478" y2="198" class="arr"/><path class="ahp" d="M478,194 l-4,7 h8z"/><rect x="518" y="216" width="64" height="26" rx="6" class="box"/><text x="550" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">와요</text><line x1="550" y1="216" x2="550" y2="198" class="arr"/><path class="ahp" d="M550,194 l-4,7 h8z"/><rect x="590" y="216" width="64" height="26" rx="6" class="box"/><text x="622" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">?</text><line x1="622" y1="216" x2="622" y2="198" class="arr"/><path class="ahp" d="M622,194 l-4,7 h8z"/><rect x="370" y="124" width="296" height="68" rx="10" class="boxa"/><text x="518" y="155" text-anchor="middle" font-size="12.5" font-weight="700">디코더 (왼쪽만 봄)</text><text x="518" y="173" text-anchor="middle" font-size="11" class="mut">마지막 위치의 출력 = 다음 토큰 분포</text><line x1="622" y1="124" x2="622" y2="110" class="arr"/><path class="ahp" d="M622,106 l-4,7 h8z"/><rect x="590" y="78" width="64" height="26" rx="6" class="boxg"/><text x="622" y="95" text-anchor="middle" font-size="12" font-weight="700">내일</text><text x="622" y="68" text-anchor="middle" font-size="11" class="mut">다음 토큰</text><path d="M654,91 C676,91 678,250 640,250" fill="none" class="gb"/><text x="500" y="262" text-anchor="middle" font-size="11" class="taf">만든 토큰을 입력 끝에 붙여 다시 계산 → T토큰 답변이면 T번</text><text x="470" y="66" text-anchor="middle" font-size="11" class="mut">순서대로만 만들 수 있다</text></svg></div>
-        <figcaption>BERT는 맨 앞 <code>[CLS]</code> 토큰의 마지막 층 벡터 C에 분류층 하나(가중치 W)를 붙여 softmax(CWᵀ)로 라벨 확률을 내고, 모든 파라미터를 함께 파인튜닝합니다. 리뷰 한 건에 <b>전방 계산 한 번</b>입니다. GPT의 답변 생성은 만든 토큰을 다시 입력에 붙여 <b>토큰 수만큼 순서대로</b> 반복해야 합니다.</figcaption>
-      </figure>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 선택을 가르는 요인과 확인 방법</h3>
-      <div class="tbl"><table style="min-width:900px" aria-label="질문 2 선택을 가르는 요인과 확인 방법">
-        <thead><tr><th style="width:15%">요인</th><th style="width:28%">BERT 계열 (인코더)</th><th style="width:28%">GPT 계열 (디코더)</th><th>무엇으로 확인하나</th></tr></thead>
-        <tbody>
-          <tr><td><b>작업 형태</b></td><td>입력 → 라벨 · 구간(분류, 개체명, 추출형 QA)</td><td>입력 → 자유 텍스트(대화, 요약, 작성)</td><td>출력이 정해진 라벨 집합인가, 길이가 정해지지 않은 문장인가</td></tr>
-          <tr><td><b>라벨 데이터</b></td><td>수백~수천 건 이상이면 파인튜닝이 강하다</td><td>라벨이 없어도 zero-shot · few-shot으로 출발할 수 있다</td><td>라벨 수를 늘려 가며 그린 학습 곡선, few-shot 정확도와의 교차점</td></tr>
-          <tr><td><b>건당 계산</b></td><td>입력 길이만큼 전방 계산 1회</td><td>프롬프트(지시문 · 예시 포함) 처리 + 출력 토큰 수만큼 순차 단계</td><td>처리량, p50 · p95 지연, 1,000건당 비용(실험 3)</td></tr>
-          <tr><td><b>출력 관리</b></td><td>항상 라벨 하나와 확률</td><td>"긍정입니다만…"처럼 형식을 벗어날 수 있고, 예시 순서 · 문구에 결과가 흔들린다</td><td>형식 이탈률, 프롬프트 · 예시 순서를 바꿨을 때의 정확도 분산</td></tr>
-          <tr><td><b>한국어</b></td><td>KoBERT(SentencePiece 어휘 8,002), KLUE-BERT · KLUE-RoBERTa(형태소 분리 후 BPE, 어휘 32k)</td><td>한국어 비중이 큰 데이터로 학습한 모델이어야 한다</td><td>한국어 테스트 셋 성능, 토큰화 결과(한 어절이 몇 토큰으로 쪼개지는지)</td></tr>
-          <tr><td><b>데이터 반출</b></td><td>사내 GPU 한 장으로 서빙할 수 있는 크기</td><td>큰 모델은 외부 API를 쓰기 쉬워 고객 리뷰 · 대화가 밖으로 나간다</td><td>개인정보 처리 방침, 자체 호스팅 가능 여부</td></tr>
-        </tbody>
-      </table></div>
-      <h4>조건으로 선택 가르기</h4>
-      <figure class="fig" id="fig-dec">
-        <div class="svgbox"><svg viewBox="0 0 680 310" role="img" aria-label="모델 선택 흐름: 출력이 정해진 라벨이면, 라벨이 충분하고 대량 저지연이 필요할 때 인코더 파인튜닝, 라벨이 거의 없으면 LLM zero-shot few-shot으로 시작해 나중에 증류한다. 출력이 자유 텍스트면, 입력을 바꿔 쓰는 작업은 인코더-디코더나 LLM, 자유 대화는 지시 튜닝된 디코더 LLM과 검색 결합을 쓴다"><rect x="225" y="11" width="230" height="34" rx="8" class="box"/><text x="340" y="32" text-anchor="middle" font-size="12" font-weight="700">출력이 무엇인가?</text><path d="M290,45 L180,84" class="edge"/><path d="M390,45 L500,84" class="edge"/><rect x="55" y="83" width="230" height="34" rx="8" class="boxa"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="700">정해진 라벨 (분류 · 추출)</text><rect x="395" y="83" width="230" height="34" rx="8" class="boxg"/><text x="510" y="104" text-anchor="middle" font-size="12" font-weight="700">자유 텍스트 (대화 · 요약)</text><path d="M170,117 L170,146" class="edge"/><path d="M510,117 L510,146" class="edge"/><rect x="35" y="146" width="270" height="44" rx="8" class="box"/><text x="170" y="164" text-anchor="middle" font-size="12" font-weight="700">라벨이 수백~수천 건 이상이고</text><text x="170" y="180" text-anchor="middle" font-size="12">대량 · 저지연이 필요한가?</text><rect x="375" y="146" width="270" height="44" rx="8" class="box"/><text x="510" y="164" text-anchor="middle" font-size="12" font-weight="700">입력을 바꿔 쓰는가,</text><text x="510" y="180" text-anchor="middle" font-size="12">자유롭게 대화하는가?</text><path d="M120,190 L82,226" class="edge"/><path d="M220,190 L258,226" class="edge"/><path d="M460,190 L430,226" class="edge"/><path d="M560,190 L594,226" class="edge"/><text x="90" y="212" font-size="11" class="mut" text-anchor="end">예</text><text x="250" y="212" font-size="11" class="mut">아니오</text><text x="436" y="212" font-size="11" class="mut" text-anchor="end">변환</text><text x="586" y="212" font-size="11" class="mut">대화</text><rect x="7" y="229" width="150" height="66" rx="8" class="boxa"/><text x="82" y="250" text-anchor="middle" font-size="12" font-weight="700">인코더 파인튜닝</text><text x="82" y="266" text-anchor="middle" font-size="11">KLUE-RoBERTa · KoBERT</text><text x="82" y="282" text-anchor="middle" font-size="11" class="taf">질문의 리뷰 분류</text><rect x="178" y="229" width="160" height="66" rx="8" class="boxd"/><text x="258" y="250" text-anchor="middle" font-size="12" font-weight="700">LLM zero · few-shot</text><text x="258" y="266" text-anchor="middle" font-size="11">라벨이 쌓이면 증류</text><text x="258" y="282" text-anchor="middle" font-size="11">프로토타입 · 소량</text><rect x="353" y="229" width="150" height="66" rx="8" class="boxd"/><text x="428" y="250" text-anchor="middle" font-size="12" font-weight="700">인코더-디코더 또는 LLM</text><text x="428" y="266" text-anchor="middle" font-size="11">T5 · BART</text><text x="428" y="282" text-anchor="middle" font-size="11">번역 · 요약</text><rect x="521" y="229" width="150" height="66" rx="8" class="boxg"/><text x="596" y="250" text-anchor="middle" font-size="12" font-weight="700">지시 튜닝 디코더 LLM</text><text x="596" y="266" text-anchor="middle" font-size="11">+ 검색 결합 (RAG)</text><text x="596" y="282" text-anchor="middle" font-size="11" class="taf">질문의 챗봇</text></svg></div>
-        <figcaption>질문의 두 작업은 각각 맨 왼쪽(라벨이 있는 대량 분류)과 맨 오른쪽(자유 대화) 경로입니다. 조건이 바뀌면 경로도 바뀝니다.</figcaption>
-      </figure>
-    </div>
-
+    <div class="part">직접 조작하는 실험</div>
     <div class="demo" id="demo-cost">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 리뷰 분류를 BERT로 할 때와 GPT로 할 때: 계산량 어림 <span class="tag-ex">어림 계산 · 2 × 파라미터 × 토큰</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>하루 리뷰 수, 리뷰 평균 토큰 수, GPT 모델 크기, few-shot 예시 수, BERT 크기</dd><dt>관찰할 결과</dt><dd>리뷰 1건 계산량과 배수(GPT ÷ BERT), 하루 총계산, 순차 단계 수</dd><dt>해석 범위</dt><dd>2 × 파라미터 × 토큰 어림식이라 어텐션 연산 · 하드웨어 · 배치 · 캐시를 빼며, 실제 지연이나 비용이 아닙니다</dd></dl>
           <p>Transformer의 전방 계산량은 토큰 하나당 대략 <b>2 × 파라미터 수</b> FLOP입니다(Kaplan 외 2020의 어림식, 어텐션 항은 짧은 입력이라 뺐습니다). 이 식으로 리뷰 한 건을 처리하는 계산량과, 출력을 만들기 위해 <b>순서대로 거쳐야 하는 단계 수</b>를 비교합니다.</p>
           <ul>
             <li><b>BERT 파인튜닝</b>: 리뷰 토큰 + <code>[CLS]</code> · <code>[SEP]</code>을 한 번 계산하면 끝.</li>
@@ -889,9 +834,64 @@ for name, d in by_len.groupby("bin", observed=False):
       </div>
       <p class="insight" id="csMsg">계산 중…</p>
     </div>
-
-    <div class="part">3 · 해결방안</div>
-
+    <div class="part">꼬리질문 · 확장</div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 질문자가 확인하려는 역량</h3>
+      <div class="grid">
+        <div class="card"><div class="k">역량 1 · 구조와 목표의 연결</div><h4>왜 그 모델이 그 작업에 맞는가</h4>
+          <p>"BERT는 분류, GPT는 생성"이라는 암기가 아니라 <b>어텐션 마스크와 사전학습 목표</b>가 어떤 능력을 만드는지로 설명하는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 2 · 제약 조건 판단</div><h4>데이터 · 비용 · 지연을 넣어 고르는가</h4>
+          <p>라벨 수, 하루 처리량, 응답 시간, 외부 API로 데이터를 보낼 수 있는지 같은 <b>조건이 바뀌면 답이 바뀐다</b>는 점을 아는지 봅니다.</p></div>
+        <div class="card"><div class="k">역량 3 · 검증 계획</div><h4>고른 뒤 무엇으로 확인하나</h4>
+          <p>같은 리뷰 데이터에서 어떤 지표로 두 방식을 비교하고, 기준선(TF-IDF 등)과 견주는지 봅니다.</p></div>
+      </div>
+      <div class="tbl"><table style="min-width:640px" aria-label="질문 2 겉으로 묻는 것과 실제로 묻는 것">
+        <thead><tr><th style="width:22%">구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><b>겉으로 묻는 것</b></td><td>BERT와 GPT 중 무엇을 고르나요?</td></tr>
+          <tr><td><b>실제로 묻는 것</b></td><td>인코더 · 디코더의 <b>학습 방식 차이</b>가 작업 적합성을 어떻게 정하는지, "GPT로도 분류할 수 있다"는 사실과 그 <b>대가</b>, 그리고 한국어 · 비용 같은 실무 조건까지 넣어 결정하는가</td></tr>
+        </tbody>
+      </table></div>
+      <h4>흔히 빠지는 오답 방향</h4>
+      <ul>
+        <li><b>최신 · 큰 모델이 답</b>: "GPT가 더 크고 최신이니 둘 다 GPT"라고만 말하고, 대량 분류에서의 비용 · 지연을 따지지 않는다.</li>
+        <li><b>불가능하다고 단정</b>: "BERT는 생성을 못 하고 GPT는 분류를 못 한다." 전자는 대체로 맞지만(왼쪽에서 오른쪽으로 이어 쓰는 학습을 하지 않았다), 후자는 틀리다.</li>
+        <li><b>한국어 조건 무시</b>: 영어 BERT-base를 그대로 한국어 리뷰에 쓰면 어휘가 맞지 않는다.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> BERT와 GPT의 사전학습 목표</h3>
+      <ul>
+        <li><b>BERT (Devlin 외 2019)</b>: 입력 토큰의 <b>15%</b>를 골라 그중 80%는 <code>[MASK]</code>, 10%는 무작위 토큰, 10%는 그대로 두고 원래 토큰을 맞히는 <b>MLM</b>과, 두 문장이 이어지는지 맞히는 NSP로 사전학습했습니다. 모든 위치가 양쪽 문맥을 보므로 <b>문장 전체를 이해한 표현</b>이 남습니다. BERT-base는 12층 · 768차원 · 110M, BERT-large는 24층 · 1,024차원 · 340M 파라미터입니다.</li>
+        <li><b>GPT (Radford 외 2018 이후)</b>: <b>인과 마스크</b>로 왼쪽만 보고 다음 토큰을 맞힙니다. 학습 목표가 곧 생성 절차라서 답변을 한 토큰씩 이어 쓰는 데 바로 맞습니다. GPT-3(Brown 외 2020, 175B)는 가중치를 바꾸지 않고 프롬프트에 지시문과 예시만 넣는 zero-shot · one-shot · few-shot 사용을 보였습니다.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 분류는 한 번, 생성은 토큰 수만큼</h3>
+      <figure class="fig" id="fig-cls">
+        <div class="svgbox"><svg viewBox="0 0 680 270" role="img" aria-label="BERT 분류는 CLS 토큰의 마지막 벡터 C에 분류층 하나를 붙여 전방 계산 한 번으로 긍정 부정 확률을 낸다. GPT 생성은 다음 토큰 하나를 만든 뒤 그 토큰을 입력 끝에 붙여 다시 계산하므로 답변 토큰 수만큼 반복한다"><text x="165" y="20" text-anchor="middle" font-size="13.5" font-weight="700">BERT 분류: 전방 계산 한 번</text><text x="515" y="20" text-anchor="middle" font-size="13.5" font-weight="700">GPT 생성: 토큰 수만큼 반복</text><line x1="340" y1="34" x2="340" y2="262" class="gl" stroke-dasharray="4 4"/><rect x="24" y="216" width="64" height="26" rx="6" class="box"/><text x="56" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">[CLS]</text><line x1="56" y1="216" x2="56" y2="198" class="arr"/><path class="ahp" d="M56,194 l-4,7 h8z"/><rect x="96" y="216" width="64" height="26" rx="6" class="box"/><text x="128" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">배송</text><line x1="128" y1="216" x2="128" y2="198" class="arr"/><path class="ahp" d="M128,194 l-4,7 h8z"/><rect x="168" y="216" width="64" height="26" rx="6" class="box"/><text x="200" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">빨라요</text><line x1="200" y1="216" x2="200" y2="198" class="arr"/><path class="ahp" d="M200,194 l-4,7 h8z"/><rect x="240" y="216" width="64" height="26" rx="6" class="box"/><text x="272" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">[SEP]</text><line x1="272" y1="216" x2="272" y2="198" class="arr"/><path class="ahp" d="M272,194 l-4,7 h8z"/><rect x="20" y="124" width="296" height="68" rx="10" class="boxa"/><text x="168" y="155" text-anchor="middle" font-size="12.5" font-weight="700">인코더 12층 (양방향)</text><text x="168" y="173" text-anchor="middle" font-size="11" class="mut">모든 토큰이 서로를 본다</text><line x1="56" y1="124" x2="56" y2="110" class="arr"/><path class="ahp" d="M56,106 l-4,7 h8z"/><rect x="24" y="78" width="64" height="26" rx="6" class="boxg"/><text x="56" y="95" text-anchor="middle" font-size="12" font-family="var(--f-mono)" font-weight="700">C</text><path d="M88,91 C100,91 100,56 112,56" fill="none" class="arr"/><path class="ahp" d="M116,56 l-7,-4 v8z"/><rect x="116" y="40" width="108" height="32" rx="6" class="boxg"/><text x="170" y="61" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">W · softmax</text><line x1="224" y1="56" x2="236" y2="56" class="arr"/><path class="ahp" d="M240,56 l-7,-4 v8z"/><text x="246" y="52" font-size="12" font-family="var(--f-mono)" class="tad" font-weight="700">긍정 0.97</text><text x="246" y="68" font-size="12" font-family="var(--f-mono)" class="mut">부정 0.03</text><text x="168" y="262" text-anchor="middle" font-size="11" class="mut">확률 값은 설명용 예시</text><rect x="374" y="216" width="64" height="26" rx="6" class="box"/><text x="406" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">배송</text><line x1="406" y1="216" x2="406" y2="198" class="arr"/><path class="ahp" d="M406,194 l-4,7 h8z"/><rect x="446" y="216" width="64" height="26" rx="6" class="box"/><text x="478" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">언제</text><line x1="478" y1="216" x2="478" y2="198" class="arr"/><path class="ahp" d="M478,194 l-4,7 h8z"/><rect x="518" y="216" width="64" height="26" rx="6" class="box"/><text x="550" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">와요</text><line x1="550" y1="216" x2="550" y2="198" class="arr"/><path class="ahp" d="M550,194 l-4,7 h8z"/><rect x="590" y="216" width="64" height="26" rx="6" class="box"/><text x="622" y="233" text-anchor="middle" font-size="11.5" font-family="var(--f-mono)">?</text><line x1="622" y1="216" x2="622" y2="198" class="arr"/><path class="ahp" d="M622,194 l-4,7 h8z"/><rect x="370" y="124" width="296" height="68" rx="10" class="boxa"/><text x="518" y="155" text-anchor="middle" font-size="12.5" font-weight="700">디코더 (왼쪽만 봄)</text><text x="518" y="173" text-anchor="middle" font-size="11" class="mut">마지막 위치의 출력 = 다음 토큰 분포</text><line x1="622" y1="124" x2="622" y2="110" class="arr"/><path class="ahp" d="M622,106 l-4,7 h8z"/><rect x="590" y="78" width="64" height="26" rx="6" class="boxg"/><text x="622" y="95" text-anchor="middle" font-size="12" font-weight="700">내일</text><text x="622" y="68" text-anchor="middle" font-size="11" class="mut">다음 토큰</text><path d="M654,91 C676,91 678,250 640,250" fill="none" class="gb"/><text x="500" y="262" text-anchor="middle" font-size="11" class="taf">만든 토큰을 입력 끝에 붙여 다시 계산 → T토큰 답변이면 T번</text><text x="470" y="66" text-anchor="middle" font-size="11" class="mut">순서대로만 만들 수 있다</text></svg></div>
+        <figcaption>BERT는 맨 앞 <code>[CLS]</code> 토큰의 마지막 층 벡터 C에 분류층 하나(가중치 W)를 붙여 softmax(CWᵀ)로 라벨 확률을 내고, 모든 파라미터를 함께 파인튜닝합니다. 리뷰 한 건에 <b>전방 계산 한 번</b>입니다. GPT의 답변 생성은 만든 토큰을 다시 입력에 붙여 <b>토큰 수만큼 순서대로</b> 반복해야 합니다.</figcaption>
+      </figure>
+    </div>
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 선택을 가르는 요인과 확인 방법</h3>
+      <div class="tbl"><table style="min-width:900px" aria-label="질문 2 선택을 가르는 요인과 확인 방법">
+        <thead><tr><th style="width:15%">요인</th><th style="width:28%">BERT 계열 (인코더)</th><th style="width:28%">GPT 계열 (디코더)</th><th>무엇으로 확인하나</th></tr></thead>
+        <tbody>
+          <tr><td><b>작업 형태</b></td><td>입력 → 라벨 · 구간(분류, 개체명, 추출형 QA)</td><td>입력 → 자유 텍스트(대화, 요약, 작성)</td><td>출력이 정해진 라벨 집합인가, 길이가 정해지지 않은 문장인가</td></tr>
+          <tr><td><b>라벨 데이터</b></td><td>수백~수천 건 이상이면 파인튜닝이 강하다</td><td>라벨이 없어도 zero-shot · few-shot으로 출발할 수 있다</td><td>라벨 수를 늘려 가며 그린 학습 곡선, few-shot 정확도와의 교차점</td></tr>
+          <tr><td><b>건당 계산</b></td><td>입력 길이만큼 전방 계산 1회</td><td>프롬프트(지시문 · 예시 포함) 처리 + 출력 토큰 수만큼 순차 단계</td><td>처리량, p50 · p95 지연, 1,000건당 비용(실험 3)</td></tr>
+          <tr><td><b>출력 관리</b></td><td>항상 라벨 하나와 확률</td><td>"긍정입니다만…"처럼 형식을 벗어날 수 있고, 예시 순서 · 문구에 결과가 흔들린다</td><td>형식 이탈률, 프롬프트 · 예시 순서를 바꿨을 때의 정확도 분산</td></tr>
+          <tr><td><b>한국어</b></td><td>KoBERT(SentencePiece 어휘 8,002), KLUE-BERT · KLUE-RoBERTa(형태소 분리 후 BPE, 어휘 32k)</td><td>한국어 비중이 큰 데이터로 학습한 모델이어야 한다</td><td>한국어 테스트 셋 성능, 토큰화 결과(한 어절이 몇 토큰으로 쪼개지는지)</td></tr>
+          <tr><td><b>데이터 반출</b></td><td>사내 GPU 한 장으로 서빙할 수 있는 크기</td><td>큰 모델은 외부 API를 쓰기 쉬워 고객 리뷰 · 대화가 밖으로 나간다</td><td>개인정보 처리 방침, 자체 호스팅 가능 여부</td></tr>
+        </tbody>
+      </table></div>
+      <h4>조건으로 선택 가르기</h4>
+      <figure class="fig" id="fig-dec">
+        <div class="svgbox"><svg viewBox="0 0 680 310" role="img" aria-label="모델 선택 흐름: 출력이 정해진 라벨이면, 라벨이 충분하고 대량 저지연이 필요할 때 인코더 파인튜닝, 라벨이 거의 없으면 LLM zero-shot few-shot으로 시작해 나중에 증류한다. 출력이 자유 텍스트면, 입력을 바꿔 쓰는 작업은 인코더-디코더나 LLM, 자유 대화는 지시 튜닝된 디코더 LLM과 검색 결합을 쓴다"><rect x="225" y="11" width="230" height="34" rx="8" class="box"/><text x="340" y="32" text-anchor="middle" font-size="12" font-weight="700">출력이 무엇인가?</text><path d="M290,45 L180,84" class="edge"/><path d="M390,45 L500,84" class="edge"/><rect x="55" y="83" width="230" height="34" rx="8" class="boxa"/><text x="170" y="104" text-anchor="middle" font-size="12" font-weight="700">정해진 라벨 (분류 · 추출)</text><rect x="395" y="83" width="230" height="34" rx="8" class="boxg"/><text x="510" y="104" text-anchor="middle" font-size="12" font-weight="700">자유 텍스트 (대화 · 요약)</text><path d="M170,117 L170,146" class="edge"/><path d="M510,117 L510,146" class="edge"/><rect x="35" y="146" width="270" height="44" rx="8" class="box"/><text x="170" y="164" text-anchor="middle" font-size="12" font-weight="700">라벨이 수백~수천 건 이상이고</text><text x="170" y="180" text-anchor="middle" font-size="12">대량 · 저지연이 필요한가?</text><rect x="375" y="146" width="270" height="44" rx="8" class="box"/><text x="510" y="164" text-anchor="middle" font-size="12" font-weight="700">입력을 바꿔 쓰는가,</text><text x="510" y="180" text-anchor="middle" font-size="12">자유롭게 대화하는가?</text><path d="M120,190 L82,226" class="edge"/><path d="M220,190 L258,226" class="edge"/><path d="M460,190 L430,226" class="edge"/><path d="M560,190 L594,226" class="edge"/><text x="90" y="212" font-size="11" class="mut" text-anchor="end">예</text><text x="250" y="212" font-size="11" class="mut">아니오</text><text x="436" y="212" font-size="11" class="mut" text-anchor="end">변환</text><text x="586" y="212" font-size="11" class="mut">대화</text><rect x="7" y="229" width="150" height="66" rx="8" class="boxa"/><text x="82" y="250" text-anchor="middle" font-size="12" font-weight="700">인코더 파인튜닝</text><text x="82" y="266" text-anchor="middle" font-size="11">KLUE-RoBERTa · KoBERT</text><text x="82" y="282" text-anchor="middle" font-size="11" class="taf">질문의 리뷰 분류</text><rect x="178" y="229" width="160" height="66" rx="8" class="boxd"/><text x="258" y="250" text-anchor="middle" font-size="12" font-weight="700">LLM zero · few-shot</text><text x="258" y="266" text-anchor="middle" font-size="11">라벨이 쌓이면 증류</text><text x="258" y="282" text-anchor="middle" font-size="11">프로토타입 · 소량</text><rect x="353" y="229" width="150" height="66" rx="8" class="boxd"/><text x="428" y="250" text-anchor="middle" font-size="12" font-weight="700">인코더-디코더 또는 LLM</text><text x="428" y="266" text-anchor="middle" font-size="11">T5 · BART</text><text x="428" y="282" text-anchor="middle" font-size="11">번역 · 요약</text><rect x="521" y="229" width="150" height="66" rx="8" class="boxg"/><text x="596" y="250" text-anchor="middle" font-size="12" font-weight="700">지시 튜닝 디코더 LLM</text><text x="596" y="266" text-anchor="middle" font-size="11">+ 검색 결합 (RAG)</text><text x="596" y="282" text-anchor="middle" font-size="11" class="taf">질문의 챗봇</text></svg></div>
+        <figcaption>질문의 두 작업은 각각 맨 왼쪽(라벨이 있는 대량 분류)과 맨 오른쪽(자유 대화) 경로입니다. 조건이 바뀌면 경로도 바뀝니다.</figcaption>
+      </figure>
+    </div>
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 작업별 선택과 대가</h3>
       <div class="tbl"><table style="min-width:920px" aria-label="질문 2 작업별 선택과 대가">
@@ -905,7 +905,6 @@ for name, d in by_len.groupby("bin", observed=False):
         </tbody>
       </table></div>
     </div>
-
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 같은 리뷰 데이터로 확인할 지표</h3>
       <p>학습률 · 프롬프트 · 임계값 같은 설정은 <b>dev 세트</b>에서 정하고, 아래 지표는 선택이 끝난 뒤 <b>같은 test 리뷰</b>(학습 · 프롬프트 예시에 쓰지 않은 것)로 한 번 비교합니다. 숫자 하나가 아니라 아래 묶음으로, seed 여러 개의 평균과 신뢰구간으로 봅니다.</p>
@@ -921,9 +920,18 @@ for name, d in by_len.groupby("bin", observed=False):
         </tbody>
       </table></div>
     </div>
-
-    <div class="part">4 · 그림·표·실험</div>
-
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 한국어 리뷰에서의 실무 판단</h3>
+      <div class="tbl"><table style="min-width:760px" aria-label="한국어 리뷰 분류에 쓰는 사전학습 인코더">
+        <thead><tr><th style="width:20%">모델</th><th style="width:40%">토큰화 · 특징</th><th>참고 수치</th></tr></thead>
+        <tbody>
+          <tr><td><b>KoBERT</b> (SKT)</td><td>한국어 위키로 학습한 SentencePiece, 어휘 8,002개. 12층 BERT-base 구조, 파라미터 92M</td><td>저장소에 공개된 NSMC 정확도: KoBERT 0.901, 다국어 BERT-base 0.875, KoGPT2 0.899</td></tr>
+          <tr><td><b>KLUE-BERT · KLUE-RoBERTa</b></td><td>형태소 단위로 먼저 나눈 뒤 BPE를 적용, 어휘 32k. 여러 크기로 공개</td><td>KLUE 벤치마크 8개 과제(주제 분류, 문장 유사도, 자연어 추론, 개체명 인식, 관계 추출, 의존 구문 분석, 기계 독해, 대화 상태 추적)에는 <b>감성 분석이 없다</b>. 감성은 NSMC 같은 데이터로 따로 파인튜닝한다</td></tr>
+          <tr><td><b>NSMC</b> (데이터)</td><td>네이버 영화 리뷰 20만 건(학습 15만 · 테스트 5만), 긍정 · 부정 같은 수, 모든 리뷰가 140자 미만</td><td>균형 데이터라 accuracy가 의미 있다. 실제 서비스 리뷰는 대개 불균형이므로 macro F1을 함께 본다</td></tr>
+        </tbody>
+      </table></div>
+      <p>KoBERT 저장소의 공개 실험에서 <b>KoGPT2를 파인튜닝한 결과는 0.899</b>로 KoBERT(0.901)와 비슷했습니다. 이 실험에서 디코더도 경쟁력 있는 분류 성능을 보였다는 뜻이므로 "GPT는 분류를 못 한다"는 말은 틀립니다. 다만 이 결과만으로 모든 조건에서 정확도가 같다고 일반화할 수는 없고, 실제 선택은 내 데이터의 dev 세트에서 잰 정확도와 비용 · 지연으로 합니다.</p>
+    </div>
     <div class="block" id="mission2">
       <h3><span class="badge b-core">핵심</span> 미션 10에서 내가 실제로 한다면: 뉴스 분류 파이프라인을 리뷰 감성 분류로 바꾸기</h3>
       <p>미션 10 노트북의 데이터 → 전처리 → 모델 → 평가 흐름은 그대로 두고, 리뷰 감성 분류에 맞게 <b>어디를 확인하고 무엇을 바꿀지</b>를 정리했습니다.</p>
@@ -962,22 +970,6 @@ logits = model(**enc).logits        # (리뷰 수, 2)
       </div>
       <p>코드 ① · ②는 미션 노트북에서 <b>실행하지 않은 제안</b>이고, 표의 "미션 실측"만 실제로 잰 값입니다. <code>max_length=128</code> · 학습률은 설명용 <span class="tag-ex">예시</span>입니다. 실제 값은 리뷰 길이 분포와 검증 결과로 정합니다. 챗봇 쪽은 미션 10에 대응하는 코드가 없어, 생성 모델의 평가(사람 평가 · 사실 정확도 · 지연)로 따로 확인합니다.</p>
     </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 한국어 리뷰에서의 실무 판단</h3>
-      <div class="tbl"><table style="min-width:760px" aria-label="한국어 리뷰 분류에 쓰는 사전학습 인코더">
-        <thead><tr><th style="width:20%">모델</th><th style="width:40%">토큰화 · 특징</th><th>참고 수치</th></tr></thead>
-        <tbody>
-          <tr><td><b>KoBERT</b> (SKT)</td><td>한국어 위키로 학습한 SentencePiece, 어휘 8,002개. 12층 BERT-base 구조, 파라미터 92M</td><td>저장소에 공개된 NSMC 정확도: KoBERT 0.901, 다국어 BERT-base 0.875, KoGPT2 0.899</td></tr>
-          <tr><td><b>KLUE-BERT · KLUE-RoBERTa</b></td><td>형태소 단위로 먼저 나눈 뒤 BPE를 적용, 어휘 32k. 여러 크기로 공개</td><td>KLUE 벤치마크 8개 과제(주제 분류, 문장 유사도, 자연어 추론, 개체명 인식, 관계 추출, 의존 구문 분석, 기계 독해, 대화 상태 추적)에는 <b>감성 분석이 없다</b>. 감성은 NSMC 같은 데이터로 따로 파인튜닝한다</td></tr>
-          <tr><td><b>NSMC</b> (데이터)</td><td>네이버 영화 리뷰 20만 건(학습 15만 · 테스트 5만), 긍정 · 부정 같은 수, 모든 리뷰가 140자 미만</td><td>균형 데이터라 accuracy가 의미 있다. 실제 서비스 리뷰는 대개 불균형이므로 macro F1을 함께 본다</td></tr>
-        </tbody>
-      </table></div>
-      <p>KoBERT 저장소의 공개 실험에서 <b>KoGPT2를 파인튜닝한 결과는 0.899</b>로 KoBERT(0.901)와 비슷했습니다. 이 실험에서 디코더도 경쟁력 있는 분류 성능을 보였다는 뜻이므로 "GPT는 분류를 못 한다"는 말은 틀립니다. 다만 이 결과만으로 모든 조건에서 정확도가 같다고 일반화할 수는 없고, 실제 선택은 내 데이터의 dev 세트에서 잰 정확도와 비용 · 지연으로 합니다.</p>
-    </div>
-
-    <div class="part">5 · 핵심 정리와 보충</div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 세 번째 선택지</div><h4>인코더-디코더 (T5 · BART)</h4>
         <p>입력을 양방향으로 읽고 출력을 생성하는 구조입니다. 번역 · 요약처럼 <b>입력을 바꿔 쓰는</b> 작업에 강하고, 분류도 라벨을 텍스트로 생성하게 해서 풀 수 있습니다. 질문의 두 작업만 보면 굳이 필요하지 않지만, "BERT냐 GPT냐"만 있는 것이 아니라는 점을 덧붙이면 좋습니다.</p>
@@ -996,18 +988,12 @@ logits = model(**enc).logits        # (리뷰 수, 2)
         <p>다음 토큰 예측만 배운 모델은 질문에 "답하기"보다 "이어 쓰기"를 합니다. 지시를 따르는 답변을 하려면 지시 튜닝과 사람 선호 학습을 거친 모델을 쓰고, 상품 · 정책 같은 사실은 검색한 문서를 근거로 답하게 해야 합니다. 평가는 사람 평가, 사실 정확도, 첫 토큰까지의 시간과 전체 응답 시간으로 합니다.</p>
       </div>
     </div>
-
-    <div class="speech">
-      <p>이 질문은 학습 방식이 작업 적합성을 어떻게 정하는지를 봅니다. 라벨이 충분하면 리뷰 분류는 양쪽 문맥을 보는 <b>BERT 계열 인코더 파인튜닝</b>, 챗봇은 다음 토큰을 이어 쓰는 <b>GPT 계열 디코더</b>를 고르겠습니다.</p>
-      <p>GPT도 프롬프트로 분류할 수 있지만 건당 계산과 지연이 커서 라벨이 없거나 처리량이 적을 때 씁니다.</p>
-      <p>미션에서 내가 실제로 한다면 불용어에서 <b>not · no 같은 부정어를 빼고</b> <code>klue/roberta-base</code>를 넣어, dev에서 TF-IDF와 비교해 고른 뒤 test의 macro F1과 부정 recall로 확인하겠습니다.</p>
-    </div>
-
+    <div class="part">자가 점검</div>
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
       <div class="quiz" data-quiz="m2"></div>
     </div>
-  </section>
+</section>
 
   <!-- ===================== 발표 준비 ===================== -->
   <section class="q" id="talk">
@@ -1022,7 +1008,7 @@ logits = model(**enc).logits        # (리뷰 수, 2)
         <li><div class="talk-h"><b>질문 1 · 원인: 고정 길이 벡터</b><span class="muted">0:30</span></div><div class="snote" id="sn-3"><p>가장 먼저 의심할 원인은 고정 길이 context vector 병목입니다. 인코더는 원문을 읽으며 상태를 갱신하고 마지막 벡터 c를 넘깁니다. 문장이 길어도 c의 크기는 같습니다.</p><p>여기에 디코더가 직전에 자기가 만든 단어를 입력으로 받으면서 생기는 오류 누적이 따로 겹칩니다. 두 원인은 다른 실험으로 가르고, 얼마나 떨어지는지는 모델 크기와 학습에 따라 다릅니다.</p></div></li>
         <li><div class="talk-h"><b>질문 1 · 원인 가르기</b><span class="muted">0:25</span></div><div class="snote" id="sn-4"><p>같은 증상을 내는 원인이 여럿이라 먼저 가릅니다. 테스트를 원문 길이 구간으로 나눠 BLEU와 chrF, 출력 길이 대비 참조 길이를 봅니다. 완만하게 떨어지면 병목, 특정 길이에서 절벽이면 데이터 분포나 잘림, 출력이 짧으면 디코딩 설정, 한 번 틀린 뒤 무너지면 exposure bias입니다.</p></div></li>
         <li><div class="talk-h"><b>질문 1 · 해결 우선순위</b><span class="muted">0:25</span></div><div class="snote" id="sn-5"><p>재학습이 필요 없는 beam search 길이 정규화부터 점검하고, max_len과 서브워드, 길이 버킷팅을 손봅니다. 병목이 확인되면 양방향 인코더와 어텐션을 넣고, 데이터가 충분하면 Transformer로 갑니다. 대가는 어텐션의 추가 계산과 Transformer의 길이 제곱 메모리입니다.</p></div></li>
-        <li><div class="talk-h"><b>질문 1 · 미션에서 내가 실제로 한다면</b><span class="muted">0:35</span></div><div class="snote" id="sn-6"><p>미션에서 내가 실제로 한다면, 미션 10의 TextRNN에서 문서를 마지막 상태로 요약하는 pool last를 어텐션 풀링으로 바꾸고, 앞부분만 넣던 입력을 앞뒤를 함께 넣는 방식으로 바꾼 뒤, 길이 구간별 macro F1을 seed 5개로 비교하겠습니다.</p><p>미션 실측으로는 두 방향 상태를 이어 붙인 수정만 +0.0097로 효과가 확인됐고, max와 mean 풀링은 이득을 확인하지 못했습니다. 이 설정에서 풀링을 바꿔 얻는 이득이 보이지 않았다는 뜻이고, 번역에서는 같은 방법으로 길이 구간별로 다시 재서 판단하겠습니다.</p></div></li>
+        <li><div class="talk-h"><b>질문 1 · 미션에서 내가 실제로 한다면</b><span class="muted">0:35</span></div><div class="snote" id="sn-6"><p>미션에서 내가 실제로 한다면, 미션 11 한영 번역에서 원문 길이 구간별 BLEU를 Seq2Seq와 어텐션 디코더로 나란히 보겠습니다. 실제로 제 노트북에서 Bahdanau의 BLEU는 Seq2Seq의 1.38배(1–10토큰)에서 2.69배(31–36토큰)로 길수록 커졌고, holdout BLEU는 15.73에서 25.26, Transformer는 35.63이었습니다.</p><p>빔 5와 길이 정규화는 재학습 없이 Bahdanau를 3.01 올렸고, teacher forcing을 0.5로 고정하면 오히려 3.16 떨어졌습니다. 다음에는 구간별 chrF와 출력 길이 비율을 같은 구간으로 더 재겠습니다.</p></div></li>
         <li><div class="talk-h"><b>질문 2 · 원인: 마스크와 목표</b><span class="muted">0:30</span></div><div class="snote" id="sn-7"><p>BERT와 GPT는 같은 Transformer 블록이지만 마스크와 목표가 다릅니다. BERT는 모든 토큰이 양쪽을 보고 가려진 15%를 맞히며 문장 전체를 이해하는 표현을 배웁니다. GPT는 왼쪽만 보고 다음 토큰을 맞히니 학습 목표 자체가 이어 쓰기입니다.</p></div></li>
         <li><div class="talk-h"><b>질문 2 · 선택과 대가</b><span class="muted">0:30</span></div><div class="snote" id="sn-8"><p>그래서 라벨이 충분하면 리뷰 분류는 BERT 계열을 파인튜닝하고, 챗봇 답변은 지시 튜닝된 GPT 계열 디코더를 고릅니다. GPT로도 분류는 됩니다. KoBERT 저장소의 공개 실험에서 KoGPT2를 파인튜닝한 결과도 0.899로 KoBERT 0.901과 비슷했습니다.</p><p>차이는 비용입니다. 실험 3의 기본 설정에서 7B 모델 few-shot은 리뷰 한 건에 BERT-base보다 약 392배 계산이 듭니다.</p></div></li>
         <li><div class="talk-h"><b>질문 2 · 미션에서 내가 실제로 한다면</b><span class="muted">0:35</span></div><div class="snote" id="sn-9"><p>미션에서 내가 실제로 한다면, 먼저 미션 10의 불용어 제거를 고치겠습니다. NLTK 목록에는 not, no, don 같은 부정어가 들어 있어서 "not good"이 "good"이 됩니다. 감성용 불용어에서 부정어를 빼고, TextRNN 자리에 klue/roberta-base를 넣어 미션과 같은 seed 짝 비교로 TF-IDF 기준선과 비교하겠습니다.</p><p>미션에서 튜닝하지 않은 TF-IDF가 제공 BiLSTM을 이겼던 것처럼, 큰 모델이 자동으로 이기지 않기 때문입니다.</p></div></li>
@@ -1078,12 +1064,12 @@ logits = model(**enc).logits        # (리뷰 수, 2)
       </section>
       <section class="slide" data-note="sn-6">
         <p class="s-k">질문 1 · 미션에서 내가 실제로 한다면</p>
-        <p class="s-h">미션 10 TextRNN에서 확인하고 바꾼다</p>
+        <p class="s-h">미션 11 한영 번역에서 확인했다</p>
         <div class="s-two">
-          <div><b class="lbl">바꾸는 코드</b><code>pool="last"</code> → <code>pool="attn"</code> (위치별 가중합)</div>
-          <div><b class="lbl">바꾸는 코드</b><code>doc[:max_len]</code> → <code>head_tail(doc, max_len)</code></div>
-          <div><b class="lbl">확인 지표</b>길이 구간별 macro F1 · seed 5개 짝 비교</div>
-          <div><b class="lbl">미션 실측</b>두 방향 연결 +0.0097 확인 · max · mean 풀링은 이득 확인 못 함</div>
+          <div><b class="lbl">길이 구간별 BLEU 비율</b>Bahdanau ÷ Seq2Seq 1.38배(1–10토큰) → 2.69배(31–36토큰)</div>
+          <div><b class="lbl">holdout BLEU (seed 3개)</b>Seq2Seq 15.73 · Bahdanau 25.26 · Transformer 35.63</div>
+          <div><b class="lbl">디코딩</b>빔 5 + 길이 정규화로 Bahdanau +3.01 (재학습 없음)</div>
+          <div><b class="lbl">오류 누적</b>teacher forcing 0.5 고정은 −3.16 → 점진적 방법을 따로 시험</div>
         </div>
       </section>
       <section class="slide" data-note="sn-7">
@@ -1130,7 +1116,7 @@ logits = model(**enc).logits        # (리뷰 수, 2)
         <tr><td rowspan="4"><b>질문 1</b></td><td>질문의 의도</td><td>"원인을 구분하는 진단 + 대가를 아는 해결 + 확인 지표"를 묻는 질문이라는 점</td><td>해결책 이름만 나열하기</td></tr>
         <tr><td>원인과 분석</td><td>고정 길이 context vector 병목(Bahdanau 외 2014의 길이별 결과), 장기 의존성, exposure bias, 길이 분포 편향, max_len 잘림 · 패딩, 디코딩 설정</td><td>원인마다 다른 증상(완만한 하락 · 절벽 · 짧은 출력 · 연쇄 붕괴)으로 가르는 방법</td></tr>
         <tr><td>해결방안</td><td>길이 정규화 → max_len · 버킷팅 · 서브워드 → 어텐션 + 양방향 인코더 → Transformer, 필요하면 scheduled sampling</td><td>어텐션 O(n·m), Transformer 길이 제곱 메모리, α 튜닝 같은 대가</td></tr>
-        <tr><td>확인</td><td>길이 구간별 BLEU · chrF, 출력 길이 비율, 출력 위치별 오류</td><td>긴 구간은 표본이 적어 신뢰구간이 필요하다는 점</td></tr>
+        <tr><td>확인</td><td>길이 구간별 BLEU · chrF, 출력 길이 비율, 어텐션 유무 비교(미션 11 실측: 비율 1.38 → 2.69배)</td><td>긴 구간은 표본이 적어 신뢰구간이 필요하다는 점</td></tr>
         <tr><td rowspan="4"><b>질문 2</b></td><td>질문의 의도</td><td>구조 · 사전학습 목표가 작업 적합성을 정한다는 이해와, 비용 · 데이터 조건을 넣은 판단</td><td>"최신 모델이 답"이라는 결론</td></tr>
         <tr><td>원인과 분석</td><td>양방향 MLM 인코더 vs 인과 마스크 다음 토큰 예측 디코더, [CLS] 분류층 파인튜닝 vs 순차 생성</td><td>GPT로도 zero · few-shot · 파인튜닝 분류가 된다는 점과 그 대가</td></tr>
         <tr><td>해결방안</td><td>라벨이 충분하면 리뷰는 한국어 인코더(KLUE-RoBERTa · KoBERT) 파인튜닝, 챗봇은 지시 튜닝 디코더 + 검색 결합, 라벨이 없으면 LLM으로 시작해 증류</td><td>TF-IDF 기준선, 한국어 토크나이저, 데이터 반출</td></tr>

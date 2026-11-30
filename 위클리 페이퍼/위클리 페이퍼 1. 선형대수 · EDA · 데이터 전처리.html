@@ -10,6 +10,12 @@ nav.pager a:hover,nav.pager a:focus-visible{border-color:var(--accent);color:var
 nav.pager .home{border-color:var(--accent);color:var(--accent);font-weight:700}
 nav.pager .off{color:var(--muted);border-style:dashed;background:transparent}
 nav.pager .gap{flex:1 1 0;min-width:0;padding:0;border:0;background:none}
+.part{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-bottom:-12px}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -298,7 +304,7 @@ pre .c{color:var(--muted)}
     <div class="eyebrow">WEEKLY PAPER 01 · 머신러닝 기초</div>
     <h1>선형대수 · EDA · 데이터 전처리</h1>
     <p>머신러닝을 시작할 때 꼭 짚고 넘어가야 할 세 가지 질문을, 숫자를 직접 바꿔 보는 실험으로 정리했습니다. 각 질문은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 실험 → 핵심 정리 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
       <span><span class="badge b-add">심화</span> 한 단계 더 들어간 내용</span>
@@ -317,14 +323,17 @@ pre .c{color:var(--muted)}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><h2>선형대수학이란 어떤 학문이며, 왜 머신러닝/딥러닝에 필요한가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      선형대수학은 <mark>데이터를 숫자 묶음(벡터·행렬)으로 표현하고, 그 묶음을 한꺼번에 변환·계산하는 언어</mark>이며, 머신러닝은 처음부터 끝까지 이 언어로 쓰여 있다.
+    <div class="oneline"><small>핵심 답변</small>
+      <p>선형대수학은 <mark>벡터·행렬과 그 사이의 선형 변환</mark>을 다루는 학문이고, 머신러닝은 샘플 하나를 벡터로, 데이터셋을 행렬로 표현하므로 대부분의 계산이 이 언어로 이뤄집니다.</p>
+      <p>신경망의 한 층은 <b>가중치 행렬과 입력 벡터의 곱</b>에 활성화 함수를 씌운 것이고, 추천·검색의 유사도는 <b>내적</b>으로, PCA는 공분산 행렬의 <b>고유값 분해</b>로 계산합니다.</p>
+      <p>기울기는 미분으로 구하지만, 수많은 파라미터의 기울기를 행렬 연산으로 묶어 <b>GPU에서 병렬 처리</b>하기 때문에 딥러닝이 현실적인 속도로 돌아갑니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 선형대수가 다루는 대상: 숫자를 쌓는 방법</h3>
+      <h3><span class="badge b-core">대표 그림</span> 선형대수가 다루는 대상: 숫자를 쌓는 방법</h3>
       <figure class="fig">
         <div class="ladder">
           <div class="rung">
@@ -360,11 +369,14 @@ pre .c{color:var(--muted)}
       </figure>
     </div>
 
+    <div class="part">직접 조작하는 실험</div>
+
     <!-- 실험 1: 행렬 곱 -->
     <div class="demo" id="demo-mm">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 신경망 한 층 = 행렬 곱 한 번 <span class="tag-ex">예시 값</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>가중치 W·입력 x·편향 b 칸의 숫자, 활성화 함수(없음 · ReLU · 시그모이드)</dd><dt>관찰할 결과</dt><dd>출력 y와 활성화 결과, 선택한 출력을 만드는 칸</dd><dt>해석 범위</dt><dd>입력 3개 · 뉴런 2개인 한 층의 예시 값입니다. 실제 신경망은 같은 계산을 훨씬 큰 행렬로 여러 층 반복합니다</dd></dl>
           <p>칸의 숫자를 바꾸면 출력이 바로 다시 계산됩니다.</p>
           <ul>
             <li><b>출력 y₁ / y₂를 누르면</b>: 그 출력을 만드는 칸이 노랗게 표시됩니다.</li>
@@ -395,28 +407,12 @@ pre .c{color:var(--muted)}
       </div>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-add">심화</span> 머신러닝 개념 ↔ 선형대수 개념 대응표</h3>
-      <div class="tbl"><table aria-label="머신러닝 개념 ↔ 선형대수 개념 대응표">
-        <thead><tr><th style="width:24%">머신러닝에서 하는 일</th><th style="width:26%">선형대수 도구</th><th>직관적 의미</th></tr></thead>
-        <tbody>
-          <tr><td>데이터 표현</td><td><b>벡터 · 행렬 · 텐서</b></td><td>샘플 1개 = 벡터, 데이터셋 = 행렬. 텍스트도 임베딩 벡터로 바꿔야 계산 가능</td></tr>
-          <tr><td>유사도 측정 (추천, 검색)</td><td><b>내적 · 코사인 유사도</b></td><td>두 벡터가 같은 방향을 가리킬수록 비슷하다. 단어 임베딩, 벡터 검색의 기본</td></tr>
-          <tr><td>거리 계산 (KNN, K-means)</td><td><b>노름(norm)</b></td><td>벡터의 길이. L2 = 직선거리, L1 = 맨해튼 거리</td></tr>
-          <tr><td>과적합 방지</td><td><b>L1 · L2 정규화</b></td><td>가중치 벡터의 노름이 너무 커지지 않게 손실에 벌점을 더함 (Lasso, Ridge)</td></tr>
-          <tr><td>층 통과, 특성 변환</td><td><b>선형 변환 (행렬 곱)</b></td><td>공간을 늘리고, 돌리고, 기울이는 연산. 신경망 층 하나 = 선형 변환 + 비선형 활성화</td></tr>
-          <tr><td>차원 축소 (PCA)</td><td><b>고유값 · 고유벡터, SVD</b></td><td>데이터가 가장 넓게 퍼진 방향(고유벡터)과 그 크기(고유값)를 찾아 그 축만 남김</td></tr>
-          <tr><td>선형 회귀의 해</td><td><b>역행렬 · 정규방정식</b></td><td>w = (XᵀX)⁻¹Xᵀy 로 최적 가중치를 한 번에 계산</td></tr>
-          <tr><td>학습 (경사하강법)</td><td><b>그래디언트 벡터 · 야코비안</b></td><td>기울기 자체는 미분으로 구하고, 수많은 파라미터의 기울기를 벡터·행렬로 묶어 한 번에 갱신</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-
     <!-- 실험 2: PCA -->
     <div class="demo" id="demo-pca">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> PCA 직접 해 보기: 분산이 가장 큰 축 찾기 <span class="tag-ex">예시 데이터 · 무작위 생성 40개 점</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>투영 축 각도, 예시 데이터 다시 만들기</dd><dt>관찰할 결과</dt><dd>현재 축 분산, λ₁ · λ₂, PC1 설명 비율</dd><dt>해석 범위</dt><dd>무작위로 만든 2차원 점 40개입니다. 실제 데이터에서는 같은 원리로 고차원 공분산 행렬의 축을 여러 개 구합니다</dd></dl>
           <p>슬라이더로 축을 돌려 보세요. 점들이 축 위로 투영(그림자)되고, 그 그림자가 넓게 퍼질수록 <b>분산</b>이 큽니다.</p>
           <p>분산이 최대가 되는 각도가 <b>PC1</b>이며, 아래 수치는 모두 실제로 계산한 값입니다.</p>
         </div>
@@ -450,6 +446,25 @@ pre .c{color:var(--muted)}
       </div>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-add">심화</span> 머신러닝 개념 ↔ 선형대수 개념 대응표</h3>
+      <div class="tbl"><table aria-label="머신러닝 개념 ↔ 선형대수 개념 대응표">
+        <thead><tr><th style="width:24%">머신러닝에서 하는 일</th><th style="width:26%">선형대수 도구</th><th>직관적 의미</th></tr></thead>
+        <tbody>
+          <tr><td>데이터 표현</td><td><b>벡터 · 행렬 · 텐서</b></td><td>샘플 1개 = 벡터, 데이터셋 = 행렬. 텍스트도 임베딩 벡터로 바꿔야 계산 가능</td></tr>
+          <tr><td>유사도 측정 (추천, 검색)</td><td><b>내적 · 코사인 유사도</b></td><td>두 벡터가 같은 방향을 가리킬수록 비슷하다. 단어 임베딩, 벡터 검색의 기본</td></tr>
+          <tr><td>거리 계산 (KNN, K-means)</td><td><b>노름(norm)</b></td><td>벡터의 길이. L2 = 직선거리, L1 = 맨해튼 거리</td></tr>
+          <tr><td>과적합 방지</td><td><b>L1 · L2 정규화</b></td><td>가중치 벡터의 노름이 너무 커지지 않게 손실에 벌점을 더함 (Lasso, Ridge)</td></tr>
+          <tr><td>층 통과, 특성 변환</td><td><b>선형 변환 (행렬 곱)</b></td><td>공간을 늘리고, 돌리고, 기울이는 연산. 신경망 층 하나 = 선형 변환 + 비선형 활성화</td></tr>
+          <tr><td>차원 축소 (PCA)</td><td><b>고유값 · 고유벡터, SVD</b></td><td>데이터가 가장 넓게 퍼진 방향(고유벡터)과 그 크기(고유값)를 찾아 그 축만 남김</td></tr>
+          <tr><td>선형 회귀의 해</td><td><b>역행렬 · 정규방정식</b></td><td>w = (XᵀX)⁻¹Xᵀy 로 최적 가중치를 한 번에 계산</td></tr>
+          <tr><td>학습 (경사하강법)</td><td><b>그래디언트 벡터 · 야코비안</b></td><td>기울기 자체는 미분으로 구하고, 수많은 파라미터의 기울기를 벡터·행렬로 묶어 한 번에 갱신</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
     <div class="note fix">
       <b class="t">자주 하는 오해 · "기울기 계산은 선형대수로 한다"</b>
       <p>기울기 계산에는 두 분야가 함께 쓰이고, 역할이 다릅니다.</p>
@@ -460,11 +475,7 @@ pre .c{color:var(--muted)}
       <p>그래서 역전파는 "연쇄 법칙(미적분)을 행렬 곱(선형대수)으로 층마다 거꾸로 전달하는 과정"이라고 말하는 것이 정확합니다.</p>
     </div>
 
-    <div class="speech">
-      <p><b>선형대수학</b>은 벡터와 행렬, 그리고 그 사이의 선형 변환을 다루는 학문입니다. 머신러닝에서는 데이터 한 건을 벡터로, 데이터셋을 행렬로 표현하기 때문에 대부분의 계산이 선형대수로 이뤄집니다.</p>
-      <p>예를 들어 신경망의 한 층은 <b>가중치 행렬과 입력 벡터의 곱</b>에 활성화 함수를 씌운 것이고, 추천·검색의 유사도는 <b>내적</b>으로, PCA 같은 차원 축소는 공분산 행렬의 <b>고유값 분해</b>로 계산합니다.</p>
-      <p>학습할 때 기울기는 미분으로 구하지만, 수많은 파라미터의 기울기를 행렬 연산으로 묶어 <b>GPU에서 병렬 처리</b>하기 때문에 딥러닝이 현실적인 속도로 돌아갈 수 있습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -474,14 +485,17 @@ pre .c{color:var(--muted)}
 
   <!-- ===================== Q2 ===================== -->
   <section class="q" id="q2">
+
     <div class="qhead"><div class="qnum">Q2</div><div class="min"><h2>EDA(Exploratory Data Analysis)란 무엇인가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      EDA는 모델을 만들기 전에 <mark>"이 데이터는 어떻게 생겼고, 무엇이 문제이며, 어디에 쓸 만한 신호가 있는가"</mark>를 요약 통계와 시각화로 확인하는 탐색 단계다.
+    <div class="oneline"><small>핵심 답변</small>
+      <p>EDA는 모델을 만들기 전에 <mark>"이 데이터는 어떻게 생겼고, 무엇이 문제이며, 어디에 쓸 만한 신호가 있는가"</mark>를 요약 통계와 시각화로 확인하는 탐색 단계입니다.</p>
+      <p>크기와 자료형 → 결측·중복·이상치 같은 <b>품질 문제</b> → 변수 하나씩의 분포 → 변수끼리, 변수와 타깃의 관계 순서로 보고, 요약 통계가 같아도 분포가 전혀 다를 수 있어 <b>시각화를 꼭 함께</b> 봅니다.</p>
+      <p>EDA의 결과물은 어떤 전처리와 파생 변수가 필요하고 어떤 모델과 지표를 쓸지에 대한 <b>방향</b>입니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-add">심화</span> EDA는 보통 이 순서로 진행한다</h3>
+      <h3><span class="badge b-core">대표 그림</span> EDA는 보통 이 순서로 진행한다</h3>
       <div class="flow">
         <div class="step"><b>구조 파악</b><span>행·열 수, 자료형, 샘플 확인</span><span><code>shape</code> <code>info()</code> <code>head()</code></span></div>
         <div class="step"><b>품질 점검</b><span>결측값, 중복, 잘못된 값 확인</span><span><code>isna().sum()</code> <code>duplicated()</code></span></div>
@@ -491,12 +505,15 @@ pre .c{color:var(--muted)}
       </div>
     </div>
 
+    <div class="part">직접 조작하는 실험</div>
+
     <!-- 실험 3: Anscombe -->
     <div class="demo" id="demo-ans">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 왜 그래프를 꼭 봐야 하나: 앤스컴 콰르텟 <span class="tag-real">실제 데이터 · Anscombe (1973)</span></h3>
         <div class="how">
-          <p>통계학자 앤스컴이 만든 4개의 데이터셋(각 11개 점)입니다. 표의 수치는 페이지에서 직접 계산한 값입니다.</p>
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>회귀선 표시 여부</dd><dt>관찰할 결과</dt><dd>네 데이터셋의 요약 통계 표와 산점도 모양의 차이</dd><dt>해석 범위</dt><dd>Anscombe(1973)의 실제 데이터 4개(각 11개 점)입니다. 요약 통계만으로는 분포를 알 수 없다는 점을 보여 주는 예이고, 일반 데이터의 모양을 대표하지는 않습니다</dd></dl>
+          <p>통계학자 앤스컴이 만든 4개의 데이터셋(각 11개 점)입니다. 표의 수치는 네 데이터에서 직접 계산한 값입니다.</p>
           <ul>
             <li><b>먼저</b> 표만 보고 "네 데이터가 비슷한가?"를 판단해 보세요.</li>
             <li><b>그다음</b> 아래 그래프와 비교해 보세요.</li>
@@ -519,6 +536,8 @@ pre .c{color:var(--muted)}
         <p>EDA에서 <b>요약 통계와 시각화를 반드시 함께</b> 보는 이유입니다.</p>
       </div>
     </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-add">심화</span> 무엇을 보고 싶을 때, 무엇을 쓰나</h3>
@@ -577,11 +596,7 @@ sns.heatmap(df.corr(numeric_only=True), annot=True)</pre>
       </div>
     </div>
 
-    <div class="speech">
-      <p><b>EDA</b>는 모델링 전에 데이터의 구조와 특성을 파악하는 탐색 단계입니다.</p>
-      <p>먼저 크기와 자료형을 보고, 결측값·중복·이상치 같은 <b>품질 문제</b>를 확인합니다. 그다음 변수 하나씩의 분포와 변수 간 관계를 요약 통계와 히스토그램·박스플롯·산점도·상관 히트맵으로 살펴봅니다. 앤스컴 콰르텟처럼 요약 통계가 같아도 분포가 전혀 다를 수 있어서 <b>시각화를 꼭 함께</b> 봅니다.</p>
-      <p>최종적으로는 어떤 전처리가 필요한지, 어떤 파생 변수를 만들지, 어떤 모델과 지표를 쓸지 <b>방향을 정하는 것</b>이 EDA의 목적입니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -591,15 +606,17 @@ sns.heatmap(df.corr(numeric_only=True), annot=True)</pre>
 
   <!-- ===================== Q3 ===================== -->
   <section class="q" id="q3">
+
     <div class="qhead"><div class="qnum">Q3</div><div class="min"><h2>결측값, 중복값, 이상치 처리에 대해 각각 설명해 주세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>세 가지 모두 <mark>"찾는다 → 왜 생겼는지 판단한다 → 삭제·대체·변환·유지 중 고른다"</mark>의 같은 흐름이다.</p>
-      <p>무조건 지우는 것이 정답이 아니다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>결측값·중복값·이상치는 모두 <mark>"찾는다 → 왜 생겼는지 판단한다 → 삭제·대체·변환·유지 중 고른다"</mark>의 같은 흐름이고, 무조건 지우는 것이 정답이 아닙니다.</p>
+      <p>결측은 양과 원인에 따라 삭제·중앙값/최빈값 대체·결측 표시 컬럼 중에서 고르고, 중복은 정상적인 반복 거래인지 먼저 확인하며, 이상치는 입력 오류면 삭제, 진짜 극단값이면 클리핑·로그 변환, 이상 탐지가 목적이면 유지합니다.</p>
+      <p>대체값과 경계는 <b>학습 데이터에서만</b> 계산해 데이터 누수를 막습니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 한눈에 비교</h3>
+      <h3><span class="badge b-core">대표 표</span> 한눈에 비교</h3>
       <div class="tbl"><table aria-label="한눈에 비교">
         <thead><tr><th style="width:13%"></th><th style="width:22%">결측값 (Missing)</th><th style="width:22%">중복값 (Duplicate)</th><th>이상치 (Outlier)</th></tr></thead>
         <tbody>
@@ -611,6 +628,78 @@ sns.heatmap(df.corr(numeric_only=True), annot=True)</pre>
         </tbody>
       </table></div>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
+
+    <!-- 실험 5: 결측 대체 -->
+    <div class="demo" id="demo-miss">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 4</span> 결측 대체 방법 비교 <span class="tag-ex">예시 데이터 · 가상의 월 소득 200명 (만원, 50 단위 기록)</span></h3>
+        <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>결측 비율, 결측 유형(MCAR · MNAR)</dd><dt>관찰할 결과</dt><dd>대체 방법마다 분포와 요약값이 정답(결측 전 데이터)과 얼마나 달라지는지</dd><dt>해석 범위</dt><dd>가상의 월 소득 200명입니다. 실제 데이터의 결측 원인은 두 유형으로 깔끔하게 나뉘지 않는 경우가 많고, 정답 분포도 알 수 없습니다</dd></dl>
+          <p>결측이 생기기 전의 전체 데이터(정답)를 알고 있는 예시라서, 각 대체 방법이 분포를 얼마나 바꾸는지 <b>정답과 비교</b>할 수 있습니다.</p>
+          <p><span style="color:var(--fix);font-weight:600">주황 막대</span> = 채워 넣은 값입니다.</p>
+        </div>
+      </div>
+      <div class="ctrls">
+        <div style="flex:1 1 220px;min-width:0">
+          <label for="msRate" style="font-weight:600">결측 비율: <output id="msRateOut" for="msRate">30%</output></label>
+          <input type="range" id="msRate" min="10" max="50" step="5" value="30">
+        </div>
+        <label for="msMech" style="font-weight:600">결측 유형</label>
+        <select id="msMech">
+          <option value="mcar">MCAR · 무작위로 빠짐</option>
+          <option value="mnar">MNAR · 소득 높을수록 더 빠짐</option>
+        </select>
+      </div>
+      <div class="keyrow">
+        <span><span class="sw" style="background:var(--accent)"></span>관측된 값</span>
+        <span><span class="sw" style="background:var(--fix)"></span>대체한 값</span>
+        <span><span class="sw" style="background:var(--add);height:3px;width:14px"></span>이 데이터의 평균</span>
+        <span><span class="sw" style="border-top:2px dashed var(--ink);height:0;width:14px;border-radius:0"></span>정답 평균</span>
+      </div>
+      <div class="panels" id="msPanels"></div>
+      <p class="insight" id="msMsg" aria-live="polite"></p>
+    </div>
+
+    <!-- 실험: 이상치 -->
+    <div class="demo" id="demo-ol">
+      <div class="demo-head">
+        <h3 class="t"><span class="badge b-lab">실험 5</span> 이상치 실험: 점을 끌어서 극단값 만들기 <span class="tag-ex">예시 데이터 · 가상의 고객 15명 월 구매액 (만원)</span></h3>
+        <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>점의 위치(드래그 · 화살표 키), 극단값 개수</dd><dt>관찰할 결과</dt><dd>평균 · 중앙값 · 표준편차, IQR · Z-score 경계와 각 방법이 잡는 이상치</dd><dt>해석 범위</dt><dd>가상의 고객 15명입니다. 표본이 작아 극단값 하나가 평균과 표준편차를 크게 움직이며, 경계 기준(1.5·IQR, 3σ)은 관례라 데이터마다 조정합니다</dd></dl>
+          <p>아래 점들을 좌우로 드래그하세요. 키보드로는 점을 선택한 뒤 ← →를 누르고, Shift와 함께 누르면 10씩 움직입니다.</p>
+          <p>평균·중앙값, 박스플롯, <b>IQR 경계</b>(주황 점선), <b>Z-score 경계</b>(초록 점선)가 바로 다시 계산됩니다.</p>
+        </div>
+      </div>
+      <div class="svgbox" style="overflow-x:auto"><svg id="olSvg" style="min-width:620px" viewBox="0 0 700 252" role="img" aria-label="드래그 가능한 점, 박스플롯, 이상치 경계"></svg></div>
+      <div class="keyrow">
+        <span><span class="sw c" style="background:var(--accent)"></span>정상</span>
+        <span><span class="sw c" style="background:var(--fix)"></span>IQR 기준 이상치</span>
+        <span><span class="sw c" style="border:3px solid var(--ink)"></span>Z-score 기준 이상치 (|z|&gt;3)</span>
+        <span><span class="sw" style="background:var(--add)"></span>▲ 평균</span>
+        <span><span class="sw" style="background:var(--accent);width:3px"></span>박스 안 굵은 선 = 중앙값</span>
+      </div>
+      <div class="ctrls">
+        <button type="button" class="btn" id="olReset">예시 초기화</button>
+        <button type="button" class="btn" id="olOne">극단값 1개 만들기</button>
+        <button type="button" class="btn pri" id="olTwo">극단값 2개 만들기</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">평균</div><div class="v" id="olMean">–</div></div>
+        <div class="stat"><div class="k">중앙값</div><div class="v" id="olMed">–</div></div>
+        <div class="stat"><div class="k">표준편차 σ</div><div class="v" id="olSd">–</div></div>
+        <div class="stat"><div class="k">사분위수</div><div class="v" id="olQ">–</div></div>
+        <div class="stat"><div class="k">IQR 경계</div><div class="v" id="olFence">–</div></div>
+        <div class="stat"><div class="k">Z 경계 (평균±3σ)</div><div class="v" id="olZb">–</div></div>
+        <div class="stat" id="olIqrBox"><div class="k">IQR 이상치</div><div class="v" id="olNIqr">–</div></div>
+        <div class="stat" id="olZBox"><div class="k">Z-score 이상치</div><div class="v" id="olNZ">–</div></div>
+      </div>
+      <p class="insight" id="olMsg" aria-live="polite"></p>
+      <p class="muted" style="font-size:12.5px">계산 방식: 사분위수는 pandas 기본값과 같은 선형 보간, σ는 모집단 표준편차(ddof=0, <code>scipy.stats.zscore</code> 기본값).</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <!-- 결측 -->
     <div class="block">
@@ -635,36 +724,6 @@ sns.heatmap(df.corr(numeric_only=True), annot=True)</pre>
           </ul>
         </div>
       </div>
-    </div>
-
-    <!-- 실험 5: 결측 대체 -->
-    <div class="demo" id="demo-miss">
-      <div class="demo-head">
-        <h3 class="t"><span class="badge b-lab">실험 4</span> 결측 대체 방법 비교 <span class="tag-ex">예시 데이터 · 가상의 월 소득 200명 (만원, 50 단위 기록)</span></h3>
-        <div class="how">
-          <p>결측이 생기기 전의 전체 데이터(정답)를 알고 있는 예시라서, 각 대체 방법이 분포를 얼마나 바꾸는지 <b>정답과 비교</b>할 수 있습니다.</p>
-          <p><span style="color:var(--fix);font-weight:600">주황 막대</span> = 채워 넣은 값입니다.</p>
-        </div>
-      </div>
-      <div class="ctrls">
-        <div style="flex:1 1 220px;min-width:0">
-          <label for="msRate" style="font-weight:600">결측 비율: <output id="msRateOut" for="msRate">30%</output></label>
-          <input type="range" id="msRate" min="10" max="50" step="5" value="30">
-        </div>
-        <label for="msMech" style="font-weight:600">결측 유형</label>
-        <select id="msMech">
-          <option value="mcar">MCAR · 무작위로 빠짐</option>
-          <option value="mnar">MNAR · 소득 높을수록 더 빠짐</option>
-        </select>
-      </div>
-      <div class="keyrow">
-        <span><span class="sw" style="background:var(--accent)"></span>관측된 값</span>
-        <span><span class="sw" style="background:var(--fix)"></span>대체한 값</span>
-        <span><span class="sw" style="background:var(--add);height:3px;width:14px"></span>이 데이터의 평균</span>
-        <span><span class="sw" style="border-top:2px dashed var(--ink);height:0;width:14px;border-radius:0"></span>정답 평균</span>
-      </div>
-      <div class="panels" id="msPanels"></div>
-      <p class="insight" id="msMsg" aria-live="polite"></p>
     </div>
 
     <div class="block">
@@ -731,7 +790,7 @@ df = df.sort_values('updated_at').drop_duplicates(subset='customer_id', keep='la
           <ul>
             <li><b>시각화</b>: 박스플롯, 산점도, 히스토그램</li>
             <li><b>IQR</b>: [Q1 − 1.5·IQR, Q3 + 1.5·IQR] 밖. 사분위수 기반이라 이상치 자체에 덜 휘둘림</li>
-            <li><b>Z-score</b>: |z| &gt; 3 (기준 3은 관례). 정규분포에 가까울 때 적합. 평균·표준편차가 이상치에 끌려가는 한계 → 아래 실험에서 확인</li>
+            <li><b>Z-score</b>: |z| &gt; 3 (기준 3은 관례). 정규분포에 가까울 때 적합. 평균·표준편차가 이상치에 끌려가는 한계 → 실험 5에서 확인</li>
             <li><b>모델 기반</b>: Isolation Forest, LOF. 여러 변수를 동시에 볼 때</li>
           </ul>
         </div>
@@ -745,42 +804,6 @@ df = df.sort_values('updated_at').drop_duplicates(subset='customer_id', keep='la
           </ul>
         </div>
       </div>
-    </div>
-
-    <!-- 실험: 이상치 -->
-    <div class="demo" id="demo-ol">
-      <div class="demo-head">
-        <h3 class="t"><span class="badge b-lab">실험 5</span> 이상치 실험: 점을 끌어서 극단값 만들기 <span class="tag-ex">예시 데이터 · 가상의 고객 15명 월 구매액 (만원)</span></h3>
-        <div class="how">
-          <p>아래 점들을 좌우로 드래그하세요. 키보드로는 점을 선택한 뒤 ← →를 누르고, Shift와 함께 누르면 10씩 움직입니다.</p>
-          <p>평균·중앙값, 박스플롯, <b>IQR 경계</b>(주황 점선), <b>Z-score 경계</b>(초록 점선)가 바로 다시 계산됩니다.</p>
-        </div>
-      </div>
-      <div class="svgbox" style="overflow-x:auto"><svg id="olSvg" style="min-width:620px" viewBox="0 0 700 252" role="img" aria-label="드래그 가능한 점, 박스플롯, 이상치 경계"></svg></div>
-      <div class="keyrow">
-        <span><span class="sw c" style="background:var(--accent)"></span>정상</span>
-        <span><span class="sw c" style="background:var(--fix)"></span>IQR 기준 이상치</span>
-        <span><span class="sw c" style="border:3px solid var(--ink)"></span>Z-score 기준 이상치 (|z|&gt;3)</span>
-        <span><span class="sw" style="background:var(--add)"></span>▲ 평균</span>
-        <span><span class="sw" style="background:var(--accent);width:3px"></span>박스 안 굵은 선 = 중앙값</span>
-      </div>
-      <div class="ctrls">
-        <button type="button" class="btn" id="olReset">예시 초기화</button>
-        <button type="button" class="btn" id="olOne">극단값 1개 만들기</button>
-        <button type="button" class="btn pri" id="olTwo">극단값 2개 만들기</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="k">평균</div><div class="v" id="olMean">–</div></div>
-        <div class="stat"><div class="k">중앙값</div><div class="v" id="olMed">–</div></div>
-        <div class="stat"><div class="k">표준편차 σ</div><div class="v" id="olSd">–</div></div>
-        <div class="stat"><div class="k">사분위수</div><div class="v" id="olQ">–</div></div>
-        <div class="stat"><div class="k">IQR 경계</div><div class="v" id="olFence">–</div></div>
-        <div class="stat"><div class="k">Z 경계 (평균±3σ)</div><div class="v" id="olZb">–</div></div>
-        <div class="stat" id="olIqrBox"><div class="k">IQR 이상치</div><div class="v" id="olNIqr">–</div></div>
-        <div class="stat" id="olZBox"><div class="k">Z-score 이상치</div><div class="v" id="olNZ">–</div></div>
-      </div>
-      <p class="insight" id="olMsg" aria-live="polite"></p>
-      <p class="muted" style="font-size:12.5px">계산 방식: 사분위수는 pandas 기본값과 같은 선형 보간, σ는 모집단 표준편차(ddof=0, <code>scipy.stats.zscore</code> 기본값).</p>
     </div>
 
     <div class="codewrap">
@@ -802,13 +825,7 @@ df['purchase_log']  = np.log1p(df['purchase'])                     <span class="
       <p>대체에 쓰는 평균·중앙값과 이상치 경계는 <b>학습 데이터에서만</b> 계산하고, 테스트 데이터에는 그 값을 그대로 적용합니다. 전체 데이터로 계산하면 테스트 정보가 학습에 새어 들어가 성능이 실제보다 좋게 나옵니다. scikit-learn <code>Pipeline</code>을 쓰면 이 순서를 지키기 쉽습니다.</p>
     </div>
 
-    <div class="speech">
-      <p>세 가지 모두 <b>탐지한 뒤 원인을 판단하고</b> 처리합니다.</p>
-      <p><b>결측값</b>은 <code>isna()</code>로 확인합니다. 양이 적고 무작위면 삭제하고, 숫자형은 평균이나 분포가 치우쳤으면 중앙값, 범주형은 최빈값으로 대체하며, 결측 자체가 의미 있으면 결측 여부 컬럼을 따로 만듭니다. 다만 평균 대체는 분산을 줄이므로 결측이 많으면 예측 기반 대체를 고려합니다.</p>
-      <p><b>중복값</b>은 <code>duplicated()</code>로 찾아 제거하되, 실제로 반복된 거래처럼 정상적인 중복인지 먼저 확인합니다.</p>
-      <p><b>이상치</b>는 박스플롯과 IQR·Z-score로 찾습니다. 입력 오류면 삭제, 진짜 극단값이면 클리핑이나 로그 변환을 쓰고, 사기 탐지처럼 이상치가 목적이면 유지합니다.</p>
-      <p>마지막으로 대체값과 경계는 <b>학습 데이터에서만</b> 계산해 데이터 누수를 막습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>

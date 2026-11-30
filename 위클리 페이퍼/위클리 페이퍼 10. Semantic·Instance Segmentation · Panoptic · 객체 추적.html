@@ -383,6 +383,11 @@ pre .sy-self{color:var(--sy-k);font-style:italic} pre .c{color:var(--muted)}
 @media (max-width:620px){.panels.four{grid-template-columns:1fr}}
 table.pcl{min-width:520px}
 .stat .v.kr{font-family:var(--f-body);font-weight:700}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -400,7 +405,7 @@ table.pcl{min-width:520px}
     <div class="eyebrow">WEEKLY PAPER 10 · 자율주행 장면 이해: 픽셀 분류, 개체 구분, 프레임 사이 추적</div>
     <h1>Semantic·Instance Segmentation · Panoptic · 객체 추적</h1>
     <p>서술형 질문 1문항을 정리했습니다. 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <p>원래 답안(작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -418,21 +423,16 @@ table.pcl{min-width:520px}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">서술형 질문 · 작성 답안 검토</div><h2>자율주행 차량이 카메라로 도로 이미지를 분석해요. '이 픽셀들이 차인지 도로인지 사람인지' 구분하는 것과, '왼쪽 차와 오른쪽 차를 서로 다른 개체로 구별'하는 것은 다른 문제예요. 이 둘을 각각 어떤 방식으로 해결할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>두 문제는 <b>답의 단위</b>가 다르다.</p>
-      <ul>
-        <li><b>"이 픽셀은 무엇인가"</b> → <mark>Semantic Segmentation</mark>: 모든 픽셀에 클래스를 하나씩 붙인다. 차 두 대는 둘 다 '차'로 칠해질 뿐, 몇 대인지는 구분하지 않는다.</li>
-        <li><b>"이 픽셀은 어느 개체인가"</b> → <mark>Instance Segmentation</mark>: 차·사람처럼 셀 수 있는 물체(<b>things</b>)마다 마스크 한 장과 클래스·신뢰도를 낸다. 도로·하늘 같은 배경(<b>stuff</b>)은 출력하지 않는다.</li>
-      </ul>
-      <p>둘을 한 번에 얻으려면 모든 픽셀에 <b>(클래스, 개체 ID)</b>를 하나씩 주는 <b>Panoptic Segmentation</b>을 쓴다. 영상에서는 <b>객체 추적</b>이 프레임이 바뀌어도 같은 차에 같은 ID를 이어 붙인다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>픽셀이 차인지 도로인지는 <mark>Semantic Segmentation</mark>이 모든 픽셀에 클래스를 붙여 풀지만(정의는 <a href="위클리%20페이퍼%209.%20Semantic%20Segmentation%20·%20FCN%20·%20GAN%20·%20Diffusion%20·%20객체%20탐지.html#q1">09편 Q1</a>), 맞닿은 두 차를 한 덩어리로 칠합니다. 왼쪽 차와 오른쪽 차를 나누는 것은 <mark>Instance Segmentation</mark>이 개체마다 마스크를 따로 내서 풉니다.</p>
+      <p>둘을 합치면 모든 픽셀에 (클래스, 개체 ID)를 주는 <b>Panoptic Segmentation</b>이 되고, 영상에서는 <b>객체 추적</b>이 가려졌다 나타난 차에도 같은 ID를 이어 줍니다. 확인은 mIoU가 아니라 <b>PQ</b>와 ID 바뀜 횟수로 합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 같은 장면, 세 가지 출력</h3>
+      <h3><span class="badge b-core">대표 그림</span> 같은 장면, 세 가지 출력</h3>
       <p>아래 네 그림은 모두 같은 <b>40 × 20 픽셀</b> 장면이고, 칸 하나가 픽셀 하나입니다. 실험 1·2도 이 장면을 그대로 씁니다.</p>
       <div class="panels four">
         <div class="panel"><h4>원본 이미지</h4><div class="svgbox"><svg id="scRaw" viewBox="0 0 400 200" role="img" aria-label="하늘, 인도, 도로 위에 사람 1명과 자동차 2대가 있는 장면"></svg></div><div class="cap">하늘·인도·도로 위에 사람 1명, 자동차 2대</div></div>
@@ -443,27 +443,13 @@ table.pcl{min-width:520px}
       <div class="keyrow" id="scKey"></div>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 세 방식 비교</h3>
-      <div class="tbl"><table style="min-width:820px" aria-label="세 방식 비교">
-        <thead><tr><th style="width:14%">기준</th><th style="width:27%">Semantic Segmentation</th><th style="width:30%">Instance Segmentation</th><th>Panoptic Segmentation</th></tr></thead>
-        <tbody>
-          <tr><td><b>답하는 질문</b></td><td>이 픽셀은 무엇인가</td><td>이 물체는 어디까지이고, 몇 번째 개체인가</td><td>이 픽셀은 무엇이고, 물체라면 몇 번째인가</td></tr>
-          <tr><td><b>출력 형식</b></td><td>H × W 클래스 지도 1장</td><td>개체 N개의 (클래스, 마스크, 신뢰도) 목록</td><td>H × W (클래스, 개체 ID) 지도 + 세그먼트 목록</td></tr>
-          <tr><td><b>픽셀 겹침</b></td><td>없음 · 픽셀마다 정확히 하나</td><td>마스크끼리 겹칠 수 있고, 어느 마스크에도 속하지 않는 픽셀도 있다</td><td>없음 · 픽셀마다 정확히 하나</td></tr>
-          <tr><td><b>차 두 대</b></td><td>둘 다 '차' (몇 대인지 구분 없음)</td><td>차 #1, 차 #2</td><td>차 #1, 차 #2</td></tr>
-          <tr><td><b>도로</b></td><td>도로</td><td>출력 없음</td><td>도로 (개체 ID 없음)</td></tr>
-          <tr><td><b>대표 모델</b></td><td>FCN(2015), U-Net(2015), DeepLabv3+(2018)</td><td>Mask R-CNN(2017), YOLACT(2019), YOLOv8-seg(2023)</td><td>Panoptic FPN(2019), Panoptic-DeepLab(2020), Mask2Former(2022, 세 과제 공용)</td></tr>
-          <tr><td><b>평가 지표</b></td><td>클래스별 IoU, 그 평균인 mIoU</td><td>Mask AP (IoU 기준 0.50~0.95 평균)</td><td>PQ = SQ × RQ</td></tr>
-          <tr><td><b>자율주행 쓰임</b></td><td>주행 가능 영역, 차선·인도 경계</td><td>차량·보행자 하나하나의 모양, 추적의 입력</td><td>배경과 물체를 한 장의 지도로</td></tr>
-        </tbody>
-      </table></div>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-cc">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> Semantic 결과만으로 차를 셀 수 있을까 <span class="tag-ex">예시 장면 · 40 × 20 픽셀</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>두 차 사이 간격(−5 ~ 6칸), 예측 경계 번짐(없음 · 1픽셀)</dd><dt>관찰할 결과</dt><dd>연결 요소로 센 차 수와 실제 차 수, 판정</dd><dt>해석 범위</dt><dd>40 × 20 픽셀 예시 장면과 상하좌우 4-이웃 연결 기준입니다. 실제 모델의 경계 오차는 1픽셀 번짐보다 복잡합니다</dd></dl>
           <p>Semantic 결과에서 '차' 픽셀만 골라 서로 이어진 덩어리, 즉 <b>연결 요소(connected components)</b>로 나누면 차 수를 셀 수 있을 것처럼 보입니다. 두 차 사이 간격을 줄여 보세요.</p>
           <ul>
             <li><b>간격</b>: 앞차 오른쪽 끝과 뒤차 왼쪽 끝 사이의 빈 픽셀 수. 음수면 뒤차가 앞차에 가려집니다.</li>
@@ -494,7 +480,8 @@ table.pcl{min-width:520px}
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> 같은 예측, 다른 점수: 픽셀 정확도 · mIoU · PQ <span class="tag-ex">예시 장면 · 실험 1의 간격 2칸</span></h3>
         <div class="how">
-          <p>정답 장면에 대표적인 오류를 하나씩 넣고, 세 지표를 이 페이지에서 직접 계산합니다.</p>
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>예측에 넣을 오류(없음 · 두 차 합침 · 차 쪼갬 · 경계 번짐 · 사람 놓침)</dd><dt>관찰할 결과</dt><dd>픽셀 정확도, mIoU, PQ(전체 · things · stuff), 클래스별 TP · FP · FN</dd><dt>해석 범위</dt><dd>예시 장면 한 장에서 계산합니다. 실제 PQ는 데이터셋 전체에서 클래스별 TP · FP · FN을 모아 계산합니다</dd></dl>
+          <p>정답 장면에 대표적인 오류를 하나씩 넣고, 세 지표를 직접 계산합니다.</p>
           <ul>
             <li><b>픽셀 정확도</b>: 클래스를 맞힌 픽셀의 비율</li>
             <li><b>mIoU</b>: 클래스마다 IoU = |예측 ∩ 정답| / |예측 ∪ 정답|을 구해 평균</li>
@@ -531,20 +518,11 @@ table.pcl{min-width:520px}
       <p class="insight" id="mtMsg" aria-live="polite">계산 중…</p>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 자율주행에서는 이렇게 이어진다</h3>
-      <div class="flow">
-        <div class="step"><b>픽셀 단위 장면</b><span>Semantic Segmentation으로 도로·차선·인도를 나눠 주행 가능 영역을 구한다</span></div>
-        <div class="step"><b>개체 단위 물체</b><span>Instance Segmentation이나 객체 탐지로 차·보행자를 하나씩 분리한다</span></div>
-        <div class="step add"><b>프레임 사이 ID</b><span>객체 추적이 이전 프레임의 개체와 짝지어 같은 ID를 유지한다</span></div>
-        <div class="step add"><b>예측·계획</b><span>ID별로 쌓인 위치에서 속도·궤적을 예측해 주행 경로를 정한다</span></div>
-      </div>
-    </div>
-
     <div class="demo" id="demo-track">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 가려졌다 다시 나타난 차에 같은 ID 붙이기 <span class="tag-ex">예시 · 단순화한 IoU 추적</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>프레임 t, IoU 기준, 트랙 유지 프레임 수, 위치 예측(없음 · 등속)</dd><dt>관찰할 결과</dt><dd>B가 탐지되지 않은 프레임, 만들어진 ID 수, ID 바뀜 횟수, B의 처음 → 끝 ID</dd><dt>해석 범위</dt><dd>박스 두 개와 탐욕적 IoU 매칭만 쓴 단순 모형입니다. 실제 추적기는 칼만 필터 · 헝가리안 매칭 · 외형 특징을 함께 씁니다</dd></dl>
           <p>가까운 차선의 트럭 A가 먼 차선의 승용차 B를 추월하면서 화면에서 B를 가립니다. 추적기는 프레임마다 나온 개체(여기서는 박스)를 이전 프레임의 트랙과 <b>IoU가 큰 쌍부터</b> 짝지어 ID를 이어 붙입니다.</p>
           <ul>
             <li><b>IoU 기준</b>: 겹침이 이보다 작으면 같은 개체로 보지 않고 새 ID를 만든다</li>
@@ -573,6 +551,35 @@ table.pcl{min-width:520px}
         <div class="stat em"><div class="k">B의 ID (처음 → 끝)</div><div class="v" id="tkB">–</div></div>
       </div>
       <p class="insight" id="tkMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 자율주행에서는 이렇게 이어진다</h3>
+      <div class="flow">
+        <div class="step"><b>픽셀 단위 장면</b><span>Semantic Segmentation으로 도로·차선·인도를 나눠 주행 가능 영역을 구한다</span></div>
+        <div class="step"><b>개체 단위 물체</b><span>Instance Segmentation이나 객체 탐지로 차·보행자를 하나씩 분리한다</span></div>
+        <div class="step add"><b>프레임 사이 ID</b><span>객체 추적이 이전 프레임의 개체와 짝지어 같은 ID를 유지한다</span></div>
+        <div class="step add"><b>예측·계획</b><span>ID별로 쌓인 위치에서 속도·궤적을 예측해 주행 경로를 정한다</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 세 방식 비교</h3>
+      <div class="tbl"><table style="min-width:820px" aria-label="세 방식 비교">
+        <thead><tr><th style="width:14%">기준</th><th style="width:27%">Semantic Segmentation</th><th style="width:30%">Instance Segmentation</th><th>Panoptic Segmentation</th></tr></thead>
+        <tbody>
+          <tr><td><b>답하는 질문</b></td><td>이 픽셀은 무엇인가</td><td>이 물체는 어디까지이고, 몇 번째 개체인가</td><td>이 픽셀은 무엇이고, 물체라면 몇 번째인가</td></tr>
+          <tr><td><b>출력 형식</b></td><td>H × W 클래스 지도 1장</td><td>개체 N개의 (클래스, 마스크, 신뢰도) 목록</td><td>H × W (클래스, 개체 ID) 지도 + 세그먼트 목록</td></tr>
+          <tr><td><b>픽셀 겹침</b></td><td>없음 · 픽셀마다 정확히 하나</td><td>마스크끼리 겹칠 수 있고, 어느 마스크에도 속하지 않는 픽셀도 있다</td><td>없음 · 픽셀마다 정확히 하나</td></tr>
+          <tr><td><b>차 두 대</b></td><td>둘 다 '차' (몇 대인지 구분 없음)</td><td>차 #1, 차 #2</td><td>차 #1, 차 #2</td></tr>
+          <tr><td><b>도로</b></td><td>도로</td><td>출력 없음</td><td>도로 (개체 ID 없음)</td></tr>
+          <tr><td><b>대표 모델</b></td><td>FCN(2015), U-Net(2015), DeepLabv3+(2018)</td><td>Mask R-CNN(2017), YOLACT(2019), YOLOv8-seg(2023)</td><td>Panoptic FPN(2019), Panoptic-DeepLab(2020), Mask2Former(2022, 세 과제 공용)</td></tr>
+          <tr><td><b>평가 지표</b></td><td>클래스별 IoU, 그 평균인 mIoU</td><td>Mask AP (IoU 기준 0.50~0.95 평균)</td><td>PQ = SQ × RQ</td></tr>
+          <tr><td><b>자율주행 쓰임</b></td><td>주행 가능 영역, 차선·인도 경계</td><td>차량·보행자 하나하나의 모양, 추적의 입력</td><td>배경과 물체를 한 장의 지도로</td></tr>
+        </tbody>
+      </table></div>
     </div>
 
     <div class="codewrap">
@@ -633,7 +640,35 @@ def merge_panoptic(sem, instances, stuff_ids, overlap_thr=0.5, min_stuff_area=64
     return pan, segments                             # 픽셀마다 세그먼트 ID 정확히 하나</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · Panoptic의 평가 지표</div><h4>PQ = SQ × RQ, mIoU로는 개체 구분이 안 보인다</h4>
+        <p>Panoptic Segmentation과 <b>PQ</b>(Panoptic Quality)는 Kirillov 외(2019)가 함께 제안했습니다. 클래스마다 IoU &gt; 0.5인 예측·정답 세그먼트를 짝지은 뒤, 두 항으로 나눠 읽습니다.</p>
+        <ul>
+          <li><b>SQ</b>(분할 품질): 짝지은 세그먼트들의 평균 IoU, 즉 모양이 얼마나 정확한가</li>
+          <li><b>RQ</b>(인식 품질): TP / (TP + ½FP + ½FN), 즉 개체를 빠짐없이 하나씩 찾았는가</li>
+        </ul>
+        <p>IoU 기준이 0.5보다 크면 한 정답에 짝지어질 수 있는 예측이 최대 하나라서 매칭이 유일하게 정해집니다. COCO Panoptic은 things 80개와 stuff 53개, 모두 <b>133개 클래스</b>로 평가합니다. 실험 2의 '두 차 합침'처럼 mIoU는 1인데 PQ만 떨어지는 경우가 바로 개체 구분 실패입니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · Instance Segmentation을 푸는 세 갈래</div><h4>먼저 찾고 칠하기, 칠하고 묶기, 쿼리로 한 번에</h4>
+        <ul>
+          <li><b>탐지 후 분할(top-down)</b>: Mask R-CNN은 박스를 먼저 찾고, RoIAlign으로 박스 안 특징을 뽑아 개체마다 28 × 28 마스크를 예측한다.</li>
+          <li><b>분할 후 묶기(bottom-up)</b>: Panoptic-DeepLab은 Semantic 결과와 함께 개체 중심 지도와 각 픽셀에서 중심까지의 오프셋을 예측해, 같은 중심을 가리키는 픽셀을 한 개체로 묶는다. 실험 1의 연결 요소를 학습된 묶음 규칙으로 바꾼 셈이다.</li>
+          <li><b>쿼리 기반</b>: Mask2Former는 학습되는 쿼리 N개가 각자 마스크 하나와 클래스 하나를 예측한다. 같은 구조로 Semantic·Instance·Panoptic을 모두 푼다.</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 학습과 지표에서 주의할 점</div><h4>도로는 크고 사람은 작다</h4>
+        <p>도로 장면은 도로·하늘 픽셀이 압도적으로 많아서, 실험 2에서 사람을 통째로 놓쳐도 픽셀 정확도는 <span id="missDrop">2.4</span>%p만 떨어집니다. 픽셀 정확도 대신 mIoU를 보는 이유와 클래스 불균형 손실은 <a href="위클리%20페이퍼%209.%20Semantic%20Segmentation%20·%20FCN%20·%20GAN%20·%20Diffusion%20·%20객체%20탐지.html#q1">09편 Q1</a>에서 다룹니다.</p>
+        <p>개체 구분까지 보려면 개체 단위인 <b>Mask AP · PQ</b>를 함께 봅니다. 작은 물체는 1픽셀 오차에도 IoU가 크게 떨어지므로(실험 2의 경계 번짐) 출력 해상도를 지키는 디코더도 중요합니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 객체 추적은 무엇으로 짝짓나</div><h4>위치 예측, 겹침, 외형</h4>
+        <ul>
+          <li><b>SORT</b>(Bewley 외, 2016): 칼만 필터로 다음 위치를 예측하고, 예측 박스와 탐지 박스의 IoU로 헝가리안 매칭을 한다.</li>
+          <li><b>DeepSORT</b>(Wojke 외, 2017): 외형 임베딩을 더해, 오래 가려졌다 나타난 개체도 같은 개체로 다시 찾는다.</li>
+          <li><b>ByteTrack</b>(Zhang 외, 2022): 신뢰도가 낮은 탐지도 버리지 않고 2차 매칭에 써서 가려진 개체를 덜 놓친다.</li>
+        </ul>
+        <p>실험 3은 이 중 SORT의 뼈대만 남긴 것입니다. ID가 끊기면 같은 차가 두 대로 기록되어, 속도와 궤적 예측이 처음부터 다시 시작됩니다.</p>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
@@ -674,45 +709,7 @@ def merge_panoptic(sem, instances, stuff_ids, overlap_thr=0.5, min_stuff_area=64
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · Panoptic의 평가 지표</div><h4>PQ = SQ × RQ, mIoU로는 개체 구분이 안 보인다</h4>
-        <p>Panoptic Segmentation과 <b>PQ</b>(Panoptic Quality)는 Kirillov 외(2019)가 함께 제안했습니다. 클래스마다 IoU &gt; 0.5인 예측·정답 세그먼트를 짝지은 뒤, 두 항으로 나눠 읽습니다.</p>
-        <ul>
-          <li><b>SQ</b>(분할 품질): 짝지은 세그먼트들의 평균 IoU, 즉 모양이 얼마나 정확한가</li>
-          <li><b>RQ</b>(인식 품질): TP / (TP + ½FP + ½FN), 즉 개체를 빠짐없이 하나씩 찾았는가</li>
-        </ul>
-        <p>IoU 기준이 0.5보다 크면 한 정답에 짝지어질 수 있는 예측이 최대 하나라서 매칭이 유일하게 정해집니다. COCO Panoptic은 things 80개와 stuff 53개, 모두 <b>133개 클래스</b>로 평가합니다. 실험 2의 '두 차 합침'처럼 mIoU는 1인데 PQ만 떨어지는 경우가 바로 개체 구분 실패입니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · Instance Segmentation을 푸는 세 갈래</div><h4>먼저 찾고 칠하기, 칠하고 묶기, 쿼리로 한 번에</h4>
-        <ul>
-          <li><b>탐지 후 분할(top-down)</b>: Mask R-CNN은 박스를 먼저 찾고, RoIAlign으로 박스 안 특징을 뽑아 개체마다 28 × 28 마스크를 예측한다.</li>
-          <li><b>분할 후 묶기(bottom-up)</b>: Panoptic-DeepLab은 Semantic 결과와 함께 개체 중심 지도와 각 픽셀에서 중심까지의 오프셋을 예측해, 같은 중심을 가리키는 픽셀을 한 개체로 묶는다. 실험 1의 연결 요소를 학습된 묶음 규칙으로 바꾼 셈이다.</li>
-          <li><b>쿼리 기반</b>: Mask2Former는 학습되는 쿼리 N개가 각자 마스크 하나와 클래스 하나를 예측한다. 같은 구조로 Semantic·Instance·Panoptic을 모두 푼다.</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 학습과 지표에서 주의할 점</div><h4>도로는 크고 사람은 작다</h4>
-        <p>도로 장면은 도로·하늘 픽셀이 압도적으로 많고, 멀리 있는 보행자는 수십 픽셀에 불과합니다. 그래서 <b>픽셀 정확도만으로는 성능을 판단할 수 없습니다.</b> 실험 2에서 사람을 통째로 놓쳐도 픽셀 정확도는 <span id="missDrop">2.4</span>%p만 떨어집니다.</p>
-        <ul>
-          <li><b>지표</b>: 클래스를 같은 무게로 평균하는 mIoU, 개체 단위인 Mask AP·PQ를 본다.</li>
-          <li><b>손실</b>: 픽셀별 교차 엔트로피에 클래스 가중치를 주거나, Dice·Focal 손실을 섞어 작은 클래스의 비중을 키운다.</li>
-          <li><b>해상도</b>: 작은 물체는 1픽셀 오차에도 IoU가 크게 떨어진다(실험 2의 경계 번짐). 출력 해상도를 지키는 디코더가 중요한 이유다.</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 객체 추적은 무엇으로 짝짓나</div><h4>위치 예측, 겹침, 외형</h4>
-        <ul>
-          <li><b>SORT</b>(Bewley 외, 2016): 칼만 필터로 다음 위치를 예측하고, 예측 박스와 탐지 박스의 IoU로 헝가리안 매칭을 한다.</li>
-          <li><b>DeepSORT</b>(Wojke 외, 2017): 외형 임베딩을 더해, 오래 가려졌다 나타난 개체도 같은 개체로 다시 찾는다.</li>
-          <li><b>ByteTrack</b>(Zhang 외, 2022): 신뢰도가 낮은 탐지도 버리지 않고 2차 매칭에 써서 가려진 개체를 덜 놓친다.</li>
-        </ul>
-        <p>실험 3은 이 중 SORT의 뼈대만 남긴 것입니다. ID가 끊기면 같은 차가 두 대로 기록되어, 속도와 궤적 예측이 처음부터 다시 시작됩니다.</p>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>픽셀이 차인지 도로인지 사람인지는 <b>Semantic Segmentation</b>으로 풉니다. DeepLabv3+나 U-Net 같은 인코더-디코더 모델이 모든 픽셀에 클래스를 하나씩 붙이고, 픽셀별 교차 엔트로피로 학습해 mIoU로 평가합니다. 다만 같은 클래스는 모두 같은 라벨이라서, 차 두 대가 맞닿으면 몇 대인지 알 수 없습니다.</p>
-      <p>왼쪽 차와 오른쪽 차를 구별하는 것은 <b>Instance Segmentation</b>으로 풉니다. Mask R-CNN처럼 개체를 먼저 찾고 개체마다 마스크를 따로 예측하므로 차 #1, 차 #2가 나오고, Mask AP로 평가합니다. 도로 같은 배경은 출력하지 않고, 모양까지 필요 없다면 객체 탐지 박스로도 개체는 구분됩니다.</p>
-      <p>자율주행에서는 두 결과가 모두 필요해서, 모든 픽셀에 클래스와 개체 ID를 하나씩 주는 <b>Panoptic Segmentation</b>으로 합치고 PQ로 평가합니다. 영상에서는 <b>객체 추적</b>으로 위치 예측과 IoU를 써서 프레임 사이 개체를 짝짓습니다. 가려졌다 다시 나타난 차에도 같은 ID를 유지해야 속도와 궤적을 예측할 수 있기 때문입니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -726,13 +723,13 @@ def merge_panoptic(sem, instances, stuff_ids, overlap_thr=0.5, min_stuff_area=64
     <div class="tbl"><table aria-label="원래 답안 검토표">
       <thead><tr><th style="width:21%">검토 대상</th><th style="width:10%">판정</th><th style="width:33%">정확한 핵심 내용</th><th>반드시 고칠 부분</th></tr></thead>
       <tbody>
-        <tr><td>문제 해석 · 한 줄 요약</td><td><span class="badge b-add">정확</span></td><td>픽셀의 클래스는 Semantic, 개체 분리는 Instance, 둘을 합친 Panoptic</td><td>없음</td></tr>
+        <tr><td>문제 해석 · 핵심 답변</td><td><span class="badge b-add">정확</span></td><td>픽셀의 클래스는 Semantic, 개체 분리는 Instance, 둘을 합친 Panoptic</td><td>없음</td></tr>
         <tr><td>그림 ② · 비교표 '출력 단위'</td><td><span class="badge b-fix">오류</span></td><td>두 차를 #1·#2로 나누는 예시</td><td>Instance는 도로(stuff)를 출력하지 않는다. 출력은 개체별 (클래스, 마스크, 신뢰도) 목록이고, 픽셀마다 (클래스, ID)가 붙는 것은 Panoptic</td></tr>
         <tr><td>픽셀 실험 (A~D)</td><td><span class="badge b-core">보완</span></td><td>A·B는 같은 차, C는 다른 차라는 구분</td><td>D의 Instance 결과는 '배경 또는 도로'가 아니라 출력 없음</td></tr>
         <tr><td>"붙어 있거나 겹쳐도 구분할 수 있다"</td><td><span class="badge b-fix">오류</span></td><td>Instance가 개체를 따로 다룬다는 방향</td><td>맞닿거나 겹친 같은 클래스 물체는 대표적인 실패 사례. NMS로 가려진 차가 사라질 수 있음</td></tr>
         <tr><td>자율주행 해결 · Panoptic · 추적</td><td><span class="badge b-add">정확</span></td><td>Semantic으로 주행 영역, Instance로 개별 차량, 프레임 사이에는 추적이 필요</td><td>PQ 지표, 추적의 짝짓기 방법(위치 예측·IoU·외형) 추가</td></tr>
         <tr><td>원래 답안의 '정정 사항' 문단</td><td><span class="badge b-core">보완</span></td><td>픽셀 단위 영역에는 분할이 필요</td><td>개체 구별 자체는 객체 탐지로도 된다. 실제 자율주행 인식은 3D 탐지 + 추적이 중심</td></tr>
-        <tr><td>대표 모델 · 지표 · 30초 답변 · 퀴즈</td><td><span class="badge b-add">정확</span></td><td>FCN·U-Net·DeepLabV3+, Mask R-CNN·YOLO, IoU·mIoU·Mask AP, 추적 퀴즈</td><td>Panoptic 모델과 PQ, 학습 손실 한 문장 추가</td></tr>
+        <tr><td>대표 모델 · 지표 · 핵심 답변 · 퀴즈</td><td><span class="badge b-add">정확</span></td><td>FCN·U-Net·DeepLabV3+, Mask R-CNN·YOLO, IoU·mIoU·Mask AP, 추적 퀴즈</td><td>Panoptic 모델과 PQ, 학습 손실 한 문장 추가</td></tr>
       </tbody>
     </table></div>
   </section>

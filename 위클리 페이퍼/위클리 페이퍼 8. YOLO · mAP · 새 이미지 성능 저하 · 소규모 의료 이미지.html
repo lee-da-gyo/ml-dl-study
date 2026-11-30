@@ -415,6 +415,11 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
 .sl4 output,.sl3 output{font-family:var(--f-mono);font-weight:600}
 .codecols>*,.codewrap{min-width:0}
 .demo-head .tag-ex{white-space:normal}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -432,7 +437,7 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
     <div class="eyebrow">WEEKLY PAPER 08 · 객체 탐지와 평가 지표, 적은 데이터로 일반화하기</div>
     <h1>YOLO · mAP · 새 이미지 성능 저하 · 소규모 의료 이미지</h1>
     <p>실습 해설 2문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -453,21 +458,17 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">실습 해설</div><h2>YOLO(You Only Look Once) 모델의 주요 특징과 장점은 무엇인가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p><b>YOLO</b>는 이미지 전체를 <b>신경망 순전파 한 번</b>으로 처리해, 모든 위치의 <mark>바운딩 박스 · 객체 신뢰도 · 클래스 확률을 동시에 예측</mark>하는 <b>one-stage 객체 탐지기</b>다. 후보 영역을 먼저 만들고 하나씩 분류하는 R-CNN 계열과 달리, 탐지를 <b>하나의 회귀 문제</b>로 풀기 때문에 빠르다.</p>
-      <ul>
-        <li><b>장점</b>: 실시간 속도, 이미지 전체 문맥을 봐서 배경 오탐이 적음, 입력부터 출력까지 하나의 네트워크로 학습</li>
-        <li><b>약점</b>(원조 v1 기준): 박스 위치 오차, 한 셀에 몰린 작은 객체 · 겹친 객체</li>
-      </ul>
-      <p>이후 버전들은 <b>다중 스케일 예측, 앵커 → 앵커 프리, NMS 제거</b>로 이 약점을 줄여 왔고, 2026년 지금도 여러 팀이 새 번호를 내고 있다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>YOLO는 이미지 전체를 <b>신경망 순전파 한 번</b>으로 처리해, 모든 위치의 박스 · 객체 신뢰도 · 클래스 확률을 동시에 예측하는 <mark>one-stage 탐지기</mark>입니다.</p>
+      <p>후보 영역을 따로 만들지 않아 <b>실시간</b>으로 빠르고, 이미지 전체 문맥을 봐 배경 오탐이 적으며, 하나의 네트워크로 끝단 간 학습합니다. 원조 v1은 셀마다 박스 2개만 내서 작은 · 겹친 객체와 위치 정확도에 약했고, 이후 버전은 다중 스케일 · 앵커 프리로 이를 줄였습니다.</p>
+      <p>실무에서는 버전 번호보다 내 데이터의 mAP와 장비의 지연 시간을 직접 재서 고릅니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 원조 YOLO(v1)가 이미지를 "한 번 보는" 방법</h3>
+      <h3><span class="badge b-core">대표 그림</span> 원조 YOLO(v1)가 이미지를 "한 번 보는" 방법</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 680 262" role="img" aria-label="YOLOv1이 448×448 이미지를 7×7 격자로 나누고 7×7×30 출력에서 박스와 클래스를 꺼내는 과정">
           <defs><marker id="ahY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>
@@ -524,38 +525,13 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
       </figure>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 객체 탐지기의 세 갈래</h3>
-      <div class="tbl"><table style="min-width:860px" aria-label="객체 탐지기의 세 갈래">
-        <thead><tr><th style="width:14%">구분</th><th style="width:29%">Two-stage (R-CNN 계열)</th><th style="width:29%">One-stage (YOLO · SSD · RetinaNet)</th><th>집합 예측 (DETR 계열)</th></tr></thead>
-        <tbody>
-          <tr><td><b>동작</b></td><td>① 객체가 있을 만한 후보 영역 생성(RPN 등) → ② 후보마다 특징을 잘라 분류 · 박스 보정</td><td>특징 맵의 모든 위치에서 박스와 클래스를 <b>한 번에</b> 예측</td><td>트랜스포머가 정해진 개수의 객체 쿼리로 박스 집합을 예측, 정답과 <b>일대일 매칭</b>(헝가리안)으로 학습</td></tr>
-          <tr><td><b>후처리</b></td><td>NMS</td><td>NMS (YOLOv10 · YOLO26 등은 NMS 없이 끝까지 예측)</td><td>NMS 불필요</td></tr>
-          <tr><td><b>강점</b></td><td>위치 정확도가 높은 편, 작은 객체에 상대적으로 강함</td><td>빠르고 구조가 단순해 엣지 배포가 쉬움</td><td>중복 제거 규칙이 학습에 포함됨</td></tr>
-          <tr><td><b>대표</b></td><td>R-CNN(2014), Fast · Faster R-CNN(2015)</td><td>YOLO(2015~), SSD(2016), RetinaNet(2017)</td><td>DETR(2020), RT-DETR(2023)</td></tr>
-        </tbody>
-      </table></div>
-      <p class="muted" style="font-size:13.5px">지금은 경계가 많이 흐려져서 "one-stage가 항상 빠르고 덜 정확하다"는 단정은 맞지 않습니다. 실제 속도와 정확도는 모델 크기 · 입력 해상도 · 하드웨어 · 구현으로 정해집니다.</p>
-    </div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 원 논문의 실제 숫자 (PASCAL VOC 2007 테스트, Titan X)</h3>
-      <div class="tbl"><table class="num" style="min-width:560px" aria-label="원 논문의 실제 숫자 (PASCAL VOC 2007 테스트, Titan X)">
-        <thead><tr><th>모델</th><th>mAP (%)</th><th>FPS</th><th>읽는 법</th></tr></thead>
-        <tbody>
-          <tr><td>Fast YOLO</td><td>52.7</td><td>155</td><td>가장 빠르지만 정확도는 낮음</td></tr>
-          <tr><td>YOLO (v1)</td><td>63.4</td><td>45</td><td>실시간(30 FPS 이상) 탐지기 중 가장 정확했음</td></tr>
-          <tr><td>Fast R-CNN</td><td>70.0</td><td>0.5</td><td>후보 영역 생성(Selective Search)이 느림</td></tr>
-          <tr><td>Faster R-CNN (VGG-16)</td><td>73.2</td><td>7</td><td>YOLO보다 약 10%p 정확, 약 6배 느림</td></tr>
-        </tbody>
-      </table></div>
-      <p>즉 원조 YOLO의 장점은 <b>"빠르면서 정확도도 높다"가 아니라 "정확도를 조금 내주고 실시간 속도를 얻었다"</b>입니다. 논문의 오류 분석에서도 YOLO는 <b>위치 오류</b>가 Fast R-CNN보다 많았고(19.0% vs 8.6%), 대신 배경을 객체로 착각하는 <b>배경 오류</b>는 약 3분의 1이었습니다(4.75% vs 13.6%).</p>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-grid">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 격자 하나가 맡을 수 있는 객체 수 <span class="tag-ex">예시 장면 · 448×448</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>장면, 예측 구조(YOLOv1 7×7 · 다중 스케일)</dd><dt>관찰할 결과</dt><dd>객체 수, 객체가 2개 이상 몰린 셀, 구조상 놓치는 객체, 출력 값 개수</dd><dt>해석 범위</dt><dd>예시 장면과 단순화한 격자 배정 규칙으로 센 것입니다. 실제 버전별 배정 방식과 학습 결과는 다릅니다</dd></dl>
           <p>객체 중심이 떨어진 셀이 그 객체를 맡습니다. 셀 하나가 낼 수 있는 박스 수와 클래스 수에는 한계가 있으므로, 중심이 한 셀에 몰리면 일부 객체는 <b>학습을 아무리 해도 출력할 자리가 없습니다</b>.</p>
           <ul>
             <li><b>YOLOv1</b>: 7×7 격자, 셀당 박스 2개 · 클래스 1세트</li>
@@ -593,6 +569,7 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> 신뢰도 임계값과 NMS 임계값 <span class="tag-ex">예시 예측 · 사람 6명</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>사람 사이 간격, 신뢰도 임계값, NMS IoU 임계값</dd><dt>관찰할 결과</dt><dd>신뢰도를 넘은 후보, NMS 뒤 남은 박스, TP · FP · FN</dd><dt>해석 범위</dt><dd>사람 6명에 대한 예시 예측입니다. 임계값의 좋은 값은 실제 모델의 점수 분포와 장면 밀도에 따라 달라집니다</dd></dl>
           <p>탐지기는 같은 사람 주변에 박스를 여러 개 냅니다. 후처리는 두 단계입니다.</p>
           <ul>
             <li><b>신뢰도 임계값</b>: 점수가 낮은 박스를 버린다</li>
@@ -622,6 +599,36 @@ table.mapt tr.sep td{border-top:2px solid var(--line)}
         <div class="stat warn"><div class="k">FN (놓친 사람)</div><div class="v" id="nmFN">–</div></div>
       </div>
       <p class="insight" id="nmMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 객체 탐지기의 세 갈래</h3>
+      <div class="tbl"><table style="min-width:860px" aria-label="객체 탐지기의 세 갈래">
+        <thead><tr><th style="width:14%">구분</th><th style="width:29%">Two-stage (R-CNN 계열)</th><th style="width:29%">One-stage (YOLO · SSD · RetinaNet)</th><th>집합 예측 (DETR 계열)</th></tr></thead>
+        <tbody>
+          <tr><td><b>동작</b></td><td>① 객체가 있을 만한 후보 영역 생성(RPN 등) → ② 후보마다 특징을 잘라 분류 · 박스 보정</td><td>특징 맵의 모든 위치에서 박스와 클래스를 <b>한 번에</b> 예측</td><td>트랜스포머가 정해진 개수의 객체 쿼리로 박스 집합을 예측, 정답과 <b>일대일 매칭</b>(헝가리안)으로 학습</td></tr>
+          <tr><td><b>후처리</b></td><td>NMS</td><td>NMS (YOLOv10 · YOLO26 등은 NMS 없이 끝까지 예측)</td><td>NMS 불필요</td></tr>
+          <tr><td><b>강점</b></td><td>위치 정확도가 높은 편, 작은 객체에 상대적으로 강함</td><td>빠르고 구조가 단순해 엣지 배포가 쉬움</td><td>중복 제거 규칙이 학습에 포함됨</td></tr>
+          <tr><td><b>대표</b></td><td>R-CNN(2014), Fast · Faster R-CNN(2015)</td><td>YOLO(2015~), SSD(2016), RetinaNet(2017)</td><td>DETR(2020), RT-DETR(2023)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" style="font-size:13.5px">지금은 경계가 많이 흐려져서 "one-stage가 항상 빠르고 덜 정확하다"는 단정은 맞지 않습니다. 실제 속도와 정확도는 모델 크기 · 입력 해상도 · 하드웨어 · 구현으로 정해집니다.</p>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 원 논문의 실제 숫자 (PASCAL VOC 2007 테스트, Titan X)</h3>
+      <div class="tbl"><table class="num" style="min-width:560px" aria-label="원 논문의 실제 숫자 (PASCAL VOC 2007 테스트, Titan X)">
+        <thead><tr><th>모델</th><th>mAP (%)</th><th>FPS</th><th>읽는 법</th></tr></thead>
+        <tbody>
+          <tr><td>Fast YOLO</td><td>52.7</td><td>155</td><td>가장 빠르지만 정확도는 낮음</td></tr>
+          <tr><td>YOLO (v1)</td><td>63.4</td><td>45</td><td>실시간(30 FPS 이상) 탐지기 중 가장 정확했음</td></tr>
+          <tr><td>Fast R-CNN</td><td>70.0</td><td>0.5</td><td>후보 영역 생성(Selective Search)이 느림</td></tr>
+          <tr><td>Faster R-CNN (VGG-16)</td><td>73.2</td><td>7</td><td>YOLO보다 약 10%p 정확, 약 6배 느림</td></tr>
+        </tbody>
+      </table></div>
+      <p>즉 원조 YOLO의 장점은 <b>"빠르면서 정확도도 높다"가 아니라 "정확도를 조금 내주고 실시간 속도를 얻었다"</b>입니다. 논문의 오류 분석에서도 YOLO는 <b>위치 오류</b>가 Fast R-CNN보다 많았고(19.0% vs 8.6%), 대신 배경을 객체로 착각하는 <b>배경 오류</b>는 약 3분의 1이었습니다(4.75% vs 13.6%).</p>
     </div>
 
     <div class="block">
@@ -672,7 +679,25 @@ print(nms(boxes, scores, iou_threshold=0.5))   <span class="c"># tensor([0, 2])<
 print(nms(boxes, scores, iou_threshold=0.3))   <span class="c"># tensor([0]) · 옆 사람까지 지워짐</span></pre></div>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>핵심 판단이 정확하다</h4>
+        <p>작성 답안의 "한 번 본다 = 객체마다 신경망을 따로 돌리지 않는다", "그리드 설명은 모든 버전에 그대로 맞지 않는다", "항상 몇 배 빠르다는 단정 금지", "YOLO 번호는 단일 계보가 아니다"는 모두 맞습니다.</p>
+        <p>덧붙일 점은 현대 YOLO도 <b>특징 맵의 각 위치에서 예측</b>한다는 점에서 격자 개념은 남아 있다는 것입니다. 바뀐 것은 다음 세 가지입니다.</p>
+        <ul>
+          <li>격자가 <b>여러 해상도</b>(stride 8 · 16 · 32)로 늘었다</li>
+          <li>"중심이 든 셀 하나가 담당" 대신 예측 품질로 정답을 배정하는 <b>동적 배정</b>(TAL 등)을 쓴다</li>
+          <li>앵커 대신 위치에서 박스 경계까지의 거리를 직접 예측한다(<b>앵커 프리</b>)</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 작은 객체와 군중에 대응하는 실무 방법</div><h4>모델 교체보다 먼저 할 일</h4>
+        <ul>
+          <li><b>입력 해상도 올리기</b>: 입력 한 변을 2배(예: 640 → 1280) 키우면 작은 객체가 stride 8 격자에서 4배 많은 픽셀을 차지합니다. 대신 계산량도 약 4배입니다.</li>
+          <li><b>타일링</b>: 고해상도 항공 · 위성 사진은 잘라서 추론한 뒤 합칩니다.</li>
+          <li><b>NMS 임계값 조정</b>: 군중 장면은 IoU 임계값을 너무 낮추면 이웃 사람이 지워집니다(실험 2).</li>
+          <li><b>크기별 mAP 확인</b>: 전체 mAP 대신 작은 객체의 AP를 따로 봅니다(Q2).</li>
+        </ul>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설에서 바로잡을 부분</b>
@@ -712,31 +737,7 @@ print(nms(boxes, scores, iou_threshold=0.3))   <span class="c"># tensor([0]) · 
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>핵심 판단이 정확하다</h4>
-        <p>작성 답안의 "한 번 본다 = 객체마다 신경망을 따로 돌리지 않는다", "그리드 설명은 모든 버전에 그대로 맞지 않는다", "항상 몇 배 빠르다는 단정 금지", "YOLO 번호는 단일 계보가 아니다"는 모두 맞습니다.</p>
-        <p>덧붙일 점은 현대 YOLO도 <b>특징 맵의 각 위치에서 예측</b>한다는 점에서 격자 개념은 남아 있다는 것입니다. 바뀐 것은 다음 세 가지입니다.</p>
-        <ul>
-          <li>격자가 <b>여러 해상도</b>(stride 8 · 16 · 32)로 늘었다</li>
-          <li>"중심이 든 셀 하나가 담당" 대신 예측 품질로 정답을 배정하는 <b>동적 배정</b>(TAL 등)을 쓴다</li>
-          <li>앵커 대신 위치에서 박스 경계까지의 거리를 직접 예측한다(<b>앵커 프리</b>)</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 작은 객체와 군중에 대응하는 실무 방법</div><h4>모델 교체보다 먼저 할 일</h4>
-        <ul>
-          <li><b>입력 해상도 올리기</b>: 입력 한 변을 2배(예: 640 → 1280) 키우면 작은 객체가 stride 8 격자에서 4배 많은 픽셀을 차지합니다. 대신 계산량도 약 4배입니다.</li>
-          <li><b>타일링</b>: 고해상도 항공 · 위성 사진은 잘라서 추론한 뒤 합칩니다.</li>
-          <li><b>NMS 임계값 조정</b>: 군중 장면은 IoU 임계값을 너무 낮추면 이웃 사람이 지워집니다(실험 2).</li>
-          <li><b>크기별 mAP 확인</b>: 전체 mAP 대신 작은 객체의 AP를 따로 봅니다(Q2).</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>YOLO는 객체 후보 영역을 따로 만들지 않고, 하나의 신경망이 이미지 전체를 <b>한 번 순전파</b>해서 모든 위치의 바운딩 박스, 객체 신뢰도, 클래스 확률을 동시에 예측하는 <b>one-stage 탐지기</b>입니다.</p>
-      <p>장점은 세 가지입니다. 구조가 통합돼 있어 <b>실시간 처리</b>가 가능하고, 이미지 전체 문맥을 보기 때문에 <b>배경 오탐이 적고</b>, 입력부터 출력까지 <b>하나의 네트워크로 학습</b>합니다. 대신 원조 YOLO는 Faster R-CNN보다 6배쯤 빠른 대신 mAP가 10%p 정도 낮았고, 셀마다 박스 두 개만 내서 작은 객체 무리와 위치 정확도에 약했습니다.</p>
-      <p>이후 버전은 <b>다중 스케일 예측, 앵커 프리, NMS 없는 끝단 간 예측</b>으로 이 약점을 줄여 왔습니다. 실무에서는 버전 번호보다 내 데이터의 mAP와 장비의 지연 시간을 직접 재서 고르고, 작은 객체가 많으면 입력 해상도와 크기별 AP를 함께 보겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -746,31 +747,17 @@ print(nms(boxes, scores, iou_threshold=0.3))   <span class="c"># tensor([0]) · 
 
   <!-- ===================== Q2 ===================== -->
   <section class="q" id="q2">
+
     <div class="qhead"><div class="qnum">Q2</div><div class="min"><div class="kind">실습 해설</div><h2>mAP(mean Average Precision)의 개념이 무엇이며 객체 인식에서 어떻게 활용되는지 설명해주세요.</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p><b>mAP</b>는 클래스별 <b>AP</b>(Average Precision)를 평균한 값이다. AP는 한 클래스의 예측을 <b>신뢰도 순으로 정렬</b>해 하나씩 TP · FP로 판정하며 그린 <b>Precision–Recall 곡선</b>을 하나의 숫자로 요약한 것이고, TP 판정에는 <mark>IoU 기준</mark>이 들어간다.</p>
-      <ul>
-        <li><b>mAP@50</b> (VOC 방식): IoU 0.5 이상이면 맞음 → 객체를 <b>찾았는가</b></li>
-        <li><b>mAP@[.50:.95]</b> (COCO 방식): IoU 0.50~0.95, 10개 기준의 평균 → 박스까지 <b>정확한가</b></li>
-      </ul>
-      <p>그래서 mAP 숫자는 <mark>어떤 데이터셋 · 어떤 IoU 기준 · 어떤 보간 방식</mark>인지와 함께 말해야 비교할 수 있다.</p>
-    </div>
-
-    <div class="part">1 · 그림·표·실험</div>
-
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 계산에 들어가는 네 가지 식</h3>
-      <div class="formula">IoU = <span class="fb">|예측 ∩ 정답|</span> / <span class="fb">|예측 ∪ 정답|</span></div>
-      <div class="formula">Precision = TP / (TP + FP) ,&nbsp;&nbsp; Recall = TP / (TP + FN) = TP / <span class="fv">정답 객체 수</span></div>
-      <div class="formula">AP = ∫<sub>0</sub><sup>1</sup> p<sub>interp</sub>(r) dr ,&nbsp;&nbsp; <span class="fv">p<sub>interp</sub>(r) = max<sub>r′ ≥ r</sub> p(r′)</span></div>
-      <div class="formula">mAP = (AP<sub>1</sub> + AP<sub>2</sub> + … + AP<sub>N</sub>) / N</div>
-      <p>탐지에서는 TN(배경을 배경이라 맞힌 것)을 셀 수 없습니다. 배경 위치는 사실상 무한하기 때문입니다. 그래서 Accuracy나 ROC 대신 <b>TN이 필요 없는 Precision–Recall</b>로 평가합니다.</p>
-      <p><span class="fv" style="color:var(--fix);font-weight:600">p<sub>interp</sub></span>는 "그 재현율 이상에서 얻을 수 있는 가장 높은 정밀도"로 곡선을 감싼 것입니다. 지그재그 곡선을 계단 모양으로 펴서, 예측 순서의 작은 흔들림에 AP가 덜 민감하게 만듭니다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>mAP는 클래스별 <b>AP</b>를 평균한 값이고, AP는 예측을 신뢰도 순으로 TP · FP 판정해 그린 <b>Precision–Recall 곡선</b>을 하나의 넓이로 요약한 것입니다.</p>
+      <p>TP 판정에 IoU 기준이 들어가므로, IoU 0.5 하나를 쓰는 <b>mAP@50</b>은 객체를 찾았는지를, 0.50~0.95를 평균하는 <b>mAP@[.50:.95]</b>는 박스까지 정확한지를 봅니다.</p>
+      <p>그래서 mAP는 <mark>데이터셋 · IoU 기준 · 보간 방식</mark>과 함께 말해야 비교할 수 있고, 실무에서는 클래스별 · 크기별 AP와 운영 임계값의 정밀도 · 재현율을 함께 봅니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> IoU 0.5는 생각보다 느슨하다</h3>
+      <h3><span class="badge b-core">대표 그림</span> IoU 0.5는 생각보다 느슨하다</h3>
       <div class="tri">
         <div class="panel"><h4>IoU 0.50</h4><div class="svgbox"><svg viewBox="0 0 200 150" role="img" aria-label="정답 박스와 오른쪽으로 33 이동한 예측 박스, IoU 0.5"><rect class="ioug" x="40" y="25" width="100" height="100"/><rect class="ioup" x="73.3" y="25" width="100" height="100"/><rect class="iouin" x="73.3" y="25" width="66.7" height="100"/></svg></div><div class="cap">같은 크기 정사각형이 한 변의 1/3만큼 어긋남. VOC 기준으로는 TP</div></div>
         <div class="panel"><h4>IoU 0.75</h4><div class="svgbox"><svg viewBox="0 0 200 150" role="img" aria-label="정답 박스와 오른쪽으로 14 이동한 예측 박스, IoU 0.75"><rect class="ioug" x="40" y="25" width="100" height="100"/><rect class="ioup" x="54.3" y="25" width="100" height="100"/><rect class="iouin" x="54.3" y="25" width="85.7" height="100"/></svg></div><div class="cap">한 변의 1/7만큼 어긋남. 눈으로는 "거의 맞다"</div></div>
@@ -782,12 +769,16 @@ print(nms(boxes, scores, iou_threshold=0.3))   <span class="c"># tensor([0]) · 
         <span><span class="sw" style="background:var(--add);opacity:.5"></span>교집합</span>
         <span>한 변 s인 정사각형을 d만큼 밀면 IoU = (s − d) / (s + d)</span>
       </div>
+      <p>같은 mAP라도 TP를 가르는 IoU 기준이 다르면 다른 숫자입니다. mAP@50은 왼쪽만큼 어긋나도 맞음으로 치고, mAP@[.50:.95]는 오른쪽 수준까지 요구합니다.</p>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-ap">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> IoU 기준을 바꾸며 AP와 mAP 계산하기 <span class="tag-ex">예시 예측 · 클래스 3개, 정답 46개</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>모델(A 느슨한 박스 · B 정확한 박스), 클래스, TP 판정 IoU 기준</dd><dt>관찰할 결과</dt><dd>P–R 곡선, 보간 방식 세 가지의 AP, 도달한 최대 재현율, mAP</dd><dt>해석 범위</dt><dd>클래스 3개 · 정답 46개의 예시 예측이며, 예측마다 겹치는 정답을 하나로 단순화했습니다. 실제 평가 도구의 매칭 규칙과는 세부가 다릅니다</dd></dl>
           <p>같은 정답(사람 24 · 자동차 14 · 자전거 8)에 대한 두 모델의 예측입니다.</p>
           <ul>
             <li><b>모델 A</b>: 객체를 잘 찾지만 박스가 느슨하다 (IoU 대부분 0.50~0.80, 중복 박스 많음)</li>
@@ -823,6 +814,18 @@ print(nms(boxes, scores, iou_threshold=0.3))   <span class="c"># tensor([0]) · 
       </div>
       <div class="tbl" id="apDets"></div>
       <p class="insight" id="apMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 계산에 들어가는 네 가지 식</h3>
+      <div class="formula">IoU = <span class="fb">|예측 ∩ 정답|</span> / <span class="fb">|예측 ∪ 정답|</span></div>
+      <div class="formula">Precision = TP / (TP + FP) ,&nbsp;&nbsp; Recall = TP / (TP + FN) = TP / <span class="fv">정답 객체 수</span></div>
+      <div class="formula">AP = ∫<sub>0</sub><sup>1</sup> p<sub>interp</sub>(r) dr ,&nbsp;&nbsp; <span class="fv">p<sub>interp</sub>(r) = max<sub>r′ ≥ r</sub> p(r′)</span></div>
+      <div class="formula">mAP = (AP<sub>1</sub> + AP<sub>2</sub> + … + AP<sub>N</sub>) / N</div>
+      <p>탐지에서는 TN(배경을 배경이라 맞힌 것)을 셀 수 없습니다. 배경 위치는 사실상 무한하기 때문입니다. 그래서 Accuracy나 ROC 대신 <b>TN이 필요 없는 Precision–Recall</b>로 평가합니다.</p>
+      <p><span class="fv" style="color:var(--fix);font-weight:600">p<sub>interp</sub></span>는 "그 재현율 이상에서 얻을 수 있는 가장 높은 정밀도"로 곡선을 감싼 것입니다. 지그재그 곡선을 계단 모양으로 펴서, 예측 순서의 작은 흔들림에 AP가 덜 민감하게 만듭니다.</p>
     </div>
 
     <div class="block">
@@ -866,7 +869,23 @@ ev.summarize()                        <span class="c"># AP, AP50, AP75, AP_S, AP
 print(ev.stats[0], ev.stats[1], ev.stats[2])   <span class="c"># AP@[.50:.95], AP50, AP75</span></pre></div>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>계산 흐름과 COCO 기준이 정확하다</h4>
+        <p>작성 답안의 IoU → TP · FP → 신뢰도 정렬 → P–R 곡선 → 클래스별 AP → 평균 흐름, COCO 10개 IoU 평균, 크기별 AP, "mAP@50 높고 mAP@50:95 낮으면 위치 정밀도 문제"라는 해석은 모두 맞습니다. 다듬을 점은 세 가지입니다.</p>
+        <ul>
+          <li><b>중복 탐지</b>: "평가 규칙에 따라 FP가 될 수 있다"보다 "VOC · COCO 모두 <b>FP로 처리한다</b>"가 정확합니다.</li>
+          <li><b>COCO의 용어</b>: COCO는 클래스 평균까지 낸 값을 그냥 <code>AP</code>라고 부릅니다. 그래서 같은 숫자를 논문은 AP, 도구는 mAP로 적기도 합니다.</li>
+          <li><b>신뢰도 임계값과 무관</b>: AP는 모든 임계값을 훑은 값이라, 배포 때 고를 conf 값의 성능은 따로 P · R로 확인해야 합니다.</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 실무에서 mAP만 보면 안 되는 이유</div><h4>평균이 가리는 것</h4>
+        <ul>
+          <li><b>클래스 불균형</b>: 클래스마다 같은 가중치로 평균하므로, 드문 클래스의 AP가 크게 변하면 mAP도 크게 흔들립니다. 반대로 중요한 클래스 하나의 실패가 묻히기도 합니다.</li>
+          <li><b>운영 조건</b>: 실제 서비스는 한 conf 임계값에서 돌아가므로 그 지점의 Precision · Recall, 지연 시간, 메모리를 함께 봅니다.</li>
+          <li><b>오류 유형</b>: 위치 · 분류 혼동 · 중복 · 배경 · 놓침으로 나눠 보면 무엇을 고칠지 보입니다(YOLO 원 논문의 분석 방식).</li>
+        </ul>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설에서 바로잡을 부분</b>
@@ -894,29 +913,7 @@ print(ev.stats[0], ev.stats[1], ev.stats[2])   <span class="c"># AP@[.50:.95], A
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>계산 흐름과 COCO 기준이 정확하다</h4>
-        <p>작성 답안의 IoU → TP · FP → 신뢰도 정렬 → P–R 곡선 → 클래스별 AP → 평균 흐름, COCO 10개 IoU 평균, 크기별 AP, "mAP@50 높고 mAP@50:95 낮으면 위치 정밀도 문제"라는 해석은 모두 맞습니다. 다듬을 점은 세 가지입니다.</p>
-        <ul>
-          <li><b>중복 탐지</b>: "평가 규칙에 따라 FP가 될 수 있다"보다 "VOC · COCO 모두 <b>FP로 처리한다</b>"가 정확합니다.</li>
-          <li><b>COCO의 용어</b>: COCO는 클래스 평균까지 낸 값을 그냥 <code>AP</code>라고 부릅니다. 그래서 같은 숫자를 논문은 AP, 도구는 mAP로 적기도 합니다.</li>
-          <li><b>신뢰도 임계값과 무관</b>: AP는 모든 임계값을 훑은 값이라, 배포 때 고를 conf 값의 성능은 따로 P · R로 확인해야 합니다.</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 실무에서 mAP만 보면 안 되는 이유</div><h4>평균이 가리는 것</h4>
-        <ul>
-          <li><b>클래스 불균형</b>: 클래스마다 같은 가중치로 평균하므로, 드문 클래스의 AP가 크게 변하면 mAP도 크게 흔들립니다. 반대로 중요한 클래스 하나의 실패가 묻히기도 합니다.</li>
-          <li><b>운영 조건</b>: 실제 서비스는 한 conf 임계값에서 돌아가므로 그 지점의 Precision · Recall, 지연 시간, 메모리를 함께 봅니다.</li>
-          <li><b>오류 유형</b>: 위치 · 분류 혼동 · 중복 · 배경 · 놓침으로 나눠 보면 무엇을 고칠지 보입니다(YOLO 원 논문의 분석 방식).</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>mAP는 객체 탐지 모델의 <b>클래스별 AP를 평균한 값</b>입니다.</p>
-      <p>AP를 구하려면 한 클래스의 예측을 <b>신뢰도 순으로 정렬</b>하고, 정답과의 <b>IoU</b>가 기준 이상이면서 아직 짝이 없는 정답과 만나면 TP, 아니면 FP로 판정합니다. 같은 객체에 붙은 중복 박스도 FP입니다. 예측을 하나씩 추가할 때마다 Precision과 Recall을 계산해 곡선을 그리고, 그 곡선을 오른쪽 최댓값으로 보간한 넓이가 AP입니다. 탐지에서는 배경의 TN을 셀 수 없어서 ROC 대신 P–R 곡선을 씁니다.</p>
-      <p>중요한 건 <b>평가 조건</b>입니다. VOC는 IoU 0.5 기준이고, COCO는 0.5부터 0.95까지 10개 기준을 평균해 위치 정확도까지 봅니다. 그래서 mAP@50이 높은데 mAP@50:95가 낮으면 객체는 찾지만 박스가 느슨하다는 뜻입니다. 실무에서는 클래스별 · 크기별 AP와 운영 임계값에서의 정밀도 · 재현율, 지연 시간을 함께 보겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -926,30 +923,37 @@ print(ev.stats[0], ev.stats[1], ev.stats[2])   <span class="c"># AP@[.50:.95], A
 
   <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
+
     <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>이미지 5,000장으로 제품 불량 여부를 분류하는 모델을 학습시켰는데, 학습 데이터에서는 정확도가 매우 높지만 실제 새 이미지에서는 성능이 크게 떨어져요. 새로운 이미지를 추가로 촬영하기는 어려운 상황이에요. 어떤 방법을 시도해볼 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>먼저 <mark>학습 · 검증 · 새 이미지 세 점수를 나란히</mark> 놓고 원인을 가른다.</p>
-      <ul>
-        <li><b>검증도 낮다</b> → 고전적인 <b>과적합</b>: 전이학습, 규제, 현실적인 증강, 더 단순한 모델</li>
-        <li><b>검증은 높은데 새 이미지만 낮다</b> → <b>데이터 누수</b>(같은 제품의 연속 사진이 학습 · 검증에 섞임) 또는 <b>분포 변화</b>(조명 · 카메라 · 생산 라인)</li>
-      </ul>
-      <p>촬영을 못 해도 할 수 있는 일은 많다. <b>제품 · 로트 단위로 다시 분할</b>하고, 이미 가진 데이터로 <b>사전 학습 모델 · 증강 · 정상 데이터 기반 이상 탐지</b>를 쓰며, 불량을 놓치지 않는지 <b>재현율 · PR-AUC</b>로 평가한다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>먼저 <b>학습 · 검증 · 새 이미지</b> 세 점수를 나란히 놓고 원인을 가릅니다. 검증도 낮으면 <b>과적합</b>, 검증은 높은데 새 이미지만 낮으면 같은 제품의 연속 사진이 학습 · 검증에 섞인 <b>데이터 누수</b>나 조명 · 카메라가 바뀐 <b>분포 변화</b>입니다.</p>
+      <p>촬영을 더 못 해도 <mark>제품 · 로트 단위로 다시 분할</mark>해 누수를 걷어 내고, 사전 학습 모델 · 현장 조건 증강 · 정상 이미지 기반 이상 탐지로 개선할 수 있습니다.</p>
+      <p>평가는 정확도 대신 <b>불량 재현율 · PR-AUC</b>로 하고, 대표적인 현장 이미지가 없으면 성능을 보장할 수 없다는 한계도 함께 밝힙니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
-    <div class="flow">
-      <div class="step"><b>세 점수 비교</b><span>학습 · 검증 · 새 이미지 정확도와 불량 재현율을 나란히 놓는다</span></div>
-      <div class="step"><b>분할 점검</b><span>같은 제품 · 로트 · 촬영일이 학습과 검증에 함께 들어갔는지 확인하고 그룹 단위로 다시 나눈다</span></div>
-      <div class="step"><b>실패 사례 분류</b><span>새 이미지 오답을 조명 · 각도 · 배경 · 불량 유형별로 묶고, 모델이 어디를 보는지(Grad-CAM) 확인한다</span></div>
-      <div class="step"><b>원인별 개선</b><span>과적합이면 전이학습 · 규제 · 증강, 분포 변화면 현장 조건 증강 · 정규화 · 도메인 적응</span></div>
+    <div class="block">
+      <h3><span class="badge b-core">대표 표</span> 세 점수로 원인 가르기: 학습 · 검증 · 새 이미지</h3>
+      <div class="tbl"><table style="min-width:860px" aria-label="세 점수로 원인 가르기">
+        <thead><tr><th style="width:24%">관찰</th><th style="width:20%">의심 원인</th><th style="width:27%">확인 방법</th><th>대응</th></tr></thead>
+        <tbody>
+          <tr><td><b>학습 높음 · 검증 낮음 · 새 이미지 낮음</b></td><td>과적합</td><td>학습 곡선에서 검증 loss가 다시 오르는 시점</td><td>사전 학습 모델, 조기 종료, weight decay, 현실적 증강, 더 작은 모델</td></tr>
+          <tr><td><b>학습 높음 · 검증 높음 · 새 이미지 낮음</b></td><td>데이터 누수</td><td>제품 · 로트 단위로 다시 나눈 검증 점수가 크게 떨어지는지, 중복 · 유사 이미지 해시 검사</td><td>그룹 단위 분할(<code>StratifiedGroupKFold</code>), 중복 제거</td></tr>
+          <tr><td><b>그룹 분할 검증도 높음 · 새 이미지만 낮음</b></td><td>분포 변화</td><td>학습 이미지와 새 이미지를 구분하는 분류기의 AUC(적대적 검증), 밝기 · 색 히스토그램 비교</td><td>현장 조건 증강, 입력 정규화, 라벨 없는 새 이미지로 도메인 적응</td></tr>
+          <tr><td><b>정확도는 높은데 불량을 놓침</b></td><td>클래스 불균형 · 임계값</td><td>혼동행렬, 불량 재현율, PR-AUC</td><td>클래스 가중치, 임계값 조정, 이상 탐지</td></tr>
+          <tr><td><b>엉뚱한 곳을 보고 맞힘</b></td><td>지름길 학습</td><td>Grad-CAM으로 배경 · 지그 · 표시 스티커를 보는지 확인</td><td>배경 마스킹 · 잘라 내기, 해당 단서를 깨는 증강</td></tr>
+        </tbody>
+      </table></div>
+      <p>세 점수의 패턴이 원인을 가르고, 원인마다 확인 방법과 대응이 다릅니다. 실험 4에서 분할 방식과 조명 변화를 바꿔 앞의 세 패턴을 직접 만들어 볼 수 있습니다.</p>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-split">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 4</span> 무작위 분할 vs 제품 단위 분할, 그리고 새 생산 라인 <span class="tag-ex">예시 데이터 · 5,000장 · 불량 10%</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>분할(사진 단위 · 제품 단위), 모델, 새 라인 조명 변화, 학습 때 조명 증강</dd><dt>관찰할 결과</dt><dd>학습 · 검증 · 새 라인 이미지의 정확도와 불량 재현율</dd><dt>해석 범위</dt><dd>특징 8개로 만든 예시 데이터입니다. 실제 이미지 모델에서 누수와 분포 변화가 만드는 점수 차이의 크기는 데이터마다 다릅니다</dd></dl>
           <p>제품 1,250개를 4번씩 찍은 5,000장(특징 8개)을 이 페이지에서 만들어 실제로 학습하고 세 점수를 잽니다. 같은 제품의 사진 4장은 거의 똑같습니다.</p>
           <ul>
             <li><b>무작위 분할</b>: 사진 단위로 80 : 20. 같은 제품의 사진이 학습과 검증에 나뉘어 들어간다</li>
@@ -974,18 +978,13 @@ print(ev.stats[0], ev.stats[1], ev.stats[2])   <span class="c"># AP@[.50:.95], A
       <p class="insight" id="spMsg" aria-live="polite">계산 중…</p>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 세 점수로 원인 가르기</h3>
-      <div class="tbl"><table style="min-width:860px" aria-label="세 점수로 원인 가르기">
-        <thead><tr><th style="width:24%">관찰</th><th style="width:20%">의심 원인</th><th style="width:27%">확인 방법</th><th>대응</th></tr></thead>
-        <tbody>
-          <tr><td><b>학습 높음 · 검증 낮음 · 새 이미지 낮음</b></td><td>과적합</td><td>학습 곡선에서 검증 loss가 다시 오르는 시점</td><td>사전 학습 모델, 조기 종료, weight decay, 현실적 증강, 더 작은 모델</td></tr>
-          <tr><td><b>학습 높음 · 검증 높음 · 새 이미지 낮음</b></td><td>데이터 누수</td><td>제품 · 로트 단위로 다시 나눈 검증 점수가 크게 떨어지는지, 중복 · 유사 이미지 해시 검사</td><td>그룹 단위 분할(<code>StratifiedGroupKFold</code>), 중복 제거</td></tr>
-          <tr><td><b>그룹 분할 검증도 높음 · 새 이미지만 낮음</b></td><td>분포 변화</td><td>학습 이미지와 새 이미지를 구분하는 분류기의 AUC(적대적 검증), 밝기 · 색 히스토그램 비교</td><td>현장 조건 증강, 입력 정규화, 라벨 없는 새 이미지로 도메인 적응</td></tr>
-          <tr><td><b>정확도는 높은데 불량을 놓침</b></td><td>클래스 불균형 · 임계값</td><td>혼동행렬, 불량 재현율, PR-AUC</td><td>클래스 가중치, 임계값 조정, 이상 탐지</td></tr>
-          <tr><td><b>엉뚱한 곳을 보고 맞힘</b></td><td>지름길 학습</td><td>Grad-CAM으로 배경 · 지그 · 표시 스티커를 보는지 확인</td><td>배경 마스킹 · 잘라 내기, 해당 단서를 깨는 증강</td></tr>
-        </tbody>
-      </table></div>
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="flow">
+      <div class="step"><b>세 점수 비교</b><span>학습 · 검증 · 새 이미지 정확도와 불량 재현율을 나란히 놓는다</span></div>
+      <div class="step"><b>분할 점검</b><span>같은 제품 · 로트 · 촬영일이 학습과 검증에 함께 들어갔는지 확인하고 그룹 단위로 다시 나눈다</span></div>
+      <div class="step"><b>실패 사례 분류</b><span>새 이미지 오답을 조명 · 각도 · 배경 · 불량 유형별로 묶고, 모델이 어디를 보는지(Grad-CAM) 확인한다</span></div>
+      <div class="step"><b>원인별 개선</b><span>과적합이면 전이학습 · 규제 · 증강, 분포 변화면 현장 조건 증강 · 정규화 · 도메인 적응</span></div>
     </div>
 
     <div class="codecols">
@@ -1019,22 +1018,6 @@ train_tf = v2.Compose([
 ])</pre></div>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">학습 성능 높음 + 실제 성능 낮음 → 평가가 잘못됐는가? 데이터 누수·중복 / 실제 환경이 다른가? … 가장 먼저 과적합으로 단정하지 않고, 데이터 누수와 분포 변화를 확인한 뒤</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>방향은 맞지만 논리 한 단계가 빠졌습니다. 데이터 누수는 <b>학습 점수</b>가 아니라 <b>검증 점수</b>를 부풀리는 문제입니다. 질문에는 "학습 점수 높음, 새 이미지 점수 낮음"만 있으므로, 원인을 가르는 열쇠는 <b>검증 점수</b>입니다.</p>
-          <ul>
-            <li>검증도 낮다면 누수가 아니라 <b>과적합</b>이 1순위입니다. 이때 "과적합으로 단정하지 않는다"는 오히려 진단을 늦춥니다.</li>
-            <li>검증이 높을 때 비로소 <b>누수 · 분포 변화</b>를 의심하고, 그룹 단위로 다시 나눈 검증으로 둘을 구분합니다(실험 4).</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 불량이 드물고 종류가 다양할 때</div><h4>정상 이미지만으로 학습하는 이상 탐지</h4>
         <p>불량 사진이 수십 장뿐이고 새 불량 유형이 계속 생긴다면, 분류보다 <b>정상 제품의 모습만 학습하고 거기서 벗어난 정도를 점수로 쓰는 이상 탐지</b>가 맞을 수 있습니다.</p>
@@ -1053,12 +1036,21 @@ train_tf = v2.Compose([
       </div>
     </div>
 
-    <div class="speech">
-      <p>먼저 <b>학습, 검증, 새 이미지 세 점수</b>를 나란히 보겠습니다. 검증 점수도 낮으면 과적합이고, 검증은 높은데 새 이미지만 낮으면 같은 제품의 연속 사진이 학습과 검증에 섞인 <b>데이터 누수</b>나, 조명 · 카메라가 달라진 <b>분포 변화</b>를 의심합니다.</p>
-      <p>그래서 제품이나 로트 단위로 <b>그룹 분할</b>을 다시 하고, 새 이미지 오답을 조건별로 묶고, Grad-CAM으로 모델이 불량이 아닌 배경을 보고 있지 않은지 확인하겠습니다.</p>
-      <p>개선은 촬영 없이 가능한 것부터 하겠습니다. 사전 학습 모델로 <b>전이학습</b>을 하고, 현장에서 실제로 생기는 조명 · 위치 변화만 <b>증강</b>하며, weight decay와 조기 종료를 씁니다. 불량이 드물고 다양하면 정상 이미지만으로 학습하는 <b>이상 탐지</b>도 비교하겠습니다.</p>
-      <p>평가는 정확도 대신 <b>불량 재현율과 PR-AUC</b>, 운영 임계값의 미탐률로 하고, 대표적인 현장 이미지가 없으면 성능을 보장할 수 없다는 한계도 함께 보고하겠습니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">학습 성능 높음 + 실제 성능 낮음 → 평가가 잘못됐는가? 데이터 누수·중복 / 실제 환경이 다른가? … 가장 먼저 과적합으로 단정하지 않고, 데이터 누수와 분포 변화를 확인한 뒤</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>방향은 맞지만 논리 한 단계가 빠졌습니다. 데이터 누수는 <b>학습 점수</b>가 아니라 <b>검증 점수</b>를 부풀리는 문제입니다. 질문에는 "학습 점수 높음, 새 이미지 점수 낮음"만 있으므로, 원인을 가르는 열쇠는 <b>검증 점수</b>입니다.</p>
+          <ul>
+            <li>검증도 낮다면 누수가 아니라 <b>과적합</b>이 1순위입니다. 이때 "과적합으로 단정하지 않는다"는 오히려 진단을 늦춥니다.</li>
+            <li>검증이 높을 때 비로소 <b>누수 · 분포 변화</b>를 의심하고, 그룹 단위로 다시 나눈 검증으로 둘을 구분합니다(실험 4).</li>
+          </ul>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -1068,21 +1060,17 @@ train_tf = v2.Compose([
 
   <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
+
     <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>희귀 질환 여부를 판별하는 의료 이미지 300장으로 분류 모델을 처음부터 학습시키려 해요. 이 접근에는 어떤 문제가 있을까요? 어떤 대안을 제안할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>무작위 초기화부터 학습하면 수백만~수천만 개의 파라미터를 <b>300장, 그중 질환 사례는 수십 장</b>으로 맞추게 되어 과적합이 거의 확실하다. 더 큰 문제는 <mark>평가 자체를 믿기 어렵다</mark>는 점이다.</p>
-      <ul>
-        <li><b>평가 문제</b>: 질환 30명으로 잰 민감도 90%는 95% 신뢰구간이 약 74~97%(폭 20%p 이상)이고, 정확도는 "모두 정상"만으로도 높게 나온다</li>
-        <li><b>누수 문제</b>: 한 환자의 여러 이미지가 학습 · 테스트에 나뉘면 성능이 부풀려진다</li>
-      </ul>
-      <p>대안은 <b>사전 학습 모델(가능하면 의료 영상) + 단순한 분류기</b>, <b>환자 단위 계층 교차검증</b>, 민감도 · 특이도 · PR-AUC와 <b>신뢰구간</b> 보고, 그리고 <b>외부 기관 검증</b>이다.</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>300장, 그중 질환 수십 장으로 수백만 개 파라미터를 처음부터 맞추면 <b>과적합</b>이 거의 확실하고, 더 큰 문제는 <mark>평가 숫자 자체를 믿기 어렵다</mark>는 점입니다.</p>
+      <p>질환 30명으로 잰 민감도 90%도 95% 신뢰구간이 약 74~97%이고, "모두 정상"만으로 정확도가 높게 나오며, 한 환자의 이미지가 학습 · 테스트에 나뉘면 성능이 부풀려집니다.</p>
+      <p>대안은 <b>사전 학습 모델(가능하면 의료 영상) + 단순한 분류기</b>, 환자 단위 계층 교차검증, 민감도 · 특이도 · PR-AUC와 신뢰구간 보고, 그리고 외부 기관 검증입니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 처음부터 학습할 때 생기는 문제</h3>
+      <h3><span class="badge b-core">대표 표</span> 처음부터 학습할 때 생기는 문제</h3>
       <div class="tbl"><table style="min-width:820px" aria-label="처음부터 학습할 때 생기는 문제">
         <thead><tr><th style="width:17%">문제</th><th style="width:40%">이유</th><th>결과</th></tr></thead>
         <tbody>
@@ -1094,19 +1082,16 @@ train_tf = v2.Compose([
           <tr><td><b>평가의 불확실성</b></td><td>테스트 양성이 수십 명</td><td>같은 모델도 테스트 세트에 따라 민감도가 크게 흔들림(실험 5)</td></tr>
         </tbody>
       </table></div>
+      <p>앞의 두 행은 학습 자체의 문제이고, 나머지 네 행은 성능 숫자를 부풀리거나 흔들어 믿기 어렵게 만드는 문제입니다. 마지막 행의 불확실성은 실험 5에서 직접 확인할 수 있습니다.</p>
     </div>
 
-    <div class="flow">
-      <div class="step"><b>데이터 점검</b><span>"300장"이 환자 몇 명인지, 양성 몇 명인지, 병원 · 장비 분포, 라벨을 몇 명이 판독했는지</span></div>
-      <div class="step"><b>사전 학습 특징</b><span>의료 영상 사전 학습 모델(없으면 ImageNet)의 특징 + 로지스틱 회귀 같은 단순 분류기</span></div>
-      <div class="step"><b>제한적 미세 조정</b><span>검증 성능이 오를 때만 상위 층부터 낮은 학습률로, 클래스 가중치 · 의료적으로 타당한 증강</span></div>
-      <div class="step"><b>엄격한 평가</b><span>환자 단위 계층 교차검증, 신뢰구간, 보정(calibration), 가능하면 외부 기관 데이터</span></div>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-ci">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 5</span> 300장으로 잰 성능 숫자는 얼마나 믿을 만한가 <span class="tag-ex">예시 · 윌슨 신뢰구간 · 반복 평가 시뮬레이션</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>테스트 환자 수, 데이터의 질환 비율, 실제 현장 유병률, 측정된 민감도 · 특이도</dd><dt>관찰할 결과</dt><dd>민감도 · 특이도의 95% 신뢰구간, 다시 평가할 때 민감도가 흔들리는 폭, 정확도, 현장 PPV</dd><dt>해석 범위</dt><dd>이항 분포를 가정한 계산과 시뮬레이션입니다. 환자 간 상관, 병원 간 차이, 라벨 오류는 반영하지 않습니다</dd></dl>
           <p>테스트 환자 수와 질환 비율, 측정된 민감도 · 특이도를 정하면 다음을 계산합니다.</p>
           <ul>
             <li>민감도 · 특이도의 <b>95% 신뢰구간</b>(윌슨 방법)</li>
@@ -1138,6 +1123,15 @@ train_tf = v2.Compose([
       <p class="insight" id="ciMsg" aria-live="polite">계산 중…</p>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="flow">
+      <div class="step"><b>데이터 점검</b><span>"300장"이 환자 몇 명인지, 양성 몇 명인지, 병원 · 장비 분포, 라벨을 몇 명이 판독했는지</span></div>
+      <div class="step"><b>사전 학습 특징</b><span>의료 영상 사전 학습 모델(없으면 ImageNet)의 특징 + 로지스틱 회귀 같은 단순 분류기</span></div>
+      <div class="step"><b>제한적 미세 조정</b><span>검증 성능이 오를 때만 상위 층부터 낮은 학습률로, 클래스 가중치 · 의료적으로 타당한 증강</span></div>
+      <div class="step"><b>엄격한 평가</b><span>환자 단위 계층 교차검증, 신뢰구간, 보정(calibration), 가능하면 외부 기관 데이터</span></div>
+    </div>
+
     <div class="codewrap">
       <div class="codecap">환자 단위 계층 교차검증 + 불균형에 맞는 지표 + 신뢰구간</div>
 <pre>import numpy as np
@@ -1157,7 +1151,25 @@ print("민감도", proportion_confint(tp, tp + fn, alpha=0.05, method="wilson"))
 print("특이도", proportion_confint(tn, tn + fp, alpha=0.05, method="wilson"))</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 어떤 사전 학습 모델을 쓸까</div><h4>ImageNet, 의료 영상 사전 학습, 파운데이션 모델</h4>
+        <ul>
+          <li><b>ImageNet</b>: 자연 사진으로 배웠지만 경계 · 질감 같은 저수준 특징은 의료 영상에도 통합니다. 데이터가 적을수록 효과가 큽니다(Raghu 외, NeurIPS 2019는 큰 데이터에서는 이득이 줄어든다고 보고).</li>
+          <li><b>의료 영상 사전 학습</b>: CT · MRI · 초음파로 학습한 RadImageNet(Mei 외, 2022) 같은 모델은 같은 영상 종류일수록 유리합니다.</li>
+          <li><b>파운데이션 모델 임베딩</b>: 대규모 의료 영상으로 자기지도 학습한 인코더의 특징을 뽑고 <b>선형 분류기만</b> 학습하는 방식이 수백 장 규모에서 강한 기준선입니다.</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 라벨과 보고</div><h4>300장에서는 라벨 한 장의 무게가 크다</h4>
+        <ul>
+          <li><b>라벨 품질</b>: 판독자 2명 이상과 불일치 조정 절차, 가능하면 조직검사 같은 확정 진단을 기준으로 삼습니다. 양성 한 명의 라벨 오류가 민감도를 3%p 이상 바꿉니다(양성 30명 기준).</li>
+          <li><b>보정(calibration)</b>: 의사가 확률을 위험도로 해석하므로, 예측 확률이 실제 비율과 맞는지 신뢰도 그림으로 확인합니다.</li>
+          <li><b>보고 지침</b>: 예측 모델 논문은 TRIPOD+AI(2024) 같은 지침에 맞춰 데이터 출처, 분할 방식, 결측, 한계를 밝힙니다.</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>문제 진단과 대안은 정확하다</h4>
+        <p>작성 답안의 "300장보다 300명이 중요하다", 환자 단위 분할, 교란 요인, 특징 추출부 고정 후 제한적 미세 조정, 단순 모델 비교, 클래스 가중치 · 신중한 증강 · 임계값 조정, 민감도 · 특이도 · PR-AUC · AUROC · calibration · 신뢰구간 · 외부 검증은 모두 맞습니다. 아래 두 정정(PPV의 유병률 의존성, 소규모에서의 테스트 분리 방식)만 보완하면 됩니다.</p>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
@@ -1186,31 +1198,7 @@ print("특이도", proportion_confint(tn, tn + fp, alpha=0.05, method="wilson"))
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 어떤 사전 학습 모델을 쓸까</div><h4>ImageNet, 의료 영상 사전 학습, 파운데이션 모델</h4>
-        <ul>
-          <li><b>ImageNet</b>: 자연 사진으로 배웠지만 경계 · 질감 같은 저수준 특징은 의료 영상에도 통합니다. 데이터가 적을수록 효과가 큽니다(Raghu 외, NeurIPS 2019는 큰 데이터에서는 이득이 줄어든다고 보고).</li>
-          <li><b>의료 영상 사전 학습</b>: CT · MRI · 초음파로 학습한 RadImageNet(Mei 외, 2022) 같은 모델은 같은 영상 종류일수록 유리합니다.</li>
-          <li><b>파운데이션 모델 임베딩</b>: 대규모 의료 영상으로 자기지도 학습한 인코더의 특징을 뽑고 <b>선형 분류기만</b> 학습하는 방식이 수백 장 규모에서 강한 기준선입니다.</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 라벨과 보고</div><h4>300장에서는 라벨 한 장의 무게가 크다</h4>
-        <ul>
-          <li><b>라벨 품질</b>: 판독자 2명 이상과 불일치 조정 절차, 가능하면 조직검사 같은 확정 진단을 기준으로 삼습니다. 양성 한 명의 라벨 오류가 민감도를 3%p 이상 바꿉니다(양성 30명 기준).</li>
-          <li><b>보정(calibration)</b>: 의사가 확률을 위험도로 해석하므로, 예측 확률이 실제 비율과 맞는지 신뢰도 그림으로 확인합니다.</li>
-          <li><b>보고 지침</b>: 예측 모델 논문은 TRIPOD+AI(2024) 같은 지침에 맞춰 데이터 출처, 분할 방식, 결측, 한계를 밝힙니다.</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 작성 답안 확인</div><h4>문제 진단과 대안은 정확하다</h4>
-        <p>작성 답안의 "300장보다 300명이 중요하다", 환자 단위 분할, 교란 요인, 특징 추출부 고정 후 제한적 미세 조정, 단순 모델 비교, 클래스 가중치 · 신중한 증강 · 임계값 조정, 민감도 · 특이도 · PR-AUC · AUROC · calibration · 신뢰구간 · 외부 검증은 모두 맞습니다. 위의 두 정정(PPV의 유병률 의존성, 소규모에서의 테스트 분리 방식)만 보완하면 됩니다.</p>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>300장으로 처음부터 학습하면 수백만~수천만 개의 파라미터를 수십 장의 질환 사례로 맞추게 돼 <b>과적합</b>이 거의 확실하고, 경계나 질감 같은 기본 특징도 제대로 배우지 못합니다. 또 질환이 드물어서 모두 정상이라고만 해도 <b>정확도</b>가 높게 나오고, 한 환자의 이미지가 학습과 테스트에 나뉘면 <b>누수</b>로 성능이 부풀려집니다.</p>
-      <p>더 큰 문제는 <b>평가의 불확실성</b>입니다. 테스트 양성이 30명이면, 민감도를 90%로 쟀어도 95% 신뢰구간이 대략 74~97%까지 벌어져서 숫자 하나로 모델을 고르기 어렵습니다.</p>
-      <p>그래서 의료 영상으로 <b>사전 학습된 모델의 특징</b>에 단순한 분류기를 붙이고, 필요할 때만 상위 층을 낮은 학습률로 미세 조정하겠습니다. 평가는 <b>환자 단위 계층 교차검증</b>으로 하고, 민감도 · 특이도 · PR-AUC와 신뢰구간, calibration을 보고하겠습니다. PPV는 현장 유병률로 다시 계산하고, 마지막으로 <b>다른 병원 데이터로 외부 검증</b>을 하기 전에는 임상 배포 근거로 충분하지 않다고 명확히 말하겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>

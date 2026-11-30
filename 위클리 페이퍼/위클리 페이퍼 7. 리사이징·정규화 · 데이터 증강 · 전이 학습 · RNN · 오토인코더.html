@@ -397,6 +397,11 @@ svg .lk{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5;stroke-dasharra
 svg .tr{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
 svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
 .codecols>.codewrap{min-width:0}
+/* 공통 순서(2026-12): 실험마다 바꿀 값 · 관찰할 결과 · 해석 범위 */
+.labkeys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;padding:10px 14px;background:var(--code-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.labkeys dt{font-weight:700;white-space:nowrap}
+.labkeys dd{margin:0;min-width:0}
+@media (max-width:480px){.labkeys{grid-template-columns:1fr}.labkeys dd{margin-bottom:4px}}
 /* 휴대폰 폭 넘침 방지: 코드 2열 상자와 실험 제목의 예시 태그 */
 .codecols>.codewrap{min-width:0}
 .demo-head .t .tag-ex{white-space:normal;line-height:1.5}
@@ -414,7 +419,7 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
     <div class="eyebrow">WEEKLY PAPER 07 · 이미지 입력 준비, 전이 학습, 순환 신경망과 오토인코더</div>
     <h1>리사이징·정규화 · 데이터 증강 · 전이 학습 · RNN · 오토인코더</h1>
     <p>실습 해설 3문항과 심화 질문 2문항을 정리했습니다. 각 문항은 아래 순서로 읽으면 됩니다.</p>
-    <p class="flowline"><b>한 줄 요약 → 그림·표·실험 → 핵심 정리와 보충 → 30초 답변 → 퀴즈</b></p>
+    <p class="flowline"><b>질문 → 핵심 답변 · 대표 그림 → 직접 조작하는 실험 → 꼬리질문 · 확장 → 자가 점검</b></p>
     <p>원래 답안(실습 해설과 작성 답안)을 고친 부분은 아래 표시로 구분했습니다.</p>
     <div class="legend">
       <span><span class="badge b-core">핵심</span> 꼭 알아야 할 개념</span>
@@ -436,43 +441,33 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
 
   <!-- ===================== Q1 ===================== -->
   <section class="q" id="q1">
+
     <div class="qhead"><div class="qnum">Q1</div><div class="min"><div class="kind">실습 해설</div><h2>이미지를 모델에 입력하기 전에 리사이징(Resizing)과 정규화(Normalization)를 하는 이유는 무엇인가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p><b>리사이징</b>은 크기가 제각각인 이미지를 같은 H×W로 맞춰 <mark>하나의 배치 텐서(N×C×H×W)로 쌓고</mark>, 사전 학습 모델이 학습한 해상도와 물체 크기에 맞추는 작업이다. <b>정규화</b>는 0~255 픽셀을 0~1로 바꾼 뒤 채널별 <b>(x − 평균) / 표준편차</b>로 입력을 0 근처에 모으는 작업이다.</p>
-      <ul>
-        <li><b>리사이징에서 조심할 것</b>: 종횡비 왜곡, 가장자리 물체 잘림, 물체가 너무 작아지는 것</li>
-        <li><b>정규화가 주는 것</b>: 손실 곡면의 <b>조건수</b>가 좋아져 큰 학습률로 빨리 수렴하고, 사전 학습 모델과 <b>같은 입력 분포</b>를 맞춘다</li>
-      </ul>
-      <p>입력 정규화는 경사 소실의 해결책이 아니라 <b>최적화 조건 개선</b>이다. 사전 학습 모델에는 <mark>학습 당시와 똑같은 전처리</mark>를 써야 한다.</p>
-    </div>
-
-    <div class="part">1 · 그림·표·실험</div>
-
-    <div class="flow">
-      <div class="step"><b>원본 읽기</b><span>PIL 이미지 H×W×3, <code>uint8</code> 0~255. 흑백·RGBA는 <code>.convert("RGB")</code>로 3채널</span></div>
-      <div class="step"><b>리사이징</b><span><code>Resize(256)</code>: 짧은 변을 256으로(비율 유지) → <code>CenterCrop(224)</code></span></div>
-      <div class="step"><b>텐서 변환</b><span><code>ToTensor()</code>: 3×224×224 <code>float32</code>, 값은 ÷255로 0~1</span></div>
-      <div class="step"><b>채널별 정규화</b><span><code>Normalize(mean, std)</code> 뒤 <code>unsqueeze(0)</code>로 1×3×224×224</span></div>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>리사이징은 크기가 제각각인 이미지를 같은 H×W로 맞춰 <mark>하나의 배치 텐서로 쌓고</mark> 사전 학습 해상도에 맞추기 위해, 정규화는 픽셀을 채널별 <b>(x − 평균) / 표준편차</b>로 0 근처에 모으기 위해 합니다.</p>
+      <p>입력이 모두 큰 양수면 손실 곡면이 한쪽으로 길쭉해져(<b>조건수</b> 증가) 학습이 느려지므로, 정규화의 효과는 경사 소실 해결이 아니라 <b>최적화 조건 개선</b>입니다.</p>
+      <p>사전 학습 모델에는 <code>weights.transforms()</code>로 <mark>학습 당시와 같은 전처리</mark>를 가져와 학습과 추론에 똑같이 쓰고, 종횡비가 찌그러지지 않게 비율을 유지해 자릅니다.</p>
     </div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> Normalize 뒤 값은 0~1이 아니다 (ImageNet 통계)</h3>
-      <div class="tbl"><table class="num" style="min-width:560px" aria-label="Normalize 뒤 값은 0~1이 아니다 (ImageNet 통계)">
-        <thead><tr><th>채널</th><th>평균 μ</th><th>표준편차 σ</th><th>픽셀 0 → </th><th>픽셀 0.5 → </th><th>픽셀 1 → </th></tr></thead>
-        <tbody>
-          <tr><td>R</td><td>0.485</td><td>0.229</td><td>−2.118</td><td>0.066</td><td>2.249</td></tr>
-          <tr><td>G</td><td>0.456</td><td>0.224</td><td>−2.036</td><td>0.196</td><td>2.429</td></tr>
-          <tr><td>B</td><td>0.406</td><td>0.225</td><td>−1.804</td><td>0.418</td><td>2.640</td></tr>
-        </tbody>
-      </table></div>
-      <p>정규화한 입력은 약 <b>−2.1 ~ 2.6</b> 범위입니다. 이 평균·표준편차는 ImageNet 훈련 이미지의 채널별 통계이므로, 다른 데이터에 쓰면 결과의 평균이 정확히 0, 표준편차가 정확히 1이 되지는 않습니다.</p>
+      <h3><span class="badge b-core">대표 그림</span> 원본 이미지가 모델 입력이 되기까지</h3>
+      <div class="flow">
+        <div class="step"><b>원본 읽기</b><span>PIL 이미지 H×W×3, <code>uint8</code> 0~255. 흑백·RGBA는 <code>.convert("RGB")</code>로 3채널</span></div>
+        <div class="step"><b>리사이징</b><span><code>Resize(256)</code>: 짧은 변을 256으로(비율 유지) → <code>CenterCrop(224)</code></span></div>
+        <div class="step"><b>텐서 변환</b><span><code>ToTensor()</code>: 3×224×224 <code>float32</code>, 값은 ÷255로 0~1</span></div>
+        <div class="step"><b>채널별 정규화</b><span><code>Normalize(mean, std)</code> 뒤 <code>unsqueeze(0)</code>로 1×3×224×224</span></div>
+      </div>
+      <p>리사이징(둘째 단계)은 배치로 쌓을 크기를, 정규화(넷째 단계)는 학습이 잘 되는 값 범위를 만듭니다.</p>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-resize">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 1</span> 세 가지 리사이징 방식으로 224×224 만들기 <span class="tag-ex">예시 이미지 · 격자와 공 하나</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>원본 크기(종횡비), 공의 가로 위치, 공의 지름</dd><dt>관찰할 결과</dt><dd>방식별 공 모양(가로÷세로), 원본에서 남는 면적, 패딩 면적, 공이 보이는 비율과 지름</dd><dt>해석 범위</dt><dd>격자와 공 하나로 만든 기하 계산입니다. 보간 화질이나 모델 정확도까지 보여 주지는 않습니다</dd></dl>
           <p>원본에는 <b>정사각형 격자</b>와 <b>원 모양의 공</b>이 있습니다. 같은 원본을 세 방식으로 224×224로 바꿔, 모양이 찌그러지는지 · 무엇이 잘리는지 · 빈칸이 얼마나 생기는지를 계산합니다.</p>
           <ul>
             <li><b>늘이기</b> <code>Resize((224, 224))</code>: 가로·세로를 따로 맞춘다</li>
@@ -506,6 +501,7 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 2</span> 입력 스케일만 바꿔 같은 모델을 학습하기 <span class="tag-ex">예시 데이터 · 8×8 흑백 이미지 400장, 이진 분류</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>학습률(세 방식 모두 0.1 · 방식마다 안전한 최대치), 스텝 수</dd><dt>관찰할 결과</dt><dd>입력 방식별 조건수 κ, loss 곡선, 최종 loss와 훈련 정확도</dd><dt>해석 범위</dt><dd>8×8 예시 이미지와 로지스틱 회귀(볼록 문제)의 결과입니다. 깊은 신경망에서는 정규화 층과 옵티마이저에 따라 차이의 크기가 달라집니다</dd></dl>
           <p>이미지마다 <b>조명</b>(전체 밝기 40~200)이 다르고, 클래스는 <b>밝은 부분이 위쪽 절반인지 아래쪽 절반인지</b>로 정해집니다. 같은 로지스틱 회귀를 전체 배치 경사 하강법으로 학습하면서 입력만 세 가지로 바꿉니다.</p>
           <ul>
             <li><b>원본</b>: 0~255 그대로</li>
@@ -535,6 +531,21 @@ svg .trn{fill:var(--add-soft);stroke:var(--add);stroke-width:1.5}
         <tbody id="nmTbl"></tbody>
       </table></div>
       <p class="insight" id="nmMsg" aria-live="polite">계산 중…</p>
+    </div>
+
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> Normalize 뒤 값은 0~1이 아니다 (ImageNet 통계)</h3>
+      <div class="tbl"><table class="num" style="min-width:560px" aria-label="Normalize 뒤 값은 0~1이 아니다 (ImageNet 통계)">
+        <thead><tr><th>채널</th><th>평균 μ</th><th>표준편차 σ</th><th>픽셀 0 → </th><th>픽셀 0.5 → </th><th>픽셀 1 → </th></tr></thead>
+        <tbody>
+          <tr><td>R</td><td>0.485</td><td>0.229</td><td>−2.118</td><td>0.066</td><td>2.249</td></tr>
+          <tr><td>G</td><td>0.456</td><td>0.224</td><td>−2.036</td><td>0.196</td><td>2.429</td></tr>
+          <tr><td>B</td><td>0.406</td><td>0.225</td><td>−1.804</td><td>0.418</td><td>2.640</td></tr>
+        </tbody>
+      </table></div>
+      <p>정규화한 입력은 약 <b>−2.1 ~ 2.6</b> 범위입니다. 이 평균·표준편차는 ImageNet 훈련 이미지의 채널별 통계이므로, 다른 데이터에 쓰면 결과의 평균이 정확히 0, 표준편차가 정확히 1이 되지는 않습니다.</p>
     </div>
 
     <div class="block">
@@ -572,7 +583,23 @@ with torch.inference_mode():
       </div>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 가장 흔한 조용한 버그</div><h4>학습과 추론의 전처리가 다르다</h4>
+        <p>전처리가 달라도 오류는 나지 않고 <b>정확도만 떨어집니다</b>. 그래서 찾기 어렵습니다. 자주 나오는 경우는 다음과 같습니다.</p>
+        <ul>
+          <li><b>색 순서</b>: OpenCV <code>cv2.imread</code>는 <b>BGR</b>로 읽는다. <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code>로 바꾼다</li>
+          <li><b>값 범위</b>: 학습은 0~1 뒤 Normalize, 서비스는 0~255 그대로</li>
+          <li><b>통계와 보간법</b>: 다른 mean · std, 다른 리사이즈 보간법</li>
+        </ul>
+        <p>사전 학습 모델은 <code>weights.transforms()</code>로 전처리를 가져오고, 서비스 코드에서도 같은 함수를 재사용합니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 평균과 표준편차는 어디서</div><h4>훈련 데이터로만 계산한다</h4>
+        <p>사전 학습 모델을 쓰면 그 모델의 통계(ImageNet)를 그대로 씁니다. 처음부터 학습하면서 의료 · 위성 · 현미경처럼 자연 사진과 다른 데이터를 쓸 때는 <b>훈련 세트에서만</b> 채널별 평균 · 표준편차를 계산합니다. 검증 · 테스트 세트까지 넣어 계산하면 정보 누수입니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · torchvision v2</div><h4><code>ToTensor</code> 대신 <code>ToImage</code> + <code>ToDtype</code></h4>
+        <p><code>torchvision.transforms.v2</code>에서는 <code>ToTensor</code>가 지원 중단(deprecated) 예정이고 <code>v2.ToImage()</code> + <code>v2.ToDtype(torch.float32, scale=True)</code>가 권장됩니다. 이 조합이 0~255 → 0~1 변환을 합니다. v2는 이미지와 함께 바운딩 박스 · 마스크도 같은 변환으로 옮겨 주어, 탐지 · 분할에서 좌표를 따로 고칠 필요가 없습니다.</p>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설에서 바로잡을 부분</b>
@@ -596,29 +623,7 @@ with torch.inference_mode():
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 가장 흔한 조용한 버그</div><h4>학습과 추론의 전처리가 다르다</h4>
-        <p>전처리가 달라도 오류는 나지 않고 <b>정확도만 떨어집니다</b>. 그래서 찾기 어렵습니다. 자주 나오는 경우는 다음과 같습니다.</p>
-        <ul>
-          <li><b>색 순서</b>: OpenCV <code>cv2.imread</code>는 <b>BGR</b>로 읽는다. <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code>로 바꾼다</li>
-          <li><b>값 범위</b>: 학습은 0~1 뒤 Normalize, 서비스는 0~255 그대로</li>
-          <li><b>통계와 보간법</b>: 다른 mean · std, 다른 리사이즈 보간법</li>
-        </ul>
-        <p>사전 학습 모델은 <code>weights.transforms()</code>로 전처리를 가져오고, 서비스 코드에서도 같은 함수를 재사용합니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 평균과 표준편차는 어디서</div><h4>훈련 데이터로만 계산한다</h4>
-        <p>사전 학습 모델을 쓰면 그 모델의 통계(ImageNet)를 그대로 씁니다. 처음부터 학습하면서 의료 · 위성 · 현미경처럼 자연 사진과 다른 데이터를 쓸 때는 <b>훈련 세트에서만</b> 채널별 평균 · 표준편차를 계산합니다. 검증 · 테스트 세트까지 넣어 계산하면 정보 누수입니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · torchvision v2</div><h4><code>ToTensor</code> 대신 <code>ToImage</code> + <code>ToDtype</code></h4>
-        <p><code>torchvision.transforms.v2</code>에서는 <code>ToTensor</code>가 지원 중단(deprecated) 예정이고 <code>v2.ToImage()</code> + <code>v2.ToDtype(torch.float32, scale=True)</code>가 권장됩니다. 이 조합이 0~255 → 0~1 변환을 합니다. v2는 이미지와 함께 바운딩 박스 · 마스크도 같은 변환으로 옮겨 주어, 탐지 · 분할에서 좌표를 따로 고칠 필요가 없습니다.</p>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>리사이징은 크기가 제각각인 이미지를 같은 높이와 너비로 맞춰 <b>하나의 배치 텐서로 쌓기 위해</b> 합니다. 사전 학습 모델을 쓸 때는 그 모델이 학습한 해상도, 예를 들어 짧은 변 256으로 줄이고 가운데 224를 자르는 조건에 맞춰야 성능이 납니다. 이때 그냥 224×224로 늘이면 <b>종횡비가 왜곡</b>되므로 비율을 유지하고 자르거나 패딩합니다.</p>
-      <p>정규화는 0~255 픽셀을 0~1로 바꾼 뒤 채널별 평균을 빼고 표준편차로 나눠 입력을 0 근처에 모읍니다. 입력이 모두 큰 양수이면 손실 곡면이 한쪽으로 길쭉해져 학습률을 작게 잡아야 하는데, 정규화하면 <b>조건수가 좋아져</b> 더 빨리, 안정적으로 수렴합니다.</p>
-      <p>사전 학습 모델에는 <b>학습 당시와 같은 평균, 표준편차, 리사이즈 규칙</b>을 써야 하고, 저는 weights.transforms로 가져와 학습과 서비스에 똑같이 쓰겠습니다. 참고로 입력 정규화는 최적화를 돕는 것이지 깊은 층의 경사 소실을 해결하는 방법은 아닙니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -628,23 +633,17 @@ with torch.inference_mode():
 
   <!-- ===================== Q2 ===================== -->
   <section class="q" id="q2">
+
     <div class="qhead"><div class="qnum">Q2</div><div class="min"><div class="kind">실습 해설</div><h2>데이터 증강(Data Augmentation)이란 무엇이며, 이미지 데이터에서 주로 사용하는 증강 기법에는 어떤 것들이 있나요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>데이터 증강은 학습할 때마다 <mark>라벨이 바뀌지 않는 무작위 변환</mark>을 걸어, 모델이 "이 정도 변화는 같은 것"이라는 <b>불변성</b>을 배우게 하는 규제 기법이다. 핵심은 개수를 늘리는 것이 아니라 <b>훈련 데이터와 실제 환경의 차이</b>를 메우는 것이다.</p>
-      <ul>
-        <li><b>기하 변환</b>: 뒤집기, 무작위 자르기·크기 조절, 회전·이동</li>
-        <li><b>색·화질</b>: 밝기·대비·채도, 블러, 노이즈</li>
-        <li><b>가림·혼합</b>: Random Erasing, MixUp, CutMix</li>
-        <li><b>자동 정책</b>: AutoAugment, RandAugment, TrivialAugment</li>
-      </ul>
-      <p>고르는 기준은 두 가지다. <mark>라벨을 보존하는가, 실제 환경에서 일어나는 변화인가.</mark></p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>데이터 증강은 학습할 때마다 <b>라벨이 바뀌지 않는 무작위 변환</b>을 걸어, 모델이 그 정도 변화는 같은 것이라는 <mark>불변성</mark>을 배우게 하는 규제 기법입니다.</p>
+      <p>이미지에서는 뒤집기 · 무작위 자르기 · 회전 같은 기하 변환, 밝기 · 대비 같은 색 변환, 블러 · 노이즈, Random Erasing · MixUp · CutMix를 주로 씁니다.</p>
+      <p>고르는 기준은 <b>라벨을 보존하는가</b>(6을 180° 돌리면 9)와 <b>실제 환경에서 일어나는 변화인가</b>이며, 검증 · 테스트에는 무작위 증강을 쓰지 않습니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 주요 증강 기법과 라벨이 바뀌는 경우</h3>
+      <h3><span class="badge b-core">대표 표</span> 주요 증강 기법과 라벨이 바뀌는 경우</h3>
       <div class="tbl"><table style="min-width:880px" aria-label="주요 증강 기법과 라벨이 바뀌는 경우">
         <thead><tr><th style="width:13%">범주</th><th style="width:27%">torchvision 변환</th><th style="width:30%">모델이 배우는 불변성</th><th>쓰면 안 되는 경우</th></tr></thead>
         <tbody>
@@ -658,12 +657,16 @@ with torch.inference_mode():
           <tr><td><b>자동 정책</b></td><td><code>AutoAugment</code>, <code>RandAugment</code>, <code>TrivialAugmentWide</code></td><td>여러 변환을 무작위 조합</td><td>정책은 ImageNet 같은 자연 사진 기준. 도메인이 다르면 포함된 변환을 확인</td></tr>
         </tbody>
       </table></div>
+      <p>맨 오른쪽 열이 증강을 고르는 기준입니다. 라벨을 바꾸거나 실제 환경에서 일어나지 않는 변환은 뺍니다.</p>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-aug">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 3</span> 증강을 골라 켜고 작은 신경망을 직접 학습하기 <span class="tag-ex">예시 데이터 · 12×12 이미지 4클래스 (← → ○ +)</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>켤 증강(이동 · 밝기 · 노이즈 · 좌우 반전), 클래스당 훈련 이미지 수</dd><dt>관찰할 결과</dt><dd>훈련 · 검증 정확도, 클래스 쌍(← · →, ○ · +)별 검증 정확도, 증강 없이 학습한 검증 정확도와의 차이</dd><dt>해석 범위</dt><dd>12×12 예시 이미지와 작은 신경망의 결과입니다. 어떤 증강이 도움이 되는지는 실제 데이터와 환경 차이에 따라 달라집니다</dd></dl>
           <p>훈련 이미지는 모두 <b>가운데 근처</b>(±1픽셀)에 <b>비슷한 밝기</b>로 찍혔습니다. 검증 이미지는 실제 환경처럼 <b>±2픽셀 이동, 밝기 0.6~1.4배</b>로 흩어져 있습니다(클래스당 250장).</p>
           <p>신경망(입력 144 → 은닉 48 → 4)을 이 페이지에서 60에포크 학습합니다. 켠 증강은 <b>매 에포크 새로 무작위로</b> 적용되며(파일을 늘리지 않음), 결과는 무작위 시작 2번의 평균입니다.</p>
           <ul>
@@ -703,6 +706,8 @@ with torch.inference_mode():
       <p class="insight" id="agMsg" aria-live="polite">계산 중…</p>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
     <div class="codewrap">
       <div class="codecap">훈련용·검증용 전처리를 나누고, MixUp·CutMix는 배치에 적용하기 (torchvision v2)</div>
 <pre>import torch
@@ -731,7 +736,19 @@ for images, labels in train_loader:
     loss = nn.functional.cross_entropy(model(images), labels)</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 실험 3에서 볼 것</div><h4>증강은 실제 차이를 메울 때 효과가 크다</h4>
+        <p>훈련과 검증의 차이가 <b>위치</b>이므로 <b>이동</b> 증강이 검증 정확도를 크게 올립니다. 반면 <b>밝기</b>만 켜면 거의 그대로입니다. 밝기는 이 문제의 주된 차이가 아니기 때문입니다.</p>
+        <p>그래서 증강을 고르기 전에 <b>실제 입력이 훈련 데이터와 어떻게 다른지</b>(촬영 각도, 조명, 거리, 기기)부터 확인합니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 검증과 테스트</div><h4>무작위 증강은 훈련에만</h4>
+        <p>검증 · 테스트에 무작위 변환을 걸면 같은 모델도 평가할 때마다 점수가 달라져 모델끼리 비교할 수 없습니다. 검증에는 <code>Resize</code> · <code>CenterCrop</code> · <code>Normalize</code>처럼 <b>결정적인 전처리</b>만 씁니다.</p>
+        <p>예외는 <b>TTA(Test-Time Augmentation)</b>입니다. 원본과 뒤집은 이미지처럼 정해진 변형 여러 개의 예측을 평균하는 기법으로, 평가 규칙을 고정해 두고 씁니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 강도도 하이퍼파라미터</div><h4>세게 걸수록 좋은 것이 아니다</h4>
+        <p>증강이 강하면 훈련이 어려워져 <b>과소적합</b>이 될 수 있고, 학습을 더 오래 해야 효과가 납니다. RandAugment는 변환 개수 N과 강도 M 두 값만으로 이 강도를 조절하게 만든 방법입니다. 작은 모델일수록 약한 증강이 맞는 경우가 많으므로 검증 성능으로 강도를 고릅니다.</p>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설에서 바로잡을 부분</b>
@@ -754,25 +771,7 @@ for images, labels in train_loader:
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 실험 3에서 볼 것</div><h4>증강은 실제 차이를 메울 때 효과가 크다</h4>
-        <p>훈련과 검증의 차이가 <b>위치</b>이므로 <b>이동</b> 증강이 검증 정확도를 크게 올립니다. 반면 <b>밝기</b>만 켜면 거의 그대로입니다. 밝기는 이 문제의 주된 차이가 아니기 때문입니다.</p>
-        <p>그래서 증강을 고르기 전에 <b>실제 입력이 훈련 데이터와 어떻게 다른지</b>(촬영 각도, 조명, 거리, 기기)부터 확인합니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 검증과 테스트</div><h4>무작위 증강은 훈련에만</h4>
-        <p>검증 · 테스트에 무작위 변환을 걸면 같은 모델도 평가할 때마다 점수가 달라져 모델끼리 비교할 수 없습니다. 검증에는 <code>Resize</code> · <code>CenterCrop</code> · <code>Normalize</code>처럼 <b>결정적인 전처리</b>만 씁니다.</p>
-        <p>예외는 <b>TTA(Test-Time Augmentation)</b>입니다. 원본과 뒤집은 이미지처럼 정해진 변형 여러 개의 예측을 평균하는 기법으로, 평가 규칙을 고정해 두고 씁니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 강도도 하이퍼파라미터</div><h4>세게 걸수록 좋은 것이 아니다</h4>
-        <p>증강이 강하면 훈련이 어려워져 <b>과소적합</b>이 될 수 있고, 학습을 더 오래 해야 효과가 납니다. RandAugment는 변환 개수 N과 강도 M 두 값만으로 이 강도를 조절하게 만든 방법입니다. 작은 모델일수록 약한 증강이 맞는 경우가 많으므로 검증 성능으로 강도를 고릅니다.</p>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>데이터 증강은 학습할 때마다 이미지에 <b>라벨이 바뀌지 않는 무작위 변환</b>을 걸어, 모델이 그런 변화에 흔들리지 않도록 가르치는 규제 기법입니다. 보통 파일을 늘리지 않고 데이터 로더에서 매 에포크 새로 변환합니다.</p>
-      <p>이미지에서는 좌우 뒤집기, 무작위 자르기와 크기 조절, 회전과 이동 같은 <b>기하 변환</b>, 밝기·대비·채도를 바꾸는 <b>색 변환</b>, 블러와 노이즈, 일부를 가리는 Random Erasing, 이미지와 라벨을 함께 섞는 <b>MixUp과 CutMix</b>를 주로 씁니다.</p>
-      <p>중요한 건 <b>라벨 보존</b>입니다. 숫자 6을 180도 돌리면 9가 되고, 화살표나 글자는 뒤집으면 의미가 바뀝니다. 그래서 실제 환경에서 생기는 변화에 맞춰 증강을 고르고, 검증과 테스트에는 무작위 증강을 쓰지 않겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -782,21 +781,17 @@ for images, labels in train_loader:
 
   <!-- ===================== Q3 ===================== -->
   <section class="q" id="q3">
+
     <div class="qhead"><div class="qnum">Q3</div><div class="min"><div class="kind">실습 해설</div><h2>Transfer Learning(전이 학습)이란 무엇이며, 이미지 분류 모델에서 어떻게 활용할 수 있나요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>전이 학습은 대규모 데이터(예: ImageNet-1k, 약 128만 장 · 1,000클래스)로 학습한 모델의 <b>표현</b>, 즉 특징 추출기를 새 과제에 재사용하는 방법이다. 이미지 분류에서는 두 가지로 쓴다.</p>
-      <ul>
-        <li><b>특징 추출</b>: 백본을 동결하고 새 분류 헤드만 학습한다. 데이터가 적고 도메인이 비슷할 때</li>
-        <li><b>미세 조정</b>: 헤드를 먼저 맞춘 뒤 <mark>출력 쪽 블록부터</mark> 풀어 작은 학습률로 함께 학습한다. 데이터가 충분하거나 도메인 차이가 클 때</li>
-      </ul>
-      <p>얼마나 풀지는 <mark>데이터 양 × 도메인 유사도</mark>로 정하고, 사전 학습 때의 전처리도 함께 가져온다. 도메인이 많이 다르면 오히려 손해를 볼 수도 있다(<b>부정적 전이</b>).</p>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>전이 학습은 ImageNet 같은 대규모 데이터로 학습한 모델의 <b>특징 추출기</b>를 새 과제에 재사용해, 적은 데이터와 짧은 학습으로도 높은 성능을 얻는 방법입니다.</p>
+      <p>분류 헤드를 새 클래스 수로 바꾼 뒤, 데이터가 적고 도메인이 비슷하면 백본을 얼리는 <b>특징 추출</b>, 데이터가 충분하거나 도메인 차이가 크면 출력 쪽 블록부터 풀어 작은 학습률로 <b>미세 조정</b>합니다.</p>
+      <p>사전 학습 때의 전처리를 함께 가져오고, 도메인이 많이 다르면 <mark>부정적 전이</mark>가 생길 수 있으니 처음부터 학습한 모델과 검증 성능으로 비교합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> ResNet-18에서 무엇을 얼리고 무엇을 학습하나</h3>
+      <h3><span class="badge b-core">대표 그림</span> ResNet-18에서 무엇을 얼리고 무엇을 학습하나</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 680 228" role="img" aria-label="특징 추출, 부분 미세 조정, 전체 미세 조정에서 동결하는 층과 학습하는 층">
           <g font-size="12" font-weight="700">
@@ -838,21 +833,13 @@ for images, labels in train_loader:
       </figure>
     </div>
 
-    <div class="block">
-      <h3><span class="badge b-core">핵심</span> 데이터 양 × 도메인 유사도로 전략 고르기</h3>
-      <div class="tbl"><table style="min-width:720px" aria-label="데이터 양 × 도메인 유사도로 전략 고르기">
-        <thead><tr><th style="width:18%"></th><th style="width:41%">도메인이 비슷함 (일반 사진)</th><th>도메인이 다름 (의료·위성·산업 검사)</th></tr></thead>
-        <tbody>
-          <tr><td><b>데이터 적음</b><br><span class="muted" style="font-size:12.5px">클래스당 수십~수백 장</span></td><td><b>특징 추출</b>. 백본은 얼리고 헤드만 학습해 과적합을 막는다</td><td>가장 어렵다. 같은 도메인에서 사전 학습한 모델이 있으면 우선 쓴다. 없으면 뒤쪽 블록만 작은 학습률로 풀거나 더 앞쪽 층의 특징을 쓰고, 증강을 강하게 건다</td></tr>
-          <tr><td><b>데이터 많음</b><br><span class="muted" style="font-size:12.5px">클래스당 수천 장 이상</span></td><td><b>전체 미세 조정</b>(작은 학습률). 대개 가장 높은 성능</td><td><b>전체 미세 조정</b>. 사전 학습은 수렴을 빠르게 해 주지만, 최종 성능 이득은 작을 수 있다</td></tr>
-        </tbody>
-      </table></div>
-    </div>
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-tl">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 4</span> 처음부터 학습 vs 특징 추출 vs 미세 조정 <span class="tag-ex">예시 데이터 · 입력 32차원, 은닉 뉴런 32개 신경망</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>도메인 차이, 살펴볼 훈련 데이터 수</dd><dt>관찰할 결과</dt><dd>원천 과제 정확도, 처음부터 학습 · 특징 추출 · 미세 조정의 목표 과제 정확도</dd><dt>해석 범위</dt><dd>입력 32차원의 작은 신경망으로 ImageNet 사전 학습을 흉내 낸 모형입니다. 실제 CNN에서 세 방식의 격차는 데이터와 모델에 따라 다릅니다</dd></dl>
           <p>먼저 <b>원천 과제</b>(24클래스, 6,000개)로 신경망을 사전 학습합니다. ImageNet 사전 학습을 아주 작게 흉내 낸 것입니다. 그다음 <b>목표 과제</b>(이진 분류)를 훈련 데이터 수를 바꿔 가며 세 방식으로 학습하고, 따로 떼어 둔 1,000개로 정확도를 잽니다(무작위 시작 3번 평균).</p>
           <ul>
             <li><b>처음부터</b>: 무작위 초기화한 같은 구조를 전부 학습</li>
@@ -886,6 +873,19 @@ for images, labels in train_loader:
       <p class="insight" id="tlMsg" aria-live="polite">이 실험은 화면에 보일 때 계산합니다.</p>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> 데이터 양 × 도메인 유사도로 전략 고르기</h3>
+      <div class="tbl"><table style="min-width:720px" aria-label="데이터 양 × 도메인 유사도로 전략 고르기">
+        <thead><tr><th style="width:18%"></th><th style="width:41%">도메인이 비슷함 (일반 사진)</th><th>도메인이 다름 (의료·위성·산업 검사)</th></tr></thead>
+        <tbody>
+          <tr><td><b>데이터 적음</b><br><span class="muted" style="font-size:12.5px">클래스당 수십~수백 장</span></td><td><b>특징 추출</b>. 백본은 얼리고 헤드만 학습해 과적합을 막는다</td><td>가장 어렵다. 같은 도메인에서 사전 학습한 모델이 있으면 우선 쓴다. 없으면 뒤쪽 블록만 작은 학습률로 풀거나 더 앞쪽 층의 특징을 쓰고, 증강을 강하게 건다</td></tr>
+          <tr><td><b>데이터 많음</b><br><span class="muted" style="font-size:12.5px">클래스당 수천 장 이상</span></td><td><b>전체 미세 조정</b>(작은 학습률). 대개 가장 높은 성능</td><td><b>전체 미세 조정</b>. 사전 학습은 수렴을 빠르게 해 주지만, 최종 성능 이득은 작을 수 있다</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
     <div class="codewrap">
       <div class="codecap">2단계 전이 학습: 헤드만 학습 → 출력 쪽 블록을 풀고 옵티마이저를 다시 만든다</div>
 <pre>import torch
@@ -910,7 +910,22 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
 ], weight_decay=1e-4)</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
+    <div class="stack">
+      <div class="card add"><div class="k">보충 · 코드에서 자주 하는 실수</div><h4>풀었는데 학습이 안 된다</h4>
+        <ul>
+          <li><b>옵티마이저 누락</b>: 1단계에서 <code>model.fc.parameters()</code>만 넣어 만든 옵티마이저는, 나중에 <code>requires_grad=True</code>로 바꾼 층을 갱신하지 않는다. 위 코드처럼 다시 만들거나 <code>add_param_group</code>으로 추가한다</li>
+          <li><b>배치 정규화 통계</b>: <code>requires_grad=False</code>로 얼려도 <code>model.train()</code> 상태면 BN의 running mean · var는 계속 바뀐다. 데이터가 적으면 BN 층을 <code>eval()</code>로 두어 통계까지 고정한다</li>
+          <li><b>전처리 불일치</b>: 사전 학습과 다른 mean · std를 쓰면 특징이 어긋난다(Q1)</li>
+        </ul>
+      </div>
+      <div class="card add"><div class="k">보충 · 항상 이득은 아니다</div><h4>부정적 전이와 도메인 차이</h4>
+        <p>실험 4에서 도메인 차이가 1이면 특징 추출이 처음부터 학습보다 <b>낮고</b>, 데이터가 많을수록 격차가 커집니다. 얼려 둔 특징이 목표 과제에 맞지 않기 때문입니다. 미세 조정은 이 손해를 일부 회복합니다.</p>
+        <p>실제 연구도 비슷합니다. He 외(2019)는 COCO 탐지에서 처음부터 충분히 오래 학습하면 ImageNet 사전 학습과 비슷한 정확도에 도달함을 보였고, Raghu 외(2019)는 의료 영상에서 ImageNet 사전 학습의 이득이 주로 <b>빠른 수렴</b>이라고 보고했습니다.</p>
+      </div>
+      <div class="card add"><div class="k">보충 · 특징 추출을 빠르게</div><h4>특징을 한 번만 계산해 저장한다</h4>
+        <p>백본을 완전히 얼리고 증강을 쓰지 않는다면, 모든 이미지의 백본 출력(ResNet-18은 512차원)을 <b>한 번만 계산해 저장</b>하고 그 위에서 로지스틱 회귀나 작은 헤드를 학습하면 됩니다. 에포크마다 백본을 다시 돌리지 않아 수십 배 빠릅니다. 증강을 쓰면 매번 이미지가 달라지므로 이 방법은 쓸 수 없습니다.</p>
+      </div>
+    </div>
 
     <div class="note fix">
       <b class="t">정정 · 실습 해설에서 바로잡을 부분</b>
@@ -930,28 +945,7 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
       </div>
     </div>
 
-    <div class="stack">
-      <div class="card add"><div class="k">보충 · 코드에서 자주 하는 실수</div><h4>풀었는데 학습이 안 된다</h4>
-        <ul>
-          <li><b>옵티마이저 누락</b>: 1단계에서 <code>model.fc.parameters()</code>만 넣어 만든 옵티마이저는, 나중에 <code>requires_grad=True</code>로 바꾼 층을 갱신하지 않는다. 위 코드처럼 다시 만들거나 <code>add_param_group</code>으로 추가한다</li>
-          <li><b>배치 정규화 통계</b>: <code>requires_grad=False</code>로 얼려도 <code>model.train()</code> 상태면 BN의 running mean · var는 계속 바뀐다. 데이터가 적으면 BN 층을 <code>eval()</code>로 두어 통계까지 고정한다</li>
-          <li><b>전처리 불일치</b>: 사전 학습과 다른 mean · std를 쓰면 특징이 어긋난다(Q1)</li>
-        </ul>
-      </div>
-      <div class="card add"><div class="k">보충 · 항상 이득은 아니다</div><h4>부정적 전이와 도메인 차이</h4>
-        <p>실험 4에서 도메인 차이가 1이면 특징 추출이 처음부터 학습보다 <b>낮고</b>, 데이터가 많을수록 격차가 커집니다. 얼려 둔 특징이 목표 과제에 맞지 않기 때문입니다. 미세 조정은 이 손해를 일부 회복합니다.</p>
-        <p>실제 연구도 비슷합니다. He 외(2019)는 COCO 탐지에서 처음부터 충분히 오래 학습하면 ImageNet 사전 학습과 비슷한 정확도에 도달함을 보였고, Raghu 외(2019)는 의료 영상에서 ImageNet 사전 학습의 이득이 주로 <b>빠른 수렴</b>이라고 보고했습니다.</p>
-      </div>
-      <div class="card add"><div class="k">보충 · 특징 추출을 빠르게</div><h4>특징을 한 번만 계산해 저장한다</h4>
-        <p>백본을 완전히 얼리고 증강을 쓰지 않는다면, 모든 이미지의 백본 출력(ResNet-18은 512차원)을 <b>한 번만 계산해 저장</b>하고 그 위에서 로지스틱 회귀나 작은 헤드를 학습하면 됩니다. 에포크마다 백본을 다시 돌리지 않아 수십 배 빠릅니다. 증강을 쓰면 매번 이미지가 달라지므로 이 방법은 쓸 수 없습니다.</p>
-      </div>
-    </div>
-
-    <div class="speech">
-      <p>전이 학습은 ImageNet 같은 대규모 데이터로 학습한 모델의 <b>특징 추출 능력</b>을 새 과제에 재사용하는 방법입니다. 적은 데이터와 짧은 학습으로도 높은 성능을 얻을 수 있습니다.</p>
-      <p>이미지 분류에서는 마지막 분류 층을 새 클래스 수에 맞게 바꾸고, 데이터가 적으면 백본을 얼린 채 헤드만 학습하는 <b>특징 추출</b>부터 합니다. 성능이 부족하면 <b>출력 쪽 블록부터</b> 풀어 헤드보다 작은 학습률로 <b>미세 조정</b>합니다. 입력 쪽 층은 엣지나 질감 같은 범용 특징이라 오래 얼려 둡니다.</p>
-      <p>이때 사전 학습과 같은 전처리를 쓰고, 새로 푼 층을 옵티마이저에 넣었는지, 배치 정규화 통계가 바뀌는지 확인하겠습니다. 도메인이 많이 다르면 특징 추출만으로는 부족하거나 손해일 수 있어서, 처음부터 학습한 모델과 검증 성능으로 비교하겠습니다.</p>
-    </div>
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -961,31 +955,28 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
 
   <!-- ===================== 심화 1 ===================== -->
   <section class="q" id="m1">
+
     <div class="qhead"><div class="qnum iv">심화 1</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>긴 영화 리뷰 문장의 감성(긍정/부정)을 분류하는 모델에 기본 RNN을 사용했어요. 그런데 문장 맨 앞에 나온 중요한 단어의 정보가, 문장 끝에서 예측할 때는 거의 반영되지 않는 것 같아요. 어떤 원인을 의심할 건가요? 어떻게 해결할 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>1순위는 <mark>기본 RNN의 장기 의존성 문제</mark>다. 역전파는 시점마다 야코비안 <b>∂hₜ/∂hₜ₋₁ = diag(1 − hₜ²)·W</b>를 곱하므로, 앞 단어까지 가는 기울기가 거리에 따라 <b>지수적으로</b> 작아진다. 순전파에서도 고정 크기 은닉 상태를 매 시점 덮어써 앞 정보가 희석된다.</p>
-      <ul>
-        <li><b>먼저 배제</b>: 전처리 버그. 길이 제한에서 앞부분이 <b>잘렸거나</b>, 마지막 출력이 <b>패딩 위치</b>를 읽는 경우</li>
-        <li><b>확인</b>: 위치별 기울기 노름, 앞 단어를 가리거나 바꾸는 테스트, 문장 길이별 정확도</li>
-        <li><b>해결</b>: <b>LSTM · GRU</b>(덧셈으로 이어지는 셀 경로), <b>양방향</b>과 모든 시점을 쓰는 <b>어텐션 · 풀링</b>, 긴 문서는 <b>Transformer</b>. 기울기 클리핑은 폭주 대책이다</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>1순위는 기본 RNN의 <b>장기 의존성 문제</b>입니다. 역전파가 시점마다 야코비안 diag(1 − h²)·W를 곱해 앞 단어로 가는 기울기가 거리에 따라 <mark>지수적으로 작아지고</mark>, 순전파에서도 고정 크기 은닉 상태가 계속 덮어써집니다.</p>
+      <p>다만 길이 제한으로 앞부분이 잘렸는지, 패딩 위치의 출력을 읽는지 먼저 배제하고, 위치별 기울기 노름과 앞 단어를 가리는 테스트로 원인을 확인합니다.</p>
+      <p>해결은 셀 상태를 더하기로 잇는 <b>LSTM · GRU</b>(망각 게이트 편향 1), 양방향과 어텐션 풀링이며, 문서가 매우 길면 Transformer를 씁니다.</p>
     </div>
-
-    <div class="part">1 · 그림·표·실험</div>
 
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 앞 단어로 가는 기울기는 곱셈을 T번 거친다</h3>
+      <h3><span class="badge b-core">대표 수식</span> 앞 단어로 가는 기울기는 곱셈을 T번 거친다</h3>
       <div class="formula">∂L/∂h<sub>1</sub> = ∂L/∂h<sub>T</sub> · ∂h<sub>T</sub>/∂h<sub>T−1</sub> ⋯ ∂h<sub>2</sub>/∂h<sub>1</sub> ,&nbsp;&nbsp; <span class="fv">∂h<sub>t</sub>/∂h<sub>t−1</sub> = diag(1 − h<sub>t</sub><sup>2</sup>) · W<sub>hh</sub></span></div>
       <p>tanh의 미분은 1 이하이므로 각 야코비안의 크기는 <b>W<sub>hh</sub>의 최대 특이값 σ<sub>max</sub></b>를 넘지 못합니다. σ<sub>max</sub> &lt; 1이면 기울기는 거리 k에 대해 σ<sub>max</sub><sup>k</sup> 이하로 <b>반드시</b> 줄어듭니다. 반대로 σ<sub>max</sub> &gt; 1은 폭주가 일어나기 위한 필요조건일 뿐 충분조건은 아닙니다(Pascanu 외, 2013).</p>
-      <div class="formula">LSTM: c<sub>t</sub> = <span class="fb">f<sub>t</sub></span> ⊙ c<sub>t−1</sub> + i<sub>t</sub> ⊙ g<sub>t</sub> &nbsp;⇒&nbsp; 셀 상태 직접 경로 ∂c<sub>t</sub>/∂c<sub>t−1</sub> = diag(<span class="fb">f<sub>t</sub></span>)</div>
-      <p>LSTM은 셀 상태를 <b>더하기</b>로 이어 갑니다. 망각 게이트 f<sub>t</sub>가 1 근처로 열려 있으면 이 경로에서는 기울기가 거의 줄지 않습니다. 그래서 망각 게이트 편향을 1로 초기화하는 것이 표준 관행입니다(Gers 외 2000, Jozefowicz 외 2015).</p>
     </div>
+
+    <div class="part">직접 조작하는 실험</div>
 
     <div class="demo" id="demo-rnn">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 5</span> 마지막 출력이 각 위치의 단어에 얼마나 민감한가 <span class="tag-ex">예시 · 학습 전 무작위 가중치, 은닉 32</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>문장 길이 T, RNN 순환 가중치의 최대 특이값 σ<sub>max</sub>, LSTM 망각 게이트 편향</dd><dt>관찰할 결과</dt><dd>위치별 기울기 노름, 첫 단어 ÷ 마지막 단어 비율, 1% 이상 남는 거리</dd><dt>해석 범위</dt><dd>학습 전 무작위 가중치에서 잰 민감도입니다. 학습 뒤의 실제 감성 분류 정확도를 보여 주지는 않습니다</dd></dl>
           <p>길이 T인 무작위 문장(단어 임베딩 8차원)을 RNN과 LSTM에 넣고, 마지막 출력 u·h<sub>T</sub>를 각 위치 t의 입력 x<sub>t</sub>로 미분한 <b>기울기 노름 ‖∂출력/∂x<sub>t</sub>‖</b>을 역전파로 정확히 계산합니다. 문장 8개의 평균(로그)이며, <b>마지막 단어의 값을 1로 두고</b> 비교합니다.</p>
           <ul>
             <li><b>RNN</b>: h<sub>t</sub> = tanh(W<sub>hh</sub>h<sub>t−1</sub> + W<sub>xh</sub>x<sub>t</sub>), W<sub>hh</sub>의 최대 특이값을 고른다</li>
@@ -1018,6 +1009,8 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
       <p class="insight" id="rnMsg" aria-live="polite">계산 중…</p>
     </div>
 
+    <div class="part">꼬리질문 · 확장</div>
+
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 증상이 같아 보이는 원인 구분하기</h3>
       <div class="tbl"><table style="min-width:880px" aria-label="증상이 같아 보이는 원인 구분하기">
@@ -1031,6 +1024,12 @@ optimizer = torch.optim.AdamW([                    # 새로 푼 층을 반드시
           <tr><td><b>마지막 상태 하나에 압축</b></td><td>문장 길이별 정확도가 길수록 떨어짐</td><td>양방향 + 모든 시점의 어텐션 풀링 또는 평균·최대 풀링</td></tr>
         </tbody>
       </table></div>
+    </div>
+
+    <div class="block">
+      <h3><span class="badge b-core">핵심</span> LSTM은 셀 상태를 더하기로 잇는다</h3>
+      <div class="formula">LSTM: c<sub>t</sub> = <span class="fb">f<sub>t</sub></span> ⊙ c<sub>t−1</sub> + i<sub>t</sub> ⊙ g<sub>t</sub> &nbsp;⇒&nbsp; 셀 상태 직접 경로 ∂c<sub>t</sub>/∂c<sub>t−1</sub> = diag(<span class="fb">f<sub>t</sub></span>)</div>
+      <p>LSTM은 셀 상태를 <b>더하기</b>로 이어 갑니다. 망각 게이트 f<sub>t</sub>가 1 근처로 열려 있으면 이 경로에서는 기울기가 거의 줄지 않습니다. 그래서 망각 게이트 편향을 1로 초기화하는 것이 표준 관행입니다(Gers 외 2000, Jozefowicz 외 2015).</p>
     </div>
 
     <div class="block">
@@ -1073,22 +1072,6 @@ class SentimentLSTM(nn.Module):
         return self.fc(h).squeeze(1)                     # BCEWithLogitsLoss와 함께</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">곱해지는 값이 계속 1보다 작으면 기울기가 거의 0이 되는 경사 소실이 발생합니다. 반대로 계속 크면 경사 폭주가 발생할 수 있습니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span>곱해지는 것은 숫자가 아니라 <b>야코비안 행렬</b>입니다. 행렬은 방향마다 늘이고 줄이는 정도가 달라서 "1보다 작다"를 그대로 적용할 수 없고, <b>최대 특이값</b>(행렬이 벡터를 가장 많이 늘이는 배율)으로 따져야 합니다.</p>
-          <ul>
-            <li><b>소실</b>: tanh RNN에서 σ<sub>max</sub>(W<sub>hh</sub>) &lt; 1이면 반드시 지수적으로 줄어든다(충분조건)</li>
-            <li><b>폭주</b>: σ<sub>max</sub> &gt; 1이어야 가능하지만(필요조건), 그렇다고 반드시 폭주하지는 않는다. tanh가 포화되면 diag(1 − h²)가 작아져 오히려 소실되기도 한다(실험 5의 σ<sub>max</sub> = 3)</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 모델을 바꾸기 전에</div><h4>데이터 파이프라인부터 의심한다</h4>
         <p>"앞 단어가 반영되지 않는다"는 증상은 RNN 구조보다 <b>전처리 버그</b>에서 더 흔하게 나옵니다. Keras <code>pad_sequences</code>의 기본값(<code>padding="pre"</code>, <code>truncating="pre"</code>)은 긴 리뷰의 <b>앞부분을 잘라 버리므로</b>, 그 단어는 애초에 모델에 들어가지 않습니다.</p>
@@ -1106,11 +1089,21 @@ class SentimentLSTM(nn.Module):
       </div>
     </div>
 
-    <div class="speech">
-      <p>먼저 기본 RNN의 <b>장기 의존성 문제</b>를 의심하겠습니다. 역전파는 시점마다 순환 가중치와 tanh 미분으로 된 야코비안을 곱하는데, 이 행렬의 최대 특이값이 1보다 작으면 앞 단어까지 가는 기울기가 <b>거리에 따라 지수적으로 사라집니다</b>. 순전파에서도 고정 크기 은닉 상태를 계속 덮어써 앞 정보가 희석됩니다.</p>
-      <p>다만 모델 탓으로 단정하기 전에 <b>전처리</b>를 확인하겠습니다. 길이를 자를 때 앞부분이 잘렸는지, 패딩 위치의 출력을 읽고 있지는 않은지 봅니다. 그다음 위치별 기울기 노름과, 앞 단어를 가리거나 위치를 옮겼을 때의 예측 변화로 원인을 확인합니다.</p>
-      <p>해결은 셀 상태를 더하기로 전달하는 <b>LSTM이나 GRU</b>로 바꾸고 망각 게이트 편향을 1로 둡니다. <b>양방향</b>으로 맨 앞 단어를 역방향이 마지막에 읽게 하고, 모든 시점을 쓰는 <b>어텐션 풀링</b>을 더하겠습니다. 문장이 매우 길면 사전 학습 Transformer를 쓰고, 기울기 클리핑은 폭주가 보일 때 함께 쓰겠습니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">곱해지는 값이 계속 1보다 작으면 기울기가 거의 0이 되는 경사 소실이 발생합니다. 반대로 계속 크면 경사 폭주가 발생할 수 있습니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span>곱해지는 것은 숫자가 아니라 <b>야코비안 행렬</b>입니다. 행렬은 방향마다 늘이고 줄이는 정도가 달라서 "1보다 작다"를 그대로 적용할 수 없고, <b>최대 특이값</b>(행렬이 벡터를 가장 많이 늘이는 배율)으로 따져야 합니다.</p>
+          <ul>
+            <li><b>소실</b>: tanh RNN에서 σ<sub>max</sub>(W<sub>hh</sub>) &lt; 1이면 반드시 지수적으로 줄어든다(충분조건)</li>
+            <li><b>폭주</b>: σ<sub>max</sub> &gt; 1이어야 가능하지만(필요조건), 그렇다고 반드시 폭주하지는 않는다. tanh가 포화되면 diag(1 − h²)가 작아져 오히려 소실되기도 한다(실험 5의 σ<sub>max</sub> = 3)</li>
+          </ul>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
@@ -1120,21 +1113,17 @@ class SentimentLSTM(nn.Module):
 
   <!-- ===================== 심화 2 ===================== -->
   <section class="q" id="m2">
+
     <div class="qhead"><div class="qnum iv">심화 2</div><div class="min"><div class="kind">심화 · 전문가 답변</div><h2>이미지 압축을 위해 오토인코더를 학습시켰는데, 결과를 확인해보니 그냥 입력을 그대로 복사해서 출력하는 것처럼 동작해요. 복원 오차는 거의 0이지만, 정작 유의미한 특징을 학습한 것 같지는 않아요. 어떤 문제가 생긴 것일까요? 어떻게 바로잡을 건가요?</h2></div></div>
 
-    <div class="oneline"><small>한 줄 요약</small>
-      <p>오토인코더가 <mark>항등 함수(복사)</mark>를 배운 것이다. 복원 손실만 최소화하면, 정보를 줄이도록 강제하는 장치가 없는 한 복사가 가장 쉬운 해답이다.</p>
-      <ul>
-        <li><b>원인</b>: 병목이 입력만큼 크다(과완전), 인코더→디코더 <b>스킵 연결</b>이 병목을 우회한다, 규제 없이 복원 손실만 쓴다</li>
-        <li><b>확인</b>: 의미 없는 <b>무작위 잡음 이미지도 잘 복원되면</b> 복사기다. 검증 오차, 잠재 표현의 선형 프로브도 본다</li>
-        <li><b>해결</b>: 병목 축소, <b>잡음 제거(denoising) · 희소 · VAE</b> 규제, 스킵 연결 제거. 압축이 목적이면 <b>양자화 + 엔트로피 부호화</b>로 비트 수와 화질을 함께 평가한다</li>
-      </ul>
+    <div class="oneline"><small>핵심 답변</small>
+      <p>오토인코더가 <b>항등 함수(복사)</b>를 배운 것입니다. 복원 손실만 줄이면 복사가 가장 쉬운 해답이라, 병목이 입력만큼 크거나 <b>스킵 연결</b>이 병목을 우회하면 이렇게 됩니다.</p>
+      <p>의미 없는 <mark>무작위 잡음 이미지까지 그대로 복원</mark>하면 복사기이고, 검증 이미지만 못 하면 복사가 아니라 암기입니다.</p>
+      <p>병목을 줄이고 스킵 연결을 없앤 뒤 잡음 제거 · 희소 · VAE 규제를 넣고, 압축이 목적이면 비트 수와 화질(rate–distortion)을 함께 평가합니다.</p>
     </div>
 
-    <div class="part">1 · 그림·표·실험</div>
-
     <div class="block">
-      <h3><span class="badge b-core">핵심</span> 복사가 일어나는 두 경로</h3>
+      <h3><span class="badge b-core">대표 그림</span> 복사가 일어나는 두 경로</h3>
       <figure class="fig">
         <div class="svgbox"><svg viewBox="0 0 680 200" role="img" aria-label="오토인코더의 병목과 병목을 우회하는 스킵 연결">
           <defs><marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
@@ -1157,10 +1146,13 @@ class SentimentLSTM(nn.Module):
       </figure>
     </div>
 
+    <div class="part">직접 조작하는 실험</div>
+
     <div class="demo" id="demo-ae">
       <div class="demo-head">
         <h3 class="t"><span class="badge b-lab">실험 6</span> 병목 크기와 잡음 제거로 "복사기" 만들고 고치기 <span class="tag-ex">예시 데이터 · 8×8 이미지, 흐릿한 점 하나</span></h3>
         <div class="how">
+          <dl class="labkeys"><dt>바꿀 값</dt><dd>잠재 차원 k, 학습 입력 잡음 σ(잡음 제거), 보여 줄 검증 이미지</dd><dt>관찰할 결과</dt><dd>검증 · 훈련 복원 MSE, 무작위 잡음 통과율, 잠재 크기 / 입력 크기</dd><dt>해석 범위</dt><dd>8×8 예시 이미지와 닫힌 해로 계산한 선형 오토인코더입니다. 비선형 · 합성곱 오토인코더에서는 같은 경향이 수치로 그대로 나오지 않을 수 있습니다</dd></dl>
           <p>이미지는 64픽셀이지만 실제로는 <b>점의 가로 위치 · 세로 위치 · 크기 · 밝기</b> 네 가지로 만들어졌습니다(훈련 400장, 검증 400장). 선형 오토인코더는 MSE의 최적해가 PCA와 같아서, 학습 대신 <b>닫힌 해</b>로 정확히 계산합니다.</p>
           <ul>
             <li><b>잠재 차원 k</b>: 병목의 크기. 64면 입력과 같다</li>
@@ -1194,6 +1186,8 @@ class SentimentLSTM(nn.Module):
       </div>
       <p class="insight" id="aeMsg" aria-live="polite">계산 중…</p>
     </div>
+
+    <div class="part">꼬리질문 · 확장</div>
 
     <div class="block">
       <h3><span class="badge b-core">핵심</span> 복사기를 고치는 방법</h3>
@@ -1235,23 +1229,6 @@ def copy_test(model, x_val, train_mean):
     return val_err, pass_rate.item()                  # pass_rate ≈ 1이면 복사기</pre>
     </div>
 
-    <div class="part">2 · 핵심 정리와 보충</div>
-
-    <div class="note fix">
-      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
-      <div class="pair">
-        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">의심해야 할 원인 … 훈련 데이터를 암기했을 가능성이 있습니다.</span></span>
-        <div class="now">
-          <p><span class="lbl-now">정정</span><b>암기</b>와 <b>복사</b>는 증상이 다릅니다. 둘을 같은 원인 목록에 두면 진단이 흐려집니다.</p>
-          <ul>
-            <li><b>암기(과적합)</b>: 훈련 이미지는 잘 복원하지만 <b>검증 이미지는 못 한다</b></li>
-            <li><b>복사(항등 함수)</b>: 훈련 · 검증은 물론 <b>무작위 잡음까지</b> 잘 복원한다</li>
-          </ul>
-          <p>질문의 "그대로 복사하는 것처럼 동작"은 복사입니다. 검증 오차와 잡음 통과율을 함께 보면 둘을 구분할 수 있습니다(실험 6).</p>
-        </div>
-      </div>
-    </div>
-
     <div class="stack">
       <div class="card add"><div class="k">보충 · 작은 병목도 만능이 아니다</div><h4>강력한 디코더는 1차원으로도 외운다</h4>
         <p>이론적으로 인코더 · 디코더가 충분히 강력하면, 잠재 차원이 1이어도 각 훈련 샘플에 번호를 매겨 그대로 외울 수 있습니다(Goodfellow 외, 『Deep Learning』 14장). 그래서 병목 축소만으로 끝내지 말고 <b>검증 오차</b>와 <b>규제</b>를 함께 써야 합니다.</p>
@@ -1269,11 +1246,22 @@ def copy_test(model, x_val, train_mean):
       </div>
     </div>
 
-    <div class="speech">
-      <p>복원 오차가 거의 0인데 쓸모 있는 특징이 없다면, 오토인코더가 <b>항등 함수</b>, 즉 복사를 배운 것입니다. 복원 손실만 줄이면 복사가 가장 쉬운 해답이라, 정보를 줄이도록 강제하는 장치가 없으면 이렇게 됩니다.</p>
-      <p>원인은 두 가지를 먼저 보겠습니다. 잠재 차원이 입력에 가까울 만큼 크거나, U-Net처럼 <b>스킵 연결</b>이 병목을 우회하는 경우입니다. 확인은 의미 없는 <b>무작위 잡음 이미지</b>를 넣어 보는 것입니다. 잡음까지 그대로 복원하면 복사기이고, 검증 이미지만 못 하면 복사가 아니라 암기입니다.</p>
-      <p>해결은 병목을 줄이고 스킵 연결을 없앤 뒤, 입력에 잡음을 넣고 원본을 맞히는 <b>잡음 제거 오토인코더</b>나 희소성, VAE 같은 규제를 넣겠습니다. 압축이 목적이면 잠재값을 <b>양자화하고 엔트로피 부호화</b>해서 픽셀당 비트 수와 PSNR, SSIM을 함께 보는 rate–distortion으로 평가하겠습니다.</p>
+    <div class="note fix">
+      <b class="t">정정 · 작성 답안에서 바로잡을 부분</b>
+      <div class="pair">
+        <span><span class="lbl-was">원래 · 작성 답안</span><span class="was" style="display:inline">의심해야 할 원인 … 훈련 데이터를 암기했을 가능성이 있습니다.</span></span>
+        <div class="now">
+          <p><span class="lbl-now">정정</span><b>암기</b>와 <b>복사</b>는 증상이 다릅니다. 둘을 같은 원인 목록에 두면 진단이 흐려집니다.</p>
+          <ul>
+            <li><b>암기(과적합)</b>: 훈련 이미지는 잘 복원하지만 <b>검증 이미지는 못 한다</b></li>
+            <li><b>복사(항등 함수)</b>: 훈련 · 검증은 물론 <b>무작위 잡음까지</b> 잘 복원한다</li>
+          </ul>
+          <p>질문의 "그대로 복사하는 것처럼 동작"은 복사입니다. 검증 오차와 잡음 통과율을 함께 보면 둘을 구분할 수 있습니다(실험 6).</p>
+        </div>
+      </div>
     </div>
+
+    <div class="part">자가 점검</div>
 
     <div class="block">
       <h3><span class="badge b-lab">퀴즈</span> 자가 점검</h3>
