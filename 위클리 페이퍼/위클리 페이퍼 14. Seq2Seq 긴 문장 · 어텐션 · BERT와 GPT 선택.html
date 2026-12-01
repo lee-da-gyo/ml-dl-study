@@ -792,8 +792,8 @@ for name, d in by_len.groupby("bin", observed=False):
   <section class="q" id="m2">
     <div class="qhead"><div class="qnum iv">질문 2</div><div class="min"><div class="kind">서술형 질문 · 답안 정리</div><h2>고객 리뷰가 긍정인지 부정인지 분류하는 작업과, 챗봇처럼 사용자 질문에 이어질 답변을 생성하는 작업을 각각 처리해야 합니다. BERT와 GPT 중 어떤 모델을 선택할 건가요? 이유를 설명해 주세요.</h2></div></div>
     <div class="oneline"><small>핵심 답변</small>
-      <p>라벨이 충분하고 대량 · 저지연이 필요한 리뷰 분류는 <mark>BERT 계열 인코더 파인튜닝</mark>, 자유로운 답변을 만드는 챗봇은 <mark>GPT 계열 디코더</mark>가 기본 선택입니다.</p>
-      <p>양방향 빈칸 맞히기와 다음 토큰 예측이라는 사전학습 목표가 다르기 때문이며, 라벨이 거의 없거나 처리량이 적으면 GPT 프롬프트 분류가 출발점일 수 있습니다.</p>
+      <p>리뷰 분류는 <mark>BERT</mark>, 챗봇 답변은 <mark>GPT</mark>를 고르겠습니다.</p>
+      <p>BERT 계열 인코더는 양방향 빈칸 맞히기로 문장 전체를 이해하도록 배워, 라벨이 충분하고 대량 · 저지연이 필요한 분류에 파인튜닝하기 좋습니다. GPT 계열 디코더는 다음 토큰 예측으로 배워 이어지는 답변을 생성하는 데 맞습니다. 다만 라벨이 거의 없거나 처리량이 적으면 GPT 프롬프트 분류가 출발점일 수 있습니다.</p>
       <p>선택은 같은 test 리뷰의 macro F1 · 부정 리뷰 recall과 1,000건당 비용 · p95 지연으로 확인합니다.</p>
     </div>
     <div class="block">
